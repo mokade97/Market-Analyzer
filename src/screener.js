@@ -196,9 +196,9 @@ try{const s=JSON.parse(localStorage.getItem('fc_scan')||'null');if(s&&s.rows&&s.
 document.querySelector('[data-tab="screener"]').addEventListener('click',()=>setTimeout(refreshPrices,50));
 $('exchange').onchange=()=>localStorage.setItem('fc_ex',$('exchange').value);
 if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');
-const DEF_RELAY='https://192-3-36-26.sslip.io';/* v140: default = relay on the user's VPS (proxy/relay.js behind Caddy) */
+const DEF_RELAY='https://192-3-36-26.sslip.io:8443';/* v140: default = relay on the user's VPS (proxy/relay.js behind Caddy) */
 /* v139: proxy URL for Ourbit — shown when Ourbit is selected */
-(function(){const px=$('proxyUrl'),box=$('proxyBox');if(!px||!box)return;if(localStorage.getItem('fc_proxy')==null)localStorage.setItem('fc_proxy',DEF_RELAY);px.value=localStorage.getItem('fc_proxy')||'';const upd=()=>{box.style.display=$('exchange').value==='ourbit'?'':'none';};upd();$('exchange').addEventListener('change',upd);
+(function(){const px=$('proxyUrl'),box=$('proxyBox');if(!px||!box)return;if(localStorage.getItem('fc_proxy')==null||localStorage.getItem('fc_proxy')==='https://192-3-36-26.sslip.io')localStorage.setItem('fc_proxy',DEF_RELAY);px.value=localStorage.getItem('fc_proxy')||'';const upd=()=>{box.style.display=$('exchange').value==='ourbit'?'':'none';};upd();$('exchange').addEventListener('change',upd);
  px.onchange=()=>{const v=px.value.trim().replace(/\/+$/,'');localStorage.setItem('fc_proxy',v);$('proxyState').textContent='';};
  $('proxyTest').onclick=async()=>{const v=px.value.trim().replace(/\/+$/,'');localStorage.setItem('fc_proxy',v);const st=$('proxyState');st.textContent='…';try{const t0=Date.now();const d=await J(v+'/?u='+encodeURIComponent('https://futures.ourbit.com/api/v1/contract/ping'));st.textContent=d&&d.success?('✅ '+(Date.now()-t0)+' ms'):'✗ '+JSON.stringify(d).slice(0,60);}catch(e){st.textContent='✗ '+(e.message||e);}};})();
 
