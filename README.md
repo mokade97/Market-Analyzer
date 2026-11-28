@@ -301,9 +301,14 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 - **#253 یک حساب**: هشدار زرد اختلاف حساب دکمهٔ «🔗 حساب اپ = ربات» دارد (از `coverage.sizing`). همهٔ سایزها در اپ از `fc_acct × fc_riskpct` حساب می‌شوند.
 - تست: `tests/signals_check.js` ۲۸ مورد؛ `tests/run.js` ۹۸.
 
+## v140 — 🗑 حذف مارکت‌میکینگ + رلهٔ داده روی VPS (بدون Worker)
+- **قضاوت mm-lab (۵ روز شبیه‌سازی، ۲۳–۲۸ نوامبر، BTC/ETH/DOGE، میکر ۰٫۰۲٪):** هر ۶ واحد منفی — ADAPTIVE −۳۰٫۳/−۳۳٫۲/−۲۳٫۷$، FIXED −۱۷٫۵/−۶۱٫۷/−۳۸٫۸$ (هر سه با حد ضرر روزانه متوقف). spreadPnl < fees (BTC: ۳۸٫۵ در برابر ۴۰٫۷$) و adverse selection ۱۰ثانیه‌ای −۲ تا −۳ bps. بدون ریبیت/کولوکیشن لبه‌ای نیست → حذف کامل: تب 🏪 و `src/mmui.js` از اپ، `mm-lab/` و `public/mm.json` از ربات، سرویس روی VPS.
+- **رلهٔ داده:** Cloudflare Worker حذف شد (WAF اوربیت Workers را بلاک می‌کند). جایگزین: `proxy/relay.js` (Node بدون وابستگی، allow-list، GET-only، کش ۱۰ ثانیه، فقط روی 127.0.0.1:8788) پشت Caddy با HTTPS خودکار روی `https://192-3-36-26.sslip.io` (نصب: `proxy/install-vps.sh`). آدرس پیش‌فرض `fc_proxy` همین است؛ قابل تغییر در اسکرینر → منبع داده.
+- ⚠️ گام workflow «Fetch mm-lab report» در Lens-Bot باید توسط مالک حذف شود (#270).
+
 ## v139 — 🛢 منبع دادهٔ Ourbit (کالا / شاخص / فارکس / سهام)
 - بررسی API: مستند رسمی فقط اسپات و با سرور نمی‌خواند؛ `futures.ourbit.com/api/v1/contract/*` (کلون MEXC) کامل کار می‌کند: ۷۵۶ قرارداد، kline تا ۲۰۰۰ کندل (زمان به ثانیه)، ticker/depth/funding. سفارش‌گذاری فیوچرز در API عمومی نیست. **CORS ندارد** → مرورگر مستقیم نمی‌تواند؛ پروکسی‌های عمومی (corsproxy/allorigins/codetabs) هم کار نمی‌کنند.
-- ⚠️ یافتهٔ عملی: WAF اوربیت (خودش روی Cloudflare است) درخواست‌های Cloudflare Workers را بلاک می‌کند (`Sorry, you have been blocked`). بنابراین Worker برای هاست‌های اوربیت از رلهٔ سرور خودمان (`mm-lab/mm.js` → `GET /u?u=` روی :8787، allow-list همان هاست‌ها) عبور می‌کند؛ بقیهٔ هاست‌ها مستقیم.
+- ⚠️ یافتهٔ عملی: WAF اوربیت (خودش روی Cloudflare است) درخواست‌های Cloudflare Workers را بلاک می‌کند → در v140 Worker کنار گذاشته شد.
 - راه‌حل: `proxy/ourbit-worker.js` (Cloudflare Worker رایگان، allow-list هاست‌های عمومی، GET-only، cache ۱۰ ثانیه). آدرس در اسکرینر → منبع داده → «آدرس پروکسی» (`fc_proxy`) + دکمهٔ تست.
 - `EX.ourbit` در `screener.js` (top/klines/meta)، `symFor` → `BTC_USDT`، `chain(sym)`: نمادهای فقط-اوربیت همیشه از Ourbit؛ اگر پروکسی تنظیم نشده، Ourbit از زنجیره حذف می‌شود.
 - `sympick.js`: `OURBIT_ONLY` (۲۴ نماد: BRENTOIL, NATGAS, COPPER, XAUT, SPX500, NAS100, US30, KODEX200, EUR, JPY, AUD, TRY, BRL, SAMSUNG→SMSN, TSMC, BYD, RELIANCE, DIS, UBER, EBAY, GME→GMEX, SOXS→SOXSX, TZA) + گروه «🛢 کالا/شاخص/سهام»؛ تب فارکس هم این جفت‌ها را نشان می‌دهد.

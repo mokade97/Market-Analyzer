@@ -215,7 +215,7 @@ Parked items from the previous list are now all applied; the list is empty.
 - در اپ: sweep/CHoCH/FVG در lens، Squeeze داریم → قابل ساخت به‌عنوان پریست Backtest + مارکر چارت
 ## v127 (done) — Trading Academy + Tutor AI settings (AvalAI/OpenRouter/Anthropic/Gemini/DeepSeek/custom)
 
-## v128 (in progress) — mm-lab shipped; remaining:
+## v128 — mm-lab (removed in v140, verdict: unprofitable); historical:
 - [x] Inject research-evidence summary (same block as `<evidence>` in `src/learn_data3.js` LEARN_SKILL) into `bot/skill.txt` so bot text reports cite TEP/VAB/ICHI stats and negative results. No effect on mechanical signals; redeploy bot after. — ✅ v129
 - [x] Research: "enter only after pullback to the order" (Coil-Reclaim rubber-band idea) as a quality filter on 4H breakouts (VAB retest entry). Coil-Reclaim itself tested negative on 15m/1H (REPORT §۵پ) — do not port. — ❌ closed by 5y backtest (research/REPORT.md §۶): retest entry drops VAB from +0.13R (t2.4, DD36R) to +0.03…0.05R (t<1, DD 75–92R); hybrid +0.056R. Not ported.
 - [x] Bot config: `judgeShadow:true` option → AI judge also scores shadow-only setups (faster n≥40 for verdict; more quota use). — ✅ v129
@@ -290,4 +290,6 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #265 v138 LWC: global 👁 (hide/show all indicators without removing) + 💾 layouts (≤10, symbol-independent, `fc_lw_layouts`, JSON export/import)
 - [x] #266 v138 chart actions: `{"indicator":ID,"on":true,"params":{…}}` + prompt lists current indicators and tunable inputs; help updated (FA/EN)
 - [x] #267 v139 Ourbit as data source (public futures API via user-deployed Cloudflare Worker `proxy/ourbit-worker.js`, `fc_proxy`); 24 Ourbit-only symbols (oil/gas/copper/indices/FX/stocks) in the picker, auto-routed to Ourbit + LWC; no execution
-- [ ] #268 optional: bot (Actions) publishes Ourbit-only klines as JSON for users without a Worker
+- [x] #268 v140 relay moved to user's VPS (proxy/relay.js + Caddy HTTPS via sslip.io, install-vps.sh); Cloudflare Worker dropped (Ourbit WAF blocks Workers)
+- [x] #269 v140 market-making lab removed from app/bot/VPS after 5-day sim: all 6 units negative (see README v140)
+- [ ] #270 Lens-Bot workflow step 'Fetch mm-lab report' + `git add public/mm.json` must be deleted by the owner (PAT lacks workflow scope)
