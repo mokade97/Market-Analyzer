@@ -253,7 +253,8 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
       <h2 data-i="scrTitle">اسکرینر روند (۱ روزه + ۴ ساعته)</h2>
       <div class="row">
         <div class="field"><label data-i="exchange">منبع داده</label>
-          <select id="exchange"><option value="binance">Binance Futures</option><option value="bybit">Bybit</option><option value="okx">OKX</option><option value="bitget">Bitget</option><option value="gate">Gate.io</option></select></div>
+          <select id="exchange"><option value="binance">Binance Futures</option><option value="bybit">Bybit</option><option value="okx">OKX</option><option value="bitget">Bitget</option><option value="gate">Gate.io</option><option value="ourbit">Ourbit (کالا/شاخص/فارکس)</option></select></div>
+          <div id="proxyBox" style="display:none;grid-column:1/-1"><label data-i18n="proxyL">آدرس پروکسی داده (Cloudflare Worker) برای Ourbit</label><div style="display:flex;gap:6px"><input id="proxyUrl" type="url" placeholder="https://xxx.workers.dev" style="flex:1;direction:ltr"><button type="button" class="ghost" id="proxyTest">تست</button><span id="proxyState" class="hint"></span></div><div class="hint" data-i18n="proxyH">مرورگر اجازهٔ اتصال مستقیم به API اوربیت را نمی‌دهد (CORS). فایل <code>proxy/ourbit-worker.js</code> را در حساب رایگان Cloudflare به‌عنوان Worker منتشر کنید و آدرسش را اینجا بگذارید؛ فقط دادهٔ عمومی رد می‌شود، بدون کلید. تا وقتی آدرس نباشد، منبع OKX استفاده می‌شود.</div></div>
         <div class="field"><label data-i="topN">تعداد ارز (بر اساس حجم)</label>
           <select id="topN"><option>20</option><option selected>40</option><option>80</option><option>150</option></select></div>
       </div>

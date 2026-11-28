@@ -53,6 +53,16 @@ const EX={
     let oi=+x.total_size,oiPrev=null;if(st.length>1){const a=st.sort((p,q)=>q.time-p.time);oi=a[0].open_interest;oiPrev=a[1].open_interest;}
     return {mark:+x.mark_price,index:+x.index_price,funding:+x.funding_rate*100,oi,oiPrev,src:'Gate.io'};}
  },
+ /* v139: Ourbit USDT-M perpetuals — public market data only, via the user's own CORS proxy (proxy/ourbit-worker.js) because the API sends no
+    Access-Control-Allow-Origin. Symbol form BTC_USDT; klines = column arrays with time in SECONDS (max 2000 bars per request). */
+ ourbit:{
+  base:'https://futures.ourbit.com',
+  url(p){const px=(localStorage.getItem('fc_proxy')||'').trim();if(!px)throw new Error('OURBIT_PROXY');return px.replace(/\/+$/,'')+'/?u='+encodeURIComponent(this.base+p);},
+  async top(n){const d=await J(this.url('/api/v1/contract/ticker'));return d.data.filter(x=>x.symbol.endsWith('_USDT')).map(x=>({symbol:x.symbol,display:x.symbol.replace('_',''),change24:+x.riseFallRate*100,vol24:+x.amount24,price:+x.lastPrice,_m:{mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol}})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
+  async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const end=Math.floor(Date.now()/1000),start=end-TF*Math.min(limit||300,2000);
+    const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];return t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]})).slice(-limit);},
+  async meta(s){const d=await J(this.url(`/api/v1/contract/ticker?symbol=${s}`));const x=d.data;if(!x||!x.symbol)throw new Error('not listed on Ourbit');return {mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol,oiPrev:null,src:'Ourbit'};}
+ },
  okx:{
   base:'https://www.okx.com',
   async top(n){const d=await J(this.base+'/api/v5/market/tickers?instType=SWAP');return d.data.filter(x=>x.instId.endsWith('-USDT-SWAP')).map(x=>({symbol:x.instId,display:x.instId.replace('-USDT-SWAP','USDT'),change24:(+x.last/+x.open24h-1)*100,vol24:+x.volCcy24h*+x.last,price:+x.last})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
@@ -117,15 +127,17 @@ async function tvDetail(tvSym,tf){const t=tvTf[tf];const c=k=>tvCol(k,t);
   const trend=(p,e20,e50)=>(p==null||e20==null||e50==null)?'sideways':(p>e20&&e20>e50)?'bullish':(p<e20&&e20<e50)?'bearish':'sideways';
   return {price,ema20:g('EMA20'),ema50:g('EMA50'),rsi:g('RSI'),atr:g('ATR'),volLast:g('volume'),volAvg:g('average_volume_10d_calc'),trend:trend(price,g('EMA20'),g('EMA50')),tvRating:g('Recommend.All'),macd:g('MACD.macd'),macdSig:g('MACD.signal'),adx:g('ADX'),low1M:d['Low.1M'],high1M:d['High.1M'],perfW:d['Perf.W'],volD:d['Volatility.D'],change:d.change,
     trend1d:trend(price,d['EMA20'],d['EMA50']),rsi1d:d['RSI'],trend4h:trend(price,d['EMA20|240'],d['EMA50|240']),rsi4h:d['RSI|240']};}
-const symFor=(exName,s)=>exName==='okx'?s.replace('USDT','-USDT-SWAP'):s;
+const symFor=(exName,s)=>exName==='okx'?s.replace('USDT','-USDT-SWAP'):exName==='ourbit'?(window.ourbitSym?ourbitSym(s):s.replace(/USDT$/,'_USDT')):s;
+/* v139: symbols that exist only on Ourbit (oil, gas, copper, indices, FX, non-US stocks …) are routed to Ourbit regardless of the selected source */
+window.ourbitOnly=s=>!!(window.OURBIT_ONLY&&OURBIT_ONLY[s]);
 const CHAIN=['okx','bitget','gate','bybit','binance'];
-function chain(){const sel=$('exchange').value;return [sel,...CHAIN.filter(x=>x!==sel)].filter(x=>EX[x]);}
+function chain(sym){const sel=$('exchange').value;if(sym&&window.ourbitOnly(sym))return ['ourbit'];const base=[sel,...CHAIN.filter(x=>x!==sel)].filter(x=>EX[x]);if(sel==='ourbit'&&!(localStorage.getItem('fc_proxy')||'').trim())return base.filter(x=>x!=='ourbit');return base;}
 let metaLog=[];
-async function metaAny(sym){metaLog=[];for(const n of chain()){try{const m=await withTimeout(EX[n].meta(symFor(n,sym)),6000);if(m&&isFinite(m.mark)){metaLog.push(n+' ✅');return m;}metaLog.push(n+' ✗ no data');}catch(e){metaLog.push(n+' ✗ '+(e.message||'blocked'));}}return null;}
+async function metaAny(sym){metaLog=[];for(const n of chain(sym)){try{const m=await withTimeout(EX[n].meta(symFor(n,sym)),6000);if(m&&isFinite(m.mark)){metaLog.push(n+' ✅');return m;}metaLog.push(n+' ✗ no data');}catch(e){metaLog.push(n+' ✗ '+(e.message||'blocked'));}}return null;}
 const KC_KEY='fc_kcache';function kcGet(){try{return JSON.parse(localStorage.getItem(KC_KEY)||'{}');}catch(e){return {};}}
 function kcPut(sym,tf,k){try{const c=kcGet();c[sym+'|'+tf]={t:Date.now(),k:k.slice(-320).map(x=>[x.t,x.o,x.h,x.l,x.c,x.v])};const keys=Object.keys(c).sort((a,b)=>c[b].t-c[a].t);keys.slice(8).forEach(x=>delete c[x]);localStorage.setItem(KC_KEY,JSON.stringify(c));}catch(e){}}
 window.dataSrc=null;
-async function klinesAny(sym,tf,limit){for(const n of chain()){try{const k=await withTimeout(EX[n].klines(symFor(n,sym),tf,limit),6000+2000*Math.ceil((limit||300)/300));if(k&&k.length>10){window.dataSrc=n;if(limit>=100)kcPut(sym,tf,k);return k;}}catch(e){}}
+async function klinesAny(sym,tf,limit){for(const n of chain(sym)){try{const k=await withTimeout(EX[n].klines(symFor(n,sym),tf,limit),6000+2000*Math.ceil((limit||300)/300));if(k&&k.length>10){window.dataSrc=n;if(limit>=100)kcPut(sym,tf,k);return k;}}catch(e){}}
   const c=kcGet()[sym+'|'+tf];const TFMS_={'5m':3e5,'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5};if(c&&Date.now()-c.t>2*(TFMS_[tf]||144e5)){window.dataSrc='cache-stale';return null;} /* audit #9 */if(c){window.dataSrc='cache:'+new Date(c.t).toLocaleTimeString();return c.k.map(a=>({t:a[0],o:a[1],h:a[2],l:a[3],c:a[4],v:a[5]}));}return null;}
 /* v132c: older history before a timestamp (for the chart's infinite scroll). OKX history-candles (deep, parallel 100/page) → Bitget history-candles → Bybit `end` → Binance endTime. */
 async function klinesBefore(sym,tf,endT,limit){const TFM={'5m':3e5,'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5}[tf]||144e5;limit=limit||600;
@@ -184,6 +196,10 @@ try{const s=JSON.parse(localStorage.getItem('fc_scan')||'null');if(s&&s.rows&&s.
 document.querySelector('[data-tab="screener"]').addEventListener('click',()=>setTimeout(refreshPrices,50));
 $('exchange').onchange=()=>localStorage.setItem('fc_ex',$('exchange').value);
 if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');
+/* v139: proxy URL (Cloudflare Worker) for Ourbit — shown when Ourbit is selected */
+(function(){const px=$('proxyUrl'),box=$('proxyBox');if(!px||!box)return;px.value=localStorage.getItem('fc_proxy')||'';const upd=()=>{box.style.display=$('exchange').value==='ourbit'?'':'none';};upd();$('exchange').addEventListener('change',upd);
+ px.onchange=()=>{const v=px.value.trim().replace(/\/+$/,'');localStorage.setItem('fc_proxy',v);$('proxyState').textContent='';};
+ $('proxyTest').onclick=async()=>{const v=px.value.trim().replace(/\/+$/,'');localStorage.setItem('fc_proxy',v);const st=$('proxyState');st.textContent='…';try{const t0=Date.now();const d=await J(v+'/?u='+encodeURIComponent('https://futures.ourbit.com/api/v1/contract/ping'));st.textContent=d&&d.success?('✅ '+(Date.now()-t0)+' ms'):'✗ '+JSON.stringify(d).slice(0,60);}catch(e){st.textContent='✗ '+(e.message||e);}};})();
 
 /* ---------- simple pattern detection on candles ---------- */
 function rsiSeries(c,p=14){const out=new Array(c.length).fill(null);if(c.length<p+2)return out;let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d;}g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(p-1)+(d>0?d:0))/p;l=(l*(p-1)+(d<0?-d:0))/p;out[i]=l===0?100:100-100/(1+g/l);}return out;}
@@ -377,7 +393,7 @@ function lwStop(){if(lwTimer){clearInterval(lwTimer);lwTimer=null;}lwWsStop();if
 /* v134b: live candles over OKX public websocket (no key). REST polling (20 s) stays as the fallback and as the source for non-OKX symbols. */
 let lwWs=null,lwWsPing=null,lwWsGen=0;const OKX_WS='wss://ws.okx.com:8443/ws/v5/business';const WSCH={'1m':'candle1m','5m':'candle5m','15m':'candle15m','1H':'candle1H','4H':'candle4H','1D':'candle1Dutc','1W':'candle1Wutc'};
 function lwWsStop(){lwWsGen++;if(lwWsPing){clearInterval(lwWsPing);lwWsPing=null;}if(lwWs){try{lwWs.onclose=null;lwWs.close();}catch(e){}lwWs=null;}if(LWH&&!LWH._dead)try{LWH.setLive(false);}catch(e){}}
-function lwWsStart(q,tf,tries){if(!window.WebSocket||!WSCH[tf]||/^(XAU|XAG|XPT|XPD)/.test(q))return;lwWsStop();const gen=lwWsGen;const inst=symFor('okx',q);let ws;try{ws=new WebSocket(OKX_WS);}catch(e){return;}lwWs=ws;let alive=false;
+function lwWsStart(q,tf,tries){if(!window.WebSocket||!WSCH[tf]||/^(XAU|XAG|XPT|XPD)/.test(q)||(window.ourbitOnly&&ourbitOnly(q)))return;lwWsStop();const gen=lwWsGen;const inst=symFor('okx',q);let ws;try{ws=new WebSocket(OKX_WS);}catch(e){return;}lwWs=ws;let alive=false;
   ws.onopen=()=>{if(gen!==lwWsGen)return;ws.send(JSON.stringify({op:'subscribe',args:[{channel:WSCH[tf],instId:inst}]}));lwWsPing=setInterval(()=>{try{ws.send('ping');}catch(e){}},25000);};
   ws.onmessage=ev=>{if(gen!==lwWsGen||!LWH||LWH._dead||LWH.tf!==tf)return;if(ev.data==='pong')return;let j;try{j=JSON.parse(ev.data);}catch(e){return;}if(j.event==='error'){try{ws.close();}catch(e){}return;}if(!j.data||!j.arg||j.arg.channel!==WSCH[tf])return;
     if(!alive){alive=true;try{LWH.setLive(true);}catch(e){}}j.data.forEach(x=>{const b={t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]};if(isFinite(b.c))LWH.push(b);});};
@@ -397,7 +413,7 @@ async function loadLw(){const {q}=tvSymbol();const tf=TFOF[$('tvInt').value]||'4
   lwWsStart(q,tf);
   localStorage.setItem('fc_tv',JSON.stringify({s:$('tvSym').value,e:$('tvExch').value,i:$('tvInt').value}));}
 window.loadLw=loadLw;
-function loadTv(){const {full}=tvSymbol();const i=$('tvInt').value;if(chartSrc!=='lw')lwStop();if(chartSrc==='lw'){loadLw();return;}
+function loadTv(){const {full,q}=tvSymbol();const i=$('tvInt').value;const ob=window.ourbitOnly&&ourbitOnly(q);/* v139: Ourbit-only symbols have no TradingView perp → always our own chart */if(chartSrc!=='lw'&&!ob)lwStop();if(chartSrc==='lw'||ob){if(ob&&window.toast&&!(localStorage.getItem('fc_proxy')||'').trim())toast(isEn&&isEn()?'Ourbit symbol: set the proxy URL in Screener → data source':'نماد اوربیت: آدرس پروکسی را در اسکرینر → منبع داده وارد کنید');loadLw();return;}
   const url=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(full)}&interval=${i}&theme=${tvTheme()}&style=1&locale=${lang==='fa'?'fa_IR':'en'}&hide_side_toolbar=0&hide_top_toolbar=0&withdateranges=1&allow_symbol_change=1&save_image=0&hide_volume=0&studies=MAExp%40tv-basicstudies&toolbarbg=${tvTheme()==='light'?'f1f3f6':'131722'}`;
   $('tvBox').innerHTML=`<iframe src="${url}" style="width:100%;height:100%;border:0" allowfullscreen></iframe>`;
   localStorage.setItem('fc_tv',JSON.stringify({s:$('tvSym').value,e:$('tvExch').value,i}));}

@@ -289,3 +289,5 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #264 v138 LWC: TradingView-style indicator legend rows (⚙ settings with Inputs/Style/Help tabs, 👁, ✕); core indicators parametrised (`params` + `calc(k,P)`), settings saved in `fc_lw_indcfg`
 - [x] #265 v138 LWC: global 👁 (hide/show all indicators without removing) + 💾 layouts (≤10, symbol-independent, `fc_lw_layouts`, JSON export/import)
 - [x] #266 v138 chart actions: `{"indicator":ID,"on":true,"params":{…}}` + prompt lists current indicators and tunable inputs; help updated (FA/EN)
+- [x] #267 v139 Ourbit as data source (public futures API via user-deployed Cloudflare Worker `proxy/ourbit-worker.js`, `fc_proxy`); 24 Ourbit-only symbols (oil/gas/copper/indices/FX/stocks) in the picker, auto-routed to Ourbit + LWC; no execution
+- [ ] #268 optional: bot (Actions) publishes Ourbit-only klines as JSON for users without a Worker

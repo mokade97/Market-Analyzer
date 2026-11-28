@@ -301,6 +301,14 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 - **#253 یک حساب**: هشدار زرد اختلاف حساب دکمهٔ «🔗 حساب اپ = ربات» دارد (از `coverage.sizing`). همهٔ سایزها در اپ از `fc_acct × fc_riskpct` حساب می‌شوند.
 - تست: `tests/signals_check.js` ۲۸ مورد؛ `tests/run.js` ۹۸.
 
+## v139 — 🛢 منبع دادهٔ Ourbit (کالا / شاخص / فارکس / سهام)
+- بررسی API: مستند رسمی فقط اسپات و با سرور نمی‌خواند؛ `futures.ourbit.com/api/v1/contract/*` (کلون MEXC) کامل کار می‌کند: ۷۵۶ قرارداد، kline تا ۲۰۰۰ کندل (زمان به ثانیه)، ticker/depth/funding. سفارش‌گذاری فیوچرز در API عمومی نیست. **CORS ندارد** → مرورگر مستقیم نمی‌تواند؛ پروکسی‌های عمومی (corsproxy/allorigins/codetabs) هم کار نمی‌کنند.
+- راه‌حل: `proxy/ourbit-worker.js` (Cloudflare Worker رایگان، allow-list هاست‌های عمومی، GET-only، cache ۱۰ ثانیه). آدرس در اسکرینر → منبع داده → «آدرس پروکسی» (`fc_proxy`) + دکمهٔ تست.
+- `EX.ourbit` در `screener.js` (top/klines/meta)، `symFor` → `BTC_USDT`، `chain(sym)`: نمادهای فقط-اوربیت همیشه از Ourbit؛ اگر پروکسی تنظیم نشده، Ourbit از زنجیره حذف می‌شود.
+- `sympick.js`: `OURBIT_ONLY` (۲۴ نماد: BRENTOIL, NATGAS, COPPER, XAUT, SPX500, NAS100, US30, KODEX200, EUR, JPY, AUD, TRY, BRL, SAMSUNG→SMSN, TSMC, BYD, RELIANCE, DIS, UBER, EBAY, GME→GMEX, SOXS→SOXSX, TZA) + گروه «🛢 کالا/شاخص/سهام»؛ تب فارکس هم این جفت‌ها را نشان می‌دهد.
+- چارت: نماد فقط-اوربیت همیشه روی LWC باز می‌شود (TradingView چنین نمادی ندارد)؛ WebSocket زندهٔ OKX برای آن‌ها غیرفعال (polling ۲۰ ثانیه).
+- بدون تغییر در ربات، پوشش ۶۰ نماد و اجرای واقعی.
+
 ## v138 — ⚙ تنظیمات اندیکاتور، 👁 چشم سراسری، 💾 چیدمان‌ها (LWC)
 - لجند LWC مثل TradingView: هر اندیکاتور یک سطر با نام + پارامترهای فعلی، مقدار زنده و دکمه‌های ⚙ / 👁 / ✕ (پنل‌های جدا هم).
 - ⚙ سه تب: **ورودی‌ها** (جدول پارامتر با پیش‌فرض، بازه و راهنما)، **سبک** (رنگ/ضخامت/نمایش هر خط)، **راهنما**. هستهٔ کاتالوگ (`src/lwchart.js`) پارامتری شد: `params:{name:{d,min,max,step,fa,en}}` و `calc(k,P)`؛ `LWChart.paramsOf/labelOf`. تنظیمات در `fc_lw_indcfg` (مستقل از نماد). اندیکاتورهای ind2/ind3/JS بدون تغییر (فقط سبک/راهنما).
