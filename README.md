@@ -303,6 +303,7 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 
 ## v139 — 🛢 منبع دادهٔ Ourbit (کالا / شاخص / فارکس / سهام)
 - بررسی API: مستند رسمی فقط اسپات و با سرور نمی‌خواند؛ `futures.ourbit.com/api/v1/contract/*` (کلون MEXC) کامل کار می‌کند: ۷۵۶ قرارداد، kline تا ۲۰۰۰ کندل (زمان به ثانیه)، ticker/depth/funding. سفارش‌گذاری فیوچرز در API عمومی نیست. **CORS ندارد** → مرورگر مستقیم نمی‌تواند؛ پروکسی‌های عمومی (corsproxy/allorigins/codetabs) هم کار نمی‌کنند.
+- ⚠️ یافتهٔ عملی: WAF اوربیت (خودش روی Cloudflare است) درخواست‌های Cloudflare Workers را بلاک می‌کند (`Sorry, you have been blocked`). بنابراین Worker برای هاست‌های اوربیت از رلهٔ سرور خودمان (`mm-lab/mm.js` → `GET /u?u=` روی :8787، allow-list همان هاست‌ها) عبور می‌کند؛ بقیهٔ هاست‌ها مستقیم.
 - راه‌حل: `proxy/ourbit-worker.js` (Cloudflare Worker رایگان، allow-list هاست‌های عمومی، GET-only، cache ۱۰ ثانیه). آدرس در اسکرینر → منبع داده → «آدرس پروکسی» (`fc_proxy`) + دکمهٔ تست.
 - `EX.ourbit` در `screener.js` (top/klines/meta)، `symFor` → `BTC_USDT`، `chain(sym)`: نمادهای فقط-اوربیت همیشه از Ourbit؛ اگر پروکسی تنظیم نشده، Ourbit از زنجیره حذف می‌شود.
 - `sympick.js`: `OURBIT_ONLY` (۲۴ نماد: BRENTOIL, NATGAS, COPPER, XAUT, SPX500, NAS100, US30, KODEX200, EUR, JPY, AUD, TRY, BRL, SAMSUNG→SMSN, TSMC, BYD, RELIANCE, DIS, UBER, EBAY, GME→GMEX, SOXS→SOXSX, TZA) + گروه «🛢 کالا/شاخص/سهام»؛ تب فارکس هم این جفت‌ها را نشان می‌دهد.
