@@ -301,6 +301,12 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 - **#253 یک حساب**: هشدار زرد اختلاف حساب دکمهٔ «🔗 حساب اپ = ربات» دارد (از `coverage.sizing`). همهٔ سایزها در اپ از `fc_acct × fc_riskpct` حساب می‌شوند.
 - تست: `tests/signals_check.js` ۲۸ مورد؛ `tests/run.js` ۹۸.
 
+## v140e — بازبینی خارجی (Antigravity) · پذیرفته‌ها
+- `lensui.js`: نتیجهٔ AI بالای کارت، جزئیات فنی پیش‌فرض بسته، `term()` برای رژیم/HTF در lensDetail.
+- `learn.js`: دکمهٔ مستقیم «تنظیمات مربی AI» (به `#setBtn`؛ نسخهٔ پیشنهادی به تب ناموجود اشاره می‌کرد)؛ Enter همچنان خط جدید و Ctrl/⌘+Enter ارسال (موبایل‌محور).
+- `bot/skill.txt` همگام با Lens-Bot: `<method>` بازسازی‌شده (ضدهایپ، اهرم = مکانیک مارجین)، شواهد کامل، `<curriculum>`، `<signal_protocol>` با فیلد leverage.
+- رد شده: `config.json` پیشنهادی (TEP/VAB در دفتر زنده با خروج ۴۰ کندلی، `strategyWeights.MOMENTUM` بدون کد)؛ ادعای look-ahead در `swingsAt` نادرست بود (j ≤ i+n ≤ L).
+
 ## v140 — 🗑 حذف مارکت‌میکینگ + رلهٔ داده روی VPS (بدون Worker)
 - **قضاوت mm-lab (۵ روز شبیه‌سازی، ۲۳–۲۸ نوامبر، BTC/ETH/DOGE، میکر ۰٫۰۲٪):** هر ۶ واحد منفی — ADAPTIVE −۳۰٫۳/−۳۳٫۲/−۲۳٫۷$، FIXED −۱۷٫۵/−۶۱٫۷/−۳۸٫۸$ (هر سه با حد ضرر روزانه متوقف). spreadPnl < fees (BTC: ۳۸٫۵ در برابر ۴۰٫۷$) و adverse selection ۱۰ثانیه‌ای −۲ تا −۳ bps. بدون ریبیت/کولوکیشن لبه‌ای نیست → حذف کامل: تب 🏪 و `src/mmui.js` از اپ، `mm-lab/` و `public/mm.json` از ربات، سرویس روی VPS.
 - **رلهٔ داده:** Cloudflare Worker حذف شد (WAF اوربیت Workers را بلاک می‌کند). جایگزین: `proxy/relay.js` (Node بدون وابستگی، allow-list، GET-only، کش ۱۰ ثانیه، فقط روی 127.0.0.1:8788) پشت Caddy روی `https://192.3.36.26:8443` (v140d: گواهی Let's Encrypt روی خودِ IP، پروفایل shortlived ~۶ روزه، تمدید خودکار acme.sh هر ۳ روز با توقف ~۱۵ ثانیه‌ای VpnHood؛ علت: DNS نام‌های sslip/nip از ایران ۳۰–۴۰ ثانیه گیر می‌کرد در حالی که IP خام فوری بود؛ نام‌های sslip/nip هم هنوز سرو می‌شوند) — قبلاً `https://192-3-36-26.sslip.io:8443` (پورت‌های ۸۰/۴۴۳ را VpnHood گرفته؛ گواهی Let's Encrypt با acme.sh در حالت standalone و توقف ~۱۵ ثانیه‌ای VPN، تمدید خودکار هر ۶۰ روز با همان هوک؛ نصب: `proxy/install-vps.sh`). آدرس پیش‌فرض `fc_proxy` همین است؛ قابل تغییر در اسکرینر → منبع داده.

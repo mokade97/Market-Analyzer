@@ -293,3 +293,4 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #268 v140 relay moved to user's VPS (proxy/relay.js + Caddy HTTPS via sslip.io, install-vps.sh); Cloudflare Worker dropped (Ourbit WAF blocks Workers)
 - [x] #269 v140 market-making lab removed from app/bot/VPS after 5-day sim: all 6 units negative (see README v140)
 - [ ] #270 Lens-Bot workflow step 'Fetch mm-lab report' + `git add public/mm.json` must be deleted by the owner (PAT lacks workflow scope)
+- [x] #271 v140e external review merge (lensui/learn/skill); config.json proposal rejected pending Combo B backtest (tests/combo_b.js in Lens-Bot)
