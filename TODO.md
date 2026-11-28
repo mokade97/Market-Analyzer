@@ -296,3 +296,5 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #271 v140e external review merge (lensui/learn/skill); config.json proposal rejected pending Combo B backtest (tests/combo_b.js in Lens-Bot)
 - [x] #272 v141 show per-signal sizing + MOM hold in bot card; help FA/EN
 - [ ] #273 MOM live evidence: review after 20 weekly rebalances (≈ 60 signals) — expect ≈0R; drop if negative
+- [x] #274 v142 AI Shadow card in bot tab (reads aiShadow from Lens-Bot v137g); help FA/EN
+- [ ] #275 AI Shadow verdict review after 25 settled samples (≈ 4 weeks) — publish only if avgR>0.1, PF≥1.2, t≥1.5

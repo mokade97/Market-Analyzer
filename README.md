@@ -301,6 +301,9 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 - **#253 یک حساب**: هشدار زرد اختلاف حساب دکمهٔ «🔗 حساب اپ = ربات» دارد (از `coverage.sizing`). همهٔ سایزها در اپ از `fc_acct × fc_riskpct` حساب می‌شوند.
 - تست: `tests/signals_check.js` ۲۸ مورد؛ `tests/run.js` ۹۸.
 
+## v142 — 🤖 کارت «سایهٔ AI» در تب ربات
+نمایش `bot.json.aiShadow` (Lens-Bot v137g): کارنامهٔ all/long/short/score≥80، سیگنال‌های باز، تاریخچه، و حکم (COLLECTING / CANDIDATE / NOT BETTER). فقط گزارش.
+
 ## v141 — 🤖 بازوی MOM + اندازه/اهرم منفرد روی هر سیگنال
 - کارت ربات (`botui.js`) خط اندازه‌گذاری هر سیگنال را نشان می‌دهد (`sizing` از bot.json: حساب، ریسک٪/$، اهرم ایزوله، مارجین، حجم، SL٪، فاصلهٔ لیکوئید، مدت نگهداری برای MOM).
 - پس‌زمینه: بک‌تست ۲۰ نماد/۵ سال (`Lens-Bot/BACKTEST_v137d_comboB.md`) — ICHI SHORT + MOM بهترین سبد (+250٪ ریسک ثابت ۲٪، DD 13٪)؛ Combo B رد شد. MOM با تصمیم مالک به‌عنوان سیگنال منتشر می‌شود با وجود شواهد ضعیف (t 0.8).
