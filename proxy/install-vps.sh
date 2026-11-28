@@ -5,7 +5,7 @@
 # service (BUSY_SVC, default VpnHoodServer; ~15 s, auto-renew every 60 days), then Caddy serves it on :8443.
 set -euo pipefail
 IP=$(curl -4 -s https://api.ipify.org || hostname -I | awk '{print $1}')
-HOST="${RELAY_HOST:-${IP//./-}.sslip.io}"
+HOST="${RELAY_HOST:-$IP}"   # bare IP (LE shortlived IP cert, no DNS); set RELAY_HOST to use a hostname instead
 command -v node >/dev/null || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs; }
 BUSY_SVC="${BUSY_SVC:-VpnHoodServer}"
 apt-get install -y -qq socat >/dev/null 2>&1 || true
@@ -32,7 +32,9 @@ systemctl daemon-reload && systemctl enable --now ma-relay
 [ -x ~/.acme.sh/acme.sh ] || curl -s https://get.acme.sh | sh -s email=admin@"$HOST" >/dev/null
 ~/.acme.sh/acme.sh --set-default-ca --server letsencrypt >/dev/null
 HOOKS=(); systemctl is-active --quiet "$BUSY_SVC" && HOOKS=(--pre-hook "systemctl stop $BUSY_SVC" --post-hook "systemctl start $BUSY_SVC")
-~/.acme.sh/acme.sh --issue --standalone -d "$HOST" "${HOOKS[@]}" || true
+PROF=(); [[ "$HOST" =~ ^[0-9.]+$ ]] && PROF=(--certificate-profile shortlived --days 3)
+~/.acme.sh/acme.sh --upgrade >/dev/null 2>&1 || true
+~/.acme.sh/acme.sh --issue --standalone -d "$HOST" --server letsencrypt "${PROF[@]}" "${HOOKS[@]}" || true
 mkdir -p /etc/caddy/certs
 ~/.acme.sh/acme.sh --install-cert -d "$HOST" --ecc --fullchain-file /etc/caddy/certs/relay.crt --key-file /etc/caddy/certs/relay.key --reloadcmd "chown -R caddy:caddy /etc/caddy/certs; systemctl reload caddy || true"
 chown -R caddy:caddy /etc/caddy/certs
