@@ -301,6 +301,8 @@ Every lesson now has a full-length section (📖 متن کامل درس) under t
 - **#253 یک حساب**: هشدار زرد اختلاف حساب دکمهٔ «🔗 حساب اپ = ربات» دارد (از `coverage.sizing`). همهٔ سایزها در اپ از `fc_acct × fc_riskpct` حساب می‌شوند.
 - تست: `tests/signals_check.js` ۲۸ مورد؛ `tests/run.js` ۹۸.
 
+## v142a — 🐞 رفع خطای «fa is not a function» در کارت ربات (خط اندازه‌گذاری سیگنال)
+
 ## v142 — 🤖 کارت «سایهٔ AI» در تب ربات
 نمایش `bot.json.aiShadow` (Lens-Bot v137g): کارنامهٔ all/long/short/score≥80، سیگنال‌های باز، تاریخچه، و حکم (COLLECTING / CANDIDATE / NOT BETTER). فقط گزارش.
 

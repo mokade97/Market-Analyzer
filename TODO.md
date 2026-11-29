@@ -298,3 +298,5 @@ Parked items from the previous list are now all applied; the list is empty.
 - [ ] #273 MOM live evidence: review after 20 weekly rebalances (≈ 60 signals) — expect ≈0R; drop if negative
 - [x] #274 v142 AI Shadow card in bot tab (reads aiShadow from Lens-Bot v137g); help FA/EN
 - [ ] #275 AI Shadow verdict review after 25 settled samples (≈ 4 weeks) — publish only if avgR>0.1, PF≥1.2, t≥1.5
+- [x] #276 v142a hotfix: sigRow sizing line called fa() (boolean) → bot card render error once sizing signals appeared
+- [x] #270 done by owner 2026-11-28 (mm-lab step removed from bot.yml)
