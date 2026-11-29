@@ -105,5 +105,13 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
      const _lw=w.__tvLw;w.__tvLw={bars:kp,tf:'4H',sym:'TSTUSDT'};const txt=w.patternStats.text();const names=Object.keys(ps.by);const card=w.patternStats.card('This is a '+(names[0]||'double top').replace(/_/g,' ').toLowerCase()+' setup');w.__tvLw=_lw;
      ok('patternStats.text gives PATTERN_STATS block',/PATTERN_STATS \(TSTUSDT 4H/.test(txt));ok('patternStats.card renders for a named pattern',/📐/.test(card)&&(names.length?/PF/.test(card):/n 0/.test(card)),card.slice(0,200));
      ok('chartContext appends PATTERN_STATS',(()=>{w.__tvLw={bars:kp,tf:'4H',sym:'TSTUSDT',draw:[],ind:{},visibleRange:()=>null};try{return /PATTERN_STATS/.test(w.chartActions.stateText());}catch(e){return 'ERR '+e.message;}finally{w.__tvLw=_lw;}})()===true); }
+   console.log('\nv145: symbol notebook');
+   { const N=w.symNotes;w.localStorage.removeItem('fc_notes');ok('notes: empty by default',N.count('BTCUSDT')===0&&N.text('BTCUSDT')===''&&N.badge('BTCUSDT')==='');
+     const a=N.add('btcusdt','Watch 95k sweep → long if CHoCH');const b=N.add('BTCUSDT','second');ok('notes: add normalises symbol + newest first',N.count('BTCUSDT')===2&&N.list('BTCUSDT')[0].id===b.id);
+     ok('notes: edit',N.edit('BTCUSDT',a.id,'edited <x>')&&N.list('BTCUSDT').some(n=>n.txt==='edited <x>'));ok('notes: pin floats to top',N.pin('BTCUSDT',a.id)&&N.list('BTCUSDT')[0].id===a.id);
+     ok('notes: badge/preview/text escape + content',/📝 2/.test(N.badge('BTCUSDT'))&&/edited/.test(N.preview('BTCUSDT'))&&/TRADER NOTES for BTCUSDT/.test(N.text('BTCUSDT'))&&/&lt;x&gt;/.test(N.boxHtml('BTCUSDT'))&&!/<x>/.test(N.boxHtml('BTCUSDT')));
+     ok('notes: delete + empty text clears',N.del('BTCUSDT',b.id)&&N.edit('BTCUSDT',a.id,'  ')===true&&N.count('BTCUSDT')===0&&N.symbols().length===0);
+     N.add('ETHUSDT','x');ok('notes: in export keys',(w.features&&w.features.KEYS?w.features.KEYS:[]).includes('fc_notes')||/'fc_notes'/.test(fs.readFileSync(path.join(__dirname,'..','src','features.js'),'utf8')));
+     let oe='';try{N.open('ETHUSDT',{focus:false});ok('notes: modal opens with list + textarea',!!w.document.querySelector('.fc-notes-modal #fcnTa')&&/x/.test(w.document.querySelector('#fcnList').textContent));N.close();}catch(e){oe=e.message;}ok('notes: modal no throw',!oe,oe);w.localStorage.removeItem('fc_notes'); }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);

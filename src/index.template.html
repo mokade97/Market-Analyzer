@@ -304,7 +304,9 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
         <button class="ghost" id="dAlert" data-i="dAlert">🔔 هشدار قیمت</button>
         <button class="ghost" id="dStar" data-i="dStar">⭐ واچ‌لیست</button>
         <button class="ghost" id="dTemplate" data-i="dTemplate">📄 گزارش بدون AI</button>
+        <button class="ghost" id="dNotesBtn">📝</button>
       </div>
+      <div id="dNotes"></div>
     </div>
     <div class="card"><div id="aiMeta" class="hint"></div><div class="report" id="aiReport"></div><div id="secondOp"></div>
       <div id="scenBtns" style="display:none;margin-top:12px"></div>
@@ -900,6 +902,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 <script src="policy.js"></script>
 <script src="chartact.js"></script>
 <script src="patstats.js"></script>
+<script src="notes.js"></script>
 <script src="lensui.js"></script>
 <script src="agents.js"></script>
 <script src="lwc.js"></script>

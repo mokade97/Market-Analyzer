@@ -311,3 +311,5 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #285 coach chat: preset "SMC checklist" (BOS → FVG in zone → fib 0.618–0.786 confluence → stop beyond structure → liquidity target) graded on the user chart with the Time Machine stats of SWEEP/LENS on that symbol — ship with #281/#282
 - [x] #286 LWC XABCD tool: auto-PRZ — draw point D as a zone from the overlap of XA 0.786/0.886/1.27, BC 1.27–2.24 and AB=CD projections (Carney); label the ratios; exposed in CHART STATE
 - [x] #287 LWC FVG indicator: `inverted` option — FVGs whose CE/full gap is broken are kept and re-coloured as iFVG (opposite S/R) until re-broken; exposed in CHART STATE
+
+- [x] #288 v145: per-symbol notebook (📝 in LWC bar, screener/watchlist badge+preview, detail box, multichart badge, TRADER NOTES in coach context, fc_notes in export).
