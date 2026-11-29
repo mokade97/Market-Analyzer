@@ -300,3 +300,6 @@ Parked items from the previous list are now all applied; the list is empty.
 - [ ] #275 AI Shadow verdict review after 25 settled samples (≈ 4 weeks) — publish only if avgR>0.1, PF≥1.2, t≥1.5
 - [x] #276 v142a hotfix: sigRow sizing line called fa() (boolean) → bot card render error once sizing signals appeared
 - [x] #270 done by owner 2026-11-28 (mm-lab step removed from bot.yml)
+- [x] #277 v143 landscape fullscreen button first in LWC bar
+- [x] #278 v143 AI coach: live screenshot + CHART STATE per message, remove/move/label actions, coach chips, skill in free mode
+- [ ] #279 bot-card render test with a sizing signal fixture (prevent v142a-class errors)

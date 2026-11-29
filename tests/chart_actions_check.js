@@ -24,5 +24,14 @@ setTimeout(()=>{const w=d.window;const CA=w.chartActions;ok('module present',!!C
  {const ema=(a,n)=>{const k=2/(n+1);let p=null;return a.map(v=>p=p==null?v:v*k+p*(1-k));};let r=null,err=null;try{r=new Function('k','ema','sma','rsi','atr','hh','ll',ui[0].code)(bars,ema,ema,ema,()=>[],()=>[],()=>[]);}catch(e){err=e.message;}
   ok('AI JS indicator code runs under the helper contract and returns series',r&&r.series&&r.series.f&&r.series.f.length===300,err);}
  ok('prompt addendum lists built-in ids',/chart-actions/.test(CA.promptAddendum())&&/RSI/.test(CA.promptAddendum()));
+ /* v143: chart state + remove/move/label */
+ H.draw=[{name:'horizontalStraightLine',points:[{timestamp:bars[299].t,value:101}],styles:{},extendData:'my S'},{name:'rect',points:[{timestamp:bars[250].t,value:99},{timestamp:bars[299].t,value:97}],styles:{}}];H.indCfg={};H.params=id=>({a:20,b:50});H.indLabel=id=>id;
+ const st=CA.chartState();ok('chartState: 2 user drawings with index, indicators, visible range',st&&st.drawings.length===2&&st.drawings[0].i===0&&st.drawings[0].type==='horizontal'&&st.drawings[0].by==='user'&&st.drawings[1].type==='zone'&&st.indicators.length>=2&&st.visible.bars>0,st&&st.drawings);
+ ok('stateText embedded in prompt addendum',/CHART STATE/.test(CA.promptAddendum())&&/drawing_count/.test(CA.promptAddendum()));
+ const P2=CA.parse('x\n```chart-actions\n[{"move":{"i":0,"price":103}},{"label":{"i":1,"text":"OB demand"}},{"remove":{"i":9}},{"remove":{"i":1}}]\n```');
+ ok('move/label valid, remove #9 invalid, remove #1 valid',CA.valid(P2.actions[0])&&CA.valid(P2.actions[1])&&!CA.valid(P2.actions[2])&&CA.valid(P2.actions[3]));
+ CA.applyOne(P2.actions[0]);CA.applyOne(P2.actions[1]);ok('move shifts price to 103, label set',H.draw[0].points[0].value===103&&H.draw[1].extendData==='OB demand');
+ CA.applyOne(P2.actions[3]);ok('remove deletes drawing #1',H.draw.length===1&&H.draw[0].points[0].value===103);
+ ok('liveShot null without snapshot (no crash)',CA.liveShot()===null);
  ok('no runtime errors',errs.length===0,errs);console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
 },1500);
