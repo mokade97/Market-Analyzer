@@ -313,3 +313,4 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #287 LWC FVG indicator: `inverted` option — FVGs whose CE/full gap is broken are kept and re-coloured as iFVG (opposite S/R) until re-broken; exposed in CHART STATE
 
 - [x] #288 v145: per-symbol notebook (📝 in LWC bar, screener/watchlist badge+preview, detail box, multichart badge, TRADER NOTES in coach context, fc_notes in export).
+- [x] #289 v146: notebook alerts — 🔔 flag+tf on notes, AI (Gemini JSON) confirms condition on closed candles, separate in-app alert list, system notification, Telegram Bot API push, dedupe per bar + cooldown.

@@ -116,5 +116,16 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    console.log('\nv145b: Ichimoku like TradingView');
    { const kb=[];let q=100;for(let i=0;i<300;i++){const o=q;q*=1+Math.sin(i/9)*0.01;kb.push({t:1.7e12+i*36e5,o,h:Math.max(o,q)*1.002,l:Math.min(o,q)*0.998,c:q,v:1});}const r=w.LWChart.IND.ICHI.calc(kb,{t:9,kj:26,sb:52,off:26});const n=kb.length;ok('ichi: senkou arrays extend 26 bars into the future',r.sa.length===n+26&&r.sb.length===n+26&&r.sa[n+25]!=null&&r.sb[n+25]!=null);
      ok('ichi: senkou A at i = (tenkan+kijun)/2 of bar i-26',Math.abs(r.sa[n+25]-(r.ten[n-1]+r.kij[n-1])/2)<1e-9);ok('ichi: chikou = close shifted 26 back, null on last 26',r.ch[0]===kb[26].c&&r.ch[n-1]==null&&r.ch[n-27]===kb[n-1].c); }
+   console.log('\nv146: notebook alerts');
+   { const N=w.symNotes,A=w.noteAlerts;w.localStorage.removeItem('fc_notes');A._reset();const a=N.add('SOLUSDT','اگر کندل 4H بالای 150 بست، لانگ');N.add('SOLUSDT','plain note');
+     ok('alerts: no conditions until flagged',A.conditions().length===0);N.setAlert('SOLUSDT',a.id,true,'1H');const cs=A.conditions();ok('alerts: flagged note becomes a condition with tf',cs.length===1&&cs[0].tf==='1H'&&cs[0].sym==='SOLUSDT');
+     ok('alerts: TRADER NOTES marks alert notes',/🔔ALERT\(1H\)/.test(N.text('SOLUSDT')));
+     const kk=[];let q=140;for(let i=0;i<120;i++){const o=q;q*=1+Math.sin(i/7)*0.006;kk.push({t:1.7e12+i*36e5,o,h:Math.max(o,q)*1.002,l:Math.min(o,q)*0.998,c:q,v:5});}
+     const ctx=A.context('SOLUSDT','1H',kk);ok('alerts: context has last 40 candles + EMAs',/LAST 40 CANDLES/.test(ctx)&&ctx.split('\n').length>=44&&/EMA200/.test(ctx));
+     const pr=A.prompt(ctx,cs);ok('alerts: prompt lists condition id + JSON schema',pr.includes('[id '+a.id+']')&&/"met":true\|false/.test(pr));
+     const res=A.parse({candidates:[{content:{parts:[{text:'```json\n{"results":[{"id":"'+a.id+'","met":true,"confidence":88,"trigger":"1H close 151.2","reason":"ok"}]}\n```'}]}}]});ok('alerts: parse tolerates fenced JSON',res.length===1&&res[0].met===true&&res[0].confidence===88);
+     ok('alerts: parse garbage → []',A.parse({candidates:[{content:{parts:[{text:'no'}]}}]}).length===0);
+     ok('alerts: UI card + separate list present',!!w.document.getElementById('naCard')&&!!w.document.getElementById('naLog')&&!!w.document.getElementById('naTok'));
+     N.setAlert('SOLUSDT',a.id,false);ok('alerts: unflag removes condition',A.conditions().length===0);w.localStorage.removeItem('fc_notes');A._reset(); }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
