@@ -314,3 +314,4 @@ Parked items from the previous list are now all applied; the list is empty.
 
 - [x] #288 v145: per-symbol notebook (📝 in LWC bar, screener/watchlist badge+preview, detail box, multichart badge, TRADER NOTES in coach context, fc_notes in export).
 - [x] #289 v146: notebook alerts — 🔔 flag+tf on notes, AI (Gemini JSON) confirms condition on closed candles, separate in-app alert list, system notification, Telegram Bot API push, dedupe per bar + cooldown.
+- [x] #290 v147: notebook sync via repo file (notes.json, PAT, AES-GCM optional, tombstones), 🔔 alerts page + header button, bot-side note alerts (Lens-Bot v138) surfaced in app via bot.json.

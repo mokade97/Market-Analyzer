@@ -10,14 +10,14 @@ const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9._:\-]/g,'');
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}};
 const save=o=>{localStorage.setItem(KEY,JSON.stringify(o));document.dispatchEvent(new CustomEvent('fc-notes-changed'));};
 const sorted=a=>a.map((n,i)=>[n,i]).sort((x,y)=>(y[0].pin?1:0)-(x[0].pin?1:0)||(y[0].u||y[0].t)-(x[0].u||x[0].t)||y[1]-x[1]).map(x=>x[0]);
-function list(sym){const o=load();return sorted(o[norm(sym)]||[]);}
-function count(sym){return (load()[norm(sym)]||[]).length;}
+function list(sym){const o=load();return sorted((o[norm(sym)]||[]).filter(n=>!n.del));}
+function count(sym){return (load()[norm(sym)]||[]).filter(n=>!n.del).length;}
 function add(sym,txt){sym=norm(sym);txt=String(txt||'').trim();if(!sym||!txt)return null;const o=load();const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),u:Date.now(),txt};(o[sym]=o[sym]||[]).push(n);save(o);return n;}
-function edit(sym,id,txt){sym=norm(sym);const o=load();const n=(o[sym]||[]).find(x=>x.id===id);if(!n)return false;txt=String(txt||'').trim();if(!txt)return del(sym,id);n.txt=txt;n.u=Date.now();save(o);return true;}
-function del(sym,id){sym=norm(sym);const o=load();if(!o[sym])return false;o[sym]=o[sym].filter(x=>x.id!==id);if(!o[sym].length)delete o[sym];save(o);return true;}
+function edit(sym,id,txt){sym=norm(sym);const o=load();const n=(o[sym]||[]).find(x=>x.id===id&&!x.del);if(!n)return false;txt=String(txt||'').trim();if(!txt)return del(sym,id);n.txt=txt;n.u=Date.now();save(o);return true;}
+function del(sym,id){sym=norm(sym);const o=load();if(!o[sym])return false;const n=o[sym].find(x=>x.id===id);if(!n)return false;/* v147: tombstone so the delete syncs to other devices */n.del=true;n.u=Date.now();n.txt='';delete n.alert;delete n.pin;save(o);return true;}
 function pin(sym,id){sym=norm(sym);const o=load();const n=(o[sym]||[]).find(x=>x.id===id);if(!n)return false;n.pin=!n.pin;save(o);return true;}
 function setAlert(sym,id,on,tf){sym=norm(sym);const o=load();const n=(o[sym]||[]).find(x=>x.id===id);if(!n)return false;n.alert=!!on;if(tf)n.tf=tf;if(!n.alert){delete n.alert;}save(o);return true;}
-function symbols(){const o=load();return Object.keys(o).filter(s=>o[s].length);}
+function symbols(){const o=load();return Object.keys(o).filter(s=>o[s].some(n=>!n.del));}
 const dt=t=>{const d=new Date(t);return d.toISOString().slice(0,10)+' '+d.toISOString().slice(11,16);};
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 /* short one-line preview for list rows */

@@ -127,5 +127,15 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
      ok('alerts: parse garbage → []',A.parse({candidates:[{content:{parts:[{text:'no'}]}}]}).length===0);
      ok('alerts: UI card + separate list present',!!w.document.getElementById('naCard')&&!!w.document.getElementById('naLog')&&!!w.document.getElementById('naTok'));
      N.setAlert('SOLUSDT',a.id,false);ok('alerts: unflag removes condition',A.conditions().length===0);w.localStorage.removeItem('fc_notes');A._reset(); }
+   console.log('\nv147: notebook sync + alerts page');
+   { const N=w.symNotes,Y=w.noteSync;w.localStorage.removeItem('fc_notes');const a=N.add('ETHUSDT','one');N.del('ETHUSDT',a.id);const raw=JSON.parse(w.localStorage.getItem('fc_notes'));
+     ok('sync: delete leaves a tombstone, hidden from list/count/symbols',raw.ETHUSDT.length===1&&raw.ETHUSDT[0].del===true&&N.count('ETHUSDT')===0&&N.symbols().length===0);
+     const now=Date.now();const m=Y.merge({BTC:[{id:'x',u:now-5,txt:'old'},{id:'y',u:now-9,txt:'keep'}]},{BTC:[{id:'x',u:now-1,del:true},{id:'z',u:now-3,txt:'new'}]});
+     ok('sync: merge = newest wins, tombstone beats older edit, union of ids',m.BTC.length===3&&m.BTC.find(n=>n.id==='x').del===true&&!!m.BTC.find(n=>n.id==='z')&&!!m.BTC.find(n=>n.id==='y'));
+     ok('sync: 31-day-old tombstones pruned',!Y.merge({A:[{id:'q',u:now-31*864e5,del:true}]},{}).A);
+     ok('alerts page + header button + sync card exist',!!w.document.getElementById('page-alerts')&&!!w.document.getElementById('alertsBtn')&&!!w.document.getElementById('nsCard')&&w.document.getElementById('page-alerts').contains(w.document.getElementById('naCard')));
+     w.localStorage.setItem('fc_bot_cache',JSON.stringify({noteAlerts:{log:[{id:'b1',ts:now,sym:'SOLUSDT',tf:'1H',note:'n',conf:80,trigger:'t',reason:'r',px:1}]}}));w.noteAlerts.render();
+     ok('alerts: bot alerts from bot.json merged with 🤖 badge + unread count',w.noteAlerts.allAlerts().some(e=>e.src==='bot')&&w.noteAlerts.unread()>=1&&/🤖/.test(w.document.getElementById('naLog').innerHTML)&&/<sup/.test(w.document.getElementById('alertsBtn').innerHTML));
+     w.localStorage.removeItem('fc_bot_cache');w.localStorage.removeItem('fc_notes');w.noteAlerts._reset(); }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
