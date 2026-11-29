@@ -303,3 +303,4 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #277 v143 landscape fullscreen button first in LWC bar
 - [x] #278 v143 AI coach: live screenshot + CHART STATE per message, remove/move/label actions, coach chips, skill in free mode
 - [ ] #279 bot-card render test with a sizing signal fixture (prevent v142a-class errors)
+- [x] #280 v143a fullscreen button missing in Chart tab (mount option ignored by bar); chat screenshot optional, CANDLES text added
