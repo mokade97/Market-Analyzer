@@ -304,3 +304,10 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] #278 v143 AI coach: live screenshot + CHART STATE per message, remove/move/label actions, coach chips, skill in free mode
 - [ ] #279 bot-card render test with a sizing signal fixture (prevent v142a-class errors)
 - [x] #280 v143a fullscreen button missing in Chart tab (mount option ignored by bar); chat screenshot optional, CANDLES text added
+- [x] #281 coach chat: when the AI names a chart pattern on the user chart, show a "pattern card" next to it with Time Machine stats of that pattern on that symbol (n, avgR, PF) — apply with the next app change
+- [x] #282 LWC chart indicator `VP` (lean port of ATLAS core, open-source Pine by ChartsLector): per-period volume profile (D/W/M selectable), VAH/POC/VAL per period, untouched VPOCs as horizontal lines until tested, developing profile of the current period; no diagnostic tables. Exposed in CHART STATE for the AI coach — ship with #281 in the next app version
+- [x] #283 bot backtest harness (tests/combo_b.js): trials counter + Deflated Sharpe / min-t for multiple testing (Bailey & López de Prado) printed next to PF/t in every backtest report — pending owner approval
+- [x] #284 bot desk.js macroPrompt: adopt deep-research skill rules (google-gemini/demolab) — primary source + date per claim, verified vs unverified split, no extra LLM calls
+- [x] #285 coach chat: preset "SMC checklist" (BOS → FVG in zone → fib 0.618–0.786 confluence → stop beyond structure → liquidity target) graded on the user chart with the Time Machine stats of SWEEP/LENS on that symbol — ship with #281/#282
+- [x] #286 LWC XABCD tool: auto-PRZ — draw point D as a zone from the overlap of XA 0.786/0.886/1.27, BC 1.27–2.24 and AB=CD projections (Carney); label the ratios; exposed in CHART STATE
+- [x] #287 LWC FVG indicator: `inverted` option — FVGs whose CE/full gap is broken are kept and re-coloured as iFVG (opposite S/R) until re-broken; exposed in CHART STATE
