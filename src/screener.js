@@ -441,9 +441,27 @@ $('tvLoad').onclick=loadTv;$('tvSym').addEventListener('keydown',e=>{if(e.key===
 async function enterFs(){document.body.classList.add('tvfs');setTimeout(()=>{try{LWH&&LWH.chart&&LWH.chart.resize();LWH&&LWH.fit&&LWH.fit();}catch(e){}},300);$('tvExit').style.display='';history.pushState({tvfs:1},'');
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});}catch(e){}
   try{await screen.orientation?.lock?.('landscape');}catch(e){}}
-function exitFs(){if(!document.body.classList.contains('tvfs'))return;document.body.classList.remove('tvfs');setTimeout(()=>{try{LWH&&LWH.chart&&LWH.chart.resize();}catch(e){}},300);$('tvExit').style.display='none';
+function exitFs(){if(!document.body.classList.contains('tvfs'))return;try{window.__fsdClose&&__fsdClose();}catch(e){}document.body.classList.remove('tvfs');setTimeout(()=>{try{LWH&&LWH.chart&&LWH.chart.resize();}catch(e){}},300);$('tvExit').style.display='none';
   try{screen.orientation?.unlock?.();}catch(e){}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}
 $('tvFull').onclick=enterFs;$('tvExit').onclick=()=>{exitFs();if(history.state?.tvfs)history.back();};
+/* v153: fullscreen drawer — symbol switch + the same AI chat box (DOM node is moved, so every handler keeps working) */
+(function(){const D=$('tvFsDrawer');if(!D)return;const RK='fc_tvrecent';const rec=()=>{try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+  const resize=()=>setTimeout(()=>{try{LWH&&LWH.chart&&LWH.chart.resize();}catch(e){}},320);
+  const chatHome={parent:null,next:null};
+  function moveChatIn(){const cb=$('chatBox');if(!cb||cb.parentNode===$('fsdAiPanel'))return;chatHome.parent=cb.parentNode;chatHome.next=cb.nextSibling;$('fsdAiPanel').appendChild(cb);cb.open=true;}
+  function moveChatOut(){const cb=$('chatBox');if(!cb||!chatHome.parent||cb.parentNode!==$('fsdAiPanel'))return;chatHome.parent.insertBefore(cb,chatHome.next);}
+  function chips(){const box=$('fsdChips');const cur=tvSymbol().q;let list=rec().slice();try{const wl=JSON.parse(localStorage.getItem('fc_watch')||'[]');(Array.isArray(wl)?wl:[]).forEach(w=>{const s=String(w.sym||w).toUpperCase();if(s&&!list.includes(s))list.push(s);});}catch(e){}['BTCUSDT','ETHUSDT','SOLUSDT','XAUUSDT'].forEach(s=>{if(!list.includes(s))list.push(s);});box.innerHTML=list.slice(0,14).map(s=>`<button class="ghost${s===cur?' on':''}" data-s="${s}">${s.replace(/USDT$/,'')}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('fsdSymIn').value=b.dataset.s.replace(/USDT$/,'');go();});}
+  function go(){const v=$('fsdSymIn').value.trim();if(v)$('tvSym').value=v;$('tvInt').value=$('fsdInt').value;const q=tvSymbol().q;const r=[q,...rec().filter(x=>x!==q)].slice(0,10);localStorage.setItem(RK,JSON.stringify(r));loadTv();chips();}
+  function tab(which){$('fsdSymPanel').style.display=which==='sym'?'':'none';$('fsdAiPanel').style.display=which==='ai'?'':'none';$('fsdTabSym').classList.toggle('on',which==='sym');$('fsdTabAi').classList.toggle('on',which==='ai');$('fsdSymBtn').classList.toggle('on',which==='sym');$('fsdAiBtn').classList.toggle('on',which==='ai');if(which==='ai')moveChatIn();}
+  function open(which){document.body.classList.add('fsd');document.body.classList.remove('fsdc');$('fsdCollapse').textContent='⟩';$('fsdSymIn').value=$('tvSym').value;$('fsdInt').value=$('tvInt').value;chips();tab(which);resize();}
+  function close(){document.body.classList.remove('fsd','fsdc');$('fsdSymBtn').classList.remove('on');$('fsdAiBtn').classList.remove('on');resize();}
+  $('fsdSymBtn').onclick=()=>{if(document.body.classList.contains('fsd')&&!document.body.classList.contains('fsdc')&&$('fsdTabSym').classList.contains('on'))close();else open('sym');};
+  $('fsdAiBtn').onclick=()=>{if(document.body.classList.contains('fsd')&&!document.body.classList.contains('fsdc')&&$('fsdTabAi').classList.contains('on'))close();else open('ai');};
+  $('fsdTabSym').onclick=()=>tab('sym');$('fsdTabAi').onclick=()=>tab('ai');$('fsdClose').onclick=close;
+  $('fsdCollapse').onclick=()=>{const c=document.body.classList.toggle('fsdc');$('fsdCollapse').textContent=c?'⟨':'⟩';resize();};
+  $('fsdGo').onclick=go;$('fsdSymIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  window.__fsdClose=()=>{close();moveChatOut();};
+})();
 window.addEventListener('popstate',()=>exitFs());
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)exitFs();});
 // send to Gemini: live candles rendered to image (TradingView iframe cannot be captured)
