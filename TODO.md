@@ -264,7 +264,7 @@ Parked items from the previous list are now all applied; the list is empty.
 
 - [x] #240 v134b: کندل زنده از WebSocket عمومی OKX با پولینگ پشتیبان و نشانگر زنده/تأخیری
 - [x] #241 v134b: انتخاب منطقهٔ زمانی نمایش چارت (UTC پیش‌فرض، تهران، دستگاه، سفارشی) — محاسبات UTC
-- [ ] #242 منبع دوم وب‌سوکت (Binance) برای نمادهایی که در OKX نیستند
+- [x] v151 #242 (OKX→Bybit→Binance WS chain, fc_ws_chain) منبع دوم وب‌سوکت (Binance) برای نمادهایی که در OKX نیستند
 - [x] #243 v134c: دکمه‌های «ارسال برای تحلیل» و «ارسال به گفتگو» در پنجرهٔ اسکرین‌شات LWC
 - [x] #244 v134d: حالت گفتگوی آزاد / تحلیل ساختاریافته در چت چارت
 - [x] #245 v135: bot signals[]/funnel/coverage + seen bug fix + Signals card (active/watch/rejected, explained empty states, id-deduped notifications)
@@ -390,5 +390,7 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] v150 #335 TDFI as a Time Machine factor (filter on/off A/B) before any Lens weight.
 - [x] v150 #336 Time Machine panel for session_range / session_half hit-rates per symbol (surface v149.session.range_stats with ≥20 days).
 - [x] v150 SHIPPED: lens2 smt() + oiContext() + fetchContext() (pair klines + OKX OI via relay fallback), evidence149() in backtest() → Time Machine '🧱 v149 evidence' panel + TIME_MACHINE.v149_evidence in the Lens prompt, TDFI A/B buckets, session range stats, bot.js passes pair/OI context, skill L+M, Academy m11 (2 lessons), 195 tests.
-- [ ] #337 evidence149 across symbols: aggregate by_concept over the watchlist (mscan) to separate real edges from single-symbol data-mining; publish only concepts positive on ≥3 symbols and both halves.
-- [ ] #338 costs in evidence149 (apply fc_stfee/fc_stslip like backtest()) once the panel has been used for a week.
+- [x] v151 #337 evidence149 across symbols: aggregate by_concept over the watchlist (mscan) to separate real edges from single-symbol data-mining; publish only concepts positive on ≥3 symbols and both halves.
+- [x] v151 #338 costs in evidence149 (apply fc_stfee/fc_stslip like backtest()) once the panel has been used for a week.
+- [x] v151 SHIPPED: evidence149 costs + halves (#338), lens2.evidenceAcross + Time Machine button (#337), live-chart WS source chain OKX→Bybit→Binance (#242), skill N, help v151.
+- [ ] #339 after a week with the multi-symbol panel: list which concepts came out ROBUST on 1H/4H and feed that list to the bot as a per-concept confidence multiplier (ROBUST 1.0×, UNSTABLE 0.7×, NO_EDGE 0.5×).

@@ -413,7 +413,7 @@ function mount(o){const L=LWC();if(!L)return null;const el=typeof o.el==='string
  H.saveDrawings=()=>saveDrawings(H,true);H.allOverlays=()=>H.draw;H.snapshot=q=>{try{return snapshotURL(H,q);}catch(e){return null;}};H.visibleRange=()=>{try{const r=H.main.timeScale().getVisibleLogicalRange();const b=H.bars;if(!r||!b.length)return null;const i0=Math.max(0,Math.floor(r.from)),i1=Math.min(b.length-1,Math.ceil(r.to));return {from:b[i0].t,to:b[i1].t,bars:i1-i0+1};}catch(e){return null;}};
  /* ---- lifecycle ---- */
  try{H._ro=new ResizeObserver(()=>{clearTimeout(H._rt);H._rt=setTimeout(resizeAll,40);});H._ro.observe(mainWrap);}catch(e){}
- H.setLive=on=>{H._live=!!on;const d=legend.querySelector('.lw-live');if(d){d.style.background=on?'#22c55e':'#64748b';d.title=on?'live (websocket)':'polling';}};
+ H.setLive=(on,src)=>{H._live=!!on;const d=legend.querySelector('.lw-live');if(d){d.style.background=on?'#22c55e':'#64748b';d.title=on?'live (websocket'+(src?' · '+src:'')+')':'polling';}};
  H.destroy=()=>{H._dead=true;try{document.removeEventListener('fc-tz',H._onTz);}catch(e){}saveDrawings(H,true);try{H._ro&&H._ro.disconnect();}catch(e){}H.subs.forEach(s=>{try{s.chart.remove();}catch(e){}});try{chart.remove();}catch(e){}el.innerHTML='';};
  setAll();resizeAll();restoreDrawings(H);
  setTimeout(()=>{if(H._dead)return;resizeAll();if(o.onLoaded)o.onLoaded(H);},0);

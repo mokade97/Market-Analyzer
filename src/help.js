@@ -109,6 +109,12 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v151 — شواهد چندنمادی، کارمزد در شواهد، منبع دوم/سوم وب‌سوکت</h3>
+<ul>
+<li><b>#337 آزمون روی چند نماد</b>: دکمهٔ «🧪 همین آزمون روی چند نماد» زیر پنل شواهد v149 — همان بازپخش روی BTC/ETH/SOL + تا ۵ نماد واچ‌لیست. حکم: <code>ROBUST</code> (روی ≥۳ نماد با n≥20 مثبت و در هر دو نیمهٔ زمانی اکثرشان مثبت) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. هر چیزی جز ROBUST = داده‌کاوی تک‌نماد.</li>
+<li><b>#338 کارمزد</b>: شواهد v149 حالا کارمزد+لغزش رفت‌وبرگشت (همان تنظیمات تستر استراتژی، پیش‌فرض ۰٫۳٪) را از هر R کم می‌کند؛ ستون «½/½» avgR نیمهٔ اول/دوم و ✓ وقتی هر دو مثبت‌اند.</li>
+<li><b>#242 وب‌سوکت</b>: چارت زنده اگر نماد در OKX نباشد خودکار به <b>Bybit</b> و سپس Binance می‌رود (ترتیب در LS <code>fc_ws_chain</code>؛ Binance آخر است چون در آمریکا/ایران مسدود است). نقطهٔ سبز چارت منبع را در tooltip نشان می‌دهد. نمادهای فقط-اوربیت همچنان با پولینگ ۲۰ ثانیه‌ای از رلهٔ شما.</li>
+</ul>
 <h3>🆕 v150 — شواهدِ خودت: پنل Time Machine v149، SMT دومرحله‌ای با جفت همبسته، Open Interest، آزمون TDFI، ماژول ۱۲</h3>
 <ul>
 <li><b>🧱 شواهد v149</b> در کارت Time Machine: CISD، پشته به تفکیک A/B/C، ورود sweep در روند/در chop، A/B فیلتر TDFI (#335)، CRT روی HTF (T1/T2/ابطال)، آمار رنج ۰۸–۰۹ NY (#336) — همه روی تاریخچهٔ همین نماد؛ n&lt;20 = بدون شواهد. Lens همین اعداد را به‌جای آمار قرضی به مدل می‌دهد (<code>TIME_MACHINE.v149_evidence</code>).</li>
@@ -398,6 +404,12 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v151 — multi-symbol evidence, costs in evidence, second/third websocket source</h3>
+<ul>
+<li><b>#337 test across symbols</b>: "🧪 Same test across symbols" button under the v149 evidence panel — the same replay on BTC/ETH/SOL + up to 5 watchlist symbols. Verdicts: <code>ROBUST</code> (positive on ≥3 symbols with n≥20 and both time halves positive on most) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. Anything but ROBUST = single-symbol data-mining.</li>
+<li><b>#338 costs</b>: v149 evidence now subtracts round-trip fee+slippage (same knobs as the strategy tester, default 0.3 %) from every R; the "½/½" column shows avgR of the first/second half and ✓ when both are positive.</li>
+<li><b>#242 websocket</b>: the live chart falls back automatically to <b>Bybit</b>, then Binance, when OKX has no such instrument (order in LS <code>fc_ws_chain</code>; Binance last because it is geo-blocked in the US/IR). The green dot tooltip names the source. Ourbit-only symbols still poll your relay every 20 s.</li>
+</ul>
 <h3>🆕 v150 — your own evidence: Time Machine v149 panel, two-stage SMT with a correlated pair, open interest, TDFI A/B, module 12</h3>
 <ul>
 <li><b>🧱 v149 evidence</b> in the Time Machine card: CISD, stack by A/B/C, sweep entries trending vs in chop, TDFI filter A/B (#335), CRT on the HTF (T1/T2/invalidation), 08–09 NY range stats (#336) — all on this symbol's own history; n&lt;20 = no evidence. Lens feeds these numbers to the model instead of borrowed statistics (<code>TIME_MACHINE.v149_evidence</code>).</li>
