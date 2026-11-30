@@ -15,7 +15,7 @@ async function scanOnce(manual){if(running)return;running=true;const c=cfg();con
   if(!syms.length){st.textContent=t().awNoSyms;running=false;return;}
   for(let i=0;i<syms.length;i++){const s=syms[i];st.textContent=`${t().awScanning} ${s} (${i+1}/${syms.length})`;
     try{const p=await lens.build(s,c.tf);if(!p)continue;ok++;const L=p.scores.long,S=p.scores.short;const side=L>=c.min&&L>S?'LONG':S>=c.min&&S>L?'SHORT':null;
-      if(side){try{if(window.ledger&&p.event.endsWith('SETUP'))ledger.fromPacket(p,'watch');}catch(e){}const bar=p.time||Math.floor(Date.now()/3600000);const key=`${s}|${c.tf}|${side}|${bar}`;if(!seen[key]){seen[key]=1;hits++;
+      if(side){const bar=p.time||Math.floor(Date.now()/3600000);const key=`${s}|${c.tf}|${side}|${bar}`;if(!seen[key]){seen[key]=1;hits++;
         const e={ts:Date.now(),sym:s,tf:c.tf,side,score:side==='LONG'?L:S,regime:p.regime,htf:p.trend?.htf_bias,pat:p.candle?.pattern,px:p.candle?.c};log.unshift(e);
         notify(`${side==='LONG'?'🟢':'🔴'} ${s} ${c.tf} · Lens ${e.score}`,`${side} · ${e.regime||''} · HTF ${e.htf||''} · ${e.pat||''}`);
         if(window.toast)toast(`${side==='LONG'?'🟢':'🔴'} ${s} ${side} ${e.score}`);}}

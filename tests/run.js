@@ -43,9 +43,8 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    ok('PAT liq_confirmed grade attached when patterns exist',!p.chart_patterns||!p.chart_patterns.patterns.length||p.chart_patterns.patterns.every(x=>!/DOUBLE|TRIPLE|HEAD/.test(x.name)||typeof x.liq_confirmed==='boolean'));
    const pn=w.lens.packet('TEST','1H',big,null,'4H',{noExtras:true});ok('noExtras opt skips v149',!!pn&&pn.v149===undefined);
    ok('pre-trade checklist helper',typeof w.preTrade==='function'&&w.checklistStats([{status:'closed',rMult:1,checklist:{score:6}},{status:'closed',rMult:-1,checklist:{skipped:true}}]).full.n===1);}
-  console.log('\nLedger');
-  {const base=1700000000000;const okr=w.ledger.record({src:'test',sym:'ZZZUSDT',tf:'4H',side:'LONG',entry:100,stop:98,t1:103,t2:106,time:base,quad:'Q1'});ok('record',okr===true);ok('dedupe',w.ledger.record({src:'test',sym:'ZZZUSDT',tf:'4H',side:'LONG',entry:100,stop:98,t1:103,t2:106,time:base})===false);
-   const st=w.ledger.stats([{rr:1},{rr:-1},{rr:2}]);ok('stats',st.n===3&&st.win===67&&st.pf===3,JSON.stringify(st));}
+  console.log('\nv154: ledger removed + epistemic tags');
+  {ok('ledger module gone',w.ledger===undefined);const big=synth([[100,100,120],[100,130,30],[130,122,20],[122,140,20],[140,133,10]],0.3).map((b,i)=>Object.assign(b,{t:1700000000000+i*36e5}));const pk=w.lens.packet('TEST','1H',big,null,'4H');const html=pk&&pk.trade?w.lensUI._decisionPanel(pk):'';ok('decision panel carries O/C tags',/>O<\/span>/.test(html)&&/>C<\/span>/.test(html),html.slice(0,80));}
   console.log('\nv125: indicator catalogue + strategies + help');
   {const IND=w.LWChart.IND;const ids=Object.keys(IND).filter(id=>IND[id].calc);ok('≥80 indicators registered',ids.length>=80,String(ids.length));
    const kb=synth([[100,100,120],[100,130,40],[130,118,30],[118,150,50],[150,140,20],[140,160,40]],0.6).map((b,i)=>Object.assign(b,{t:1700000000000+i*36e5,v:1000+((i*7919)%500)}));

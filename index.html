@@ -156,7 +156,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
 })();
 </script>
 <header>
-  <h1><span data-i="title">تحلیل‌گر بازار</span> <small id="appVer" style="color:var(--muted);font-size:11px;font-weight:400" title="app build">v153</small></h1>
+  <h1><span data-i="title">تحلیل‌گر بازار</span> <small id="appVer" style="color:var(--muted);font-size:11px;font-weight:400" title="app build">v154</small></h1>
   <div style="display:flex;gap:4px;align-items:center"><button class="langbtn" id="alertsBtn" title="Alerts" style="font-size:15px;padding:3px 7px">🔔</button><button class="langbtn" id="jrnBtn" title="Journal" style="font-size:15px;padding:3px 7px">📓</button><button class="langbtn" id="learnBtn" title="Trading Academy" style="font-size:15px;padding:3px 7px">🎓</button><button class="langbtn" id="pxBtn" title="Paper exchange" style="font-size:15px;padding:3px 7px">🏦</button><button class="langbtn" id="setBtn" title="Settings" style="font-size:15px;padding:3px 7px">⚙️</button><button class="langbtn" id="langBtn" style="font-size:12px;padding:4px 8px">EN</button></div>
 </header>
 <div class="tabs">
@@ -409,11 +409,6 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
     <div class="btns" style="margin:6px 0"><button class="ghost" id="btRefresh">⟳</button></div>
     <div id="btBox"></div>
   </div>
-  <div class="card" id="ldCard">
-    <h2 data-i="ldTitle">📒 دفتر سیگنال‌ها (نتیجه‌ی واقعی ستاپ‌های Lens)</h2>
-    <div class="hint" data-i="ldHint">هر ستاپ Lens (دستی، پایش خودکار، اسکرینر) خودکار ثبت می‌شود و با کندل‌های واقعی بعدی تسویه می‌شود: SL = −1R، T1 سپس SL = +0.25R، T2 = +2.25R/+3R، تایم‌اوت ۴۰ کندل = قیمت روز. این تنها معیار صادق کارایی موتور است.</div>
-    <div class="btns" style="margin:6px 0"><button class="ghost" id="ldSettle" data-i="ldSettle">⟳ تسویه با کندل‌های جدید</button><button class="ghost" id="ldClear" data-i="ldClear">پاک کردن دفتر</button></div>
-    <div id="ldBox"></div>
   </div>
 </div>
 <div class="page" id="page-backtest">
@@ -1216,7 +1211,7 @@ const lensBadge=r=>{const L=r.lens;if(L==null)return `<span class="score lensb" 
 async function lensFill(){if(!window.lens)return;const run=++lensRun;const tf='4H';const list=rows.filter(r=>!r.metal);let i=0,done=0;$('scanStatus').textContent+=` · Lens 0/${list.length}`;
   const upd=r=>{document.querySelectorAll(`.lensb[data-ls="${r.symbol}"]`).forEach(el=>{el.outerHTML=lensBadge(r);});};
   const worker=async()=>{while(i<list.length&&run===lensRun){const r=list[i++];const key=r.symbol+'|'+tf;const c=lensCache[key];if(c&&Date.now()-c.t<3e5){r.lens=c.v;upd(r);done++;continue;}
-    try{const p=await lens.build(r.symbol,tf);r.lens=p?{l:p.scores.long,s:p.scores.short,ev:p.event}:false;try{if(p&&window.ledger&&p.event.endsWith('SETUP'))ledger.fromPacket(p,'scan');}catch(e){}}catch(e){r.lens=false;}lensCache[key]={t:Date.now(),v:r.lens};upd(r);done++;
+    try{const p=await lens.build(r.symbol,tf);r.lens=p?{l:p.scores.long,s:p.scores.short,ev:p.event}:false;}catch(e){r.lens=false;}lensCache[key]={t:Date.now(),v:r.lens};upd(r);done++;
     if(run===lensRun)$('scanStatus').textContent=$('scanStatus').textContent.replace(/Lens \d+\/\d+/,`Lens ${done}/${list.length}`);}};
   await Promise.all([0,1,2,3].map(worker));if(run===lensRun){$('scanStatus').textContent=$('scanStatus').textContent.replace(/ · Lens \d+\/\d+/,' · 🎯 4H');if(sortBy==='lens')renderRows();}}
 window.lensFill=lensFill;
@@ -3086,11 +3081,13 @@ function decisionPanel(p){const c=cfg();const side=p.trade.side;const R=Math.abs
   if(p.extended)warns.push(t().lensExtWarn);if(Q&&Q.quadrant==='Q4')warns.push(t().rqSitOut);if(x.last_event&&x.last_event.type.startsWith('CHOCH')&&x.last_event.type.endsWith(side==='LONG'?'BEARISH':'BULLISH'))warns.push(term(x.last_event.type));
   if(c.noHtf&&p.trend.htf_bias&&p.trend.htf_bias!=='NEUTRAL'&&p.trend.htf_bias!=='N/A'&&((side==='LONG'&&p.trend.htf_bias==='DOWN')||(side==='SHORT'&&p.trend.htf_bias==='UP')))warns.push(t().rcHtf);
   const dec=p.event.endsWith('SETUP')?`<b style="color:${side==='LONG'?'var(--green)':'var(--red)'}">${term(p.event)}</b>`:`<b style="color:#d97706">${t().dpWait}</b> <span class="hint" style="margin:0;display:inline">(${side} ${Math.max(p.scores.long,p.scores.short)}/100)</span>`;
-  const rows=[[t().dpDecision,dec],[t().lensScore,`▲ ${p.scores.long} · ▼ ${p.scores.short} (≥${p.scores.threshold})`],[t().dpRegime,Q?`${Q.quadrant} ${t()['rq'+Q.quadrant]} · ×${Q.size_multiplier}`:term(p.regime)],[t().rcHtf.split(' ')[0]+' HTF',`${term(p.trend.htf_bias)} (${p.trend.htf})`],
-   [t().dpStruct,(x.last_event?term(x.last_event.type)+' @'+x.last_event.level+(x.last_event.choch_grade?` <span class="pill" style="font-size:10px;color:${x.last_event.choch_grade==='strong'?'var(--green)':'var(--yellow,#f59e0b)'}">CHoCH ${x.last_event.choch_grade} (${x.last_event.structures_broken})</span>`:''):term(x.swing_trend))+(x.qml?` · <b>${x.qml.type}</b> ${fmt(x.qml.price,6)}${x.qml.retested?(lang==='fa'?' (ری‌تست شد)':' (retested)'):''}`:'')],
-   [lang==='fa'?'زمینه':'Context',ctxChips(p)],[t().dpPlan,`${fmt(p.trade.entry,6)} / SL ${fmt(p.trade.stop,6)} / T1 ${fmt(p.trade.target_1,6)} / T2 ${fmt(p.trade.target_2,6)}`],
-   [t().dpSize,`${size>0?+size.toPrecision(4):'—'} · ${t().lensRisk} ${risk.toFixed(2)}${Q&&Q.size_multiplier<1?` · ×${Q.size_multiplier} → ${(risk*Q.size_multiplier).toFixed(2)}`:''}`],[t().dpWarn,warns.length?`<span style="color:var(--red)">${warns.join(' · ')}</span>`:'<span style="color:var(--green)">—</span>']];
-  return `<div class="card" style="margin:0 0 8px;padding:10px;border:1px solid var(--acc)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>📋 ${t().dpTitle} — ${p.symbol} ${p.timeframe}</b><span class="pill" title="data source">📡 ${window.dataSrc||'—'}</span></div><table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px">${rows.map(([k,v])=>`<tr><td style="color:var(--muted);padding:3px 4px;white-space:nowrap;border-bottom:1px dashed var(--border)">${k}</td><td style="padding:3px 4px;border-bottom:1px dashed var(--border);direction:ltr;text-align:${lang==='fa'?'right':'left'}">${v}</td></tr>`).join('')}</table></div>`;}
+  /* v154 #340: epistemic tag per row — O = observed in closed candles, C = computed deterministically by the engine, J = judgment (model text) */
+  const TAG={O:[lang==='fa'?'مشاهده‌شده':'observed','var(--green)'],C:[lang==='fa'?'محاسبه‌شده':'computed','var(--acc)'],J:[lang==='fa'?'قضاوت':'judgment','#d97706']};const tag=k=>`<span class="pill" title="${TAG[k][0]}" style="font-size:9px;padding:0 5px;color:${TAG[k][1]};border-color:${TAG[k][1]};margin-inline-end:4px">${k}</span>`;window.__epiTag=tag;window.__epiTAG=TAG;
+  const rows=[[t().dpDecision,dec,'C'],[t().lensScore,`▲ ${p.scores.long} · ▼ ${p.scores.short} (≥${p.scores.threshold})`,'C'],[t().dpRegime,Q?`${Q.quadrant} ${t()['rq'+Q.quadrant]} · ×${Q.size_multiplier}`:term(p.regime),'C'],[t().rcHtf.split(' ')[0]+' HTF',`${term(p.trend.htf_bias)} (${p.trend.htf})`,'O'],
+   [t().dpStruct,(x.last_event?term(x.last_event.type)+' @'+x.last_event.level+(x.last_event.choch_grade?` <span class="pill" style="font-size:10px;color:${x.last_event.choch_grade==='strong'?'var(--green)':'var(--yellow,#f59e0b)'}">CHoCH ${x.last_event.choch_grade} (${x.last_event.structures_broken})</span>`:''):term(x.swing_trend))+(x.qml?` · <b>${x.qml.type}</b> ${fmt(x.qml.price,6)}${x.qml.retested?(lang==='fa'?' (ری‌تست شد)':' (retested)'):''}`:''),'O'],
+   [lang==='fa'?'زمینه':'Context',ctxChips(p),'C'],[t().dpPlan,`${fmt(p.trade.entry,6)} / SL ${fmt(p.trade.stop,6)} / T1 ${fmt(p.trade.target_1,6)} / T2 ${fmt(p.trade.target_2,6)}`,'C'],
+   [t().dpSize,`${size>0?+size.toPrecision(4):'—'} · ${t().lensRisk} ${risk.toFixed(2)}${Q&&Q.size_multiplier<1?` · ×${Q.size_multiplier} → ${(risk*Q.size_multiplier).toFixed(2)}`:''}`,'C'],[t().dpWarn,warns.length?`<span style="color:var(--red)">${warns.join(' · ')}</span>`:'<span style="color:var(--green)">—</span>','C']];
+  return `<div class="card" style="margin:0 0 8px;padding:10px;border:1px solid var(--acc)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b>📋 ${t().dpTitle} — ${p.symbol} ${p.timeframe}</b><span class="pill" title="data source">📡 ${window.dataSrc||'—'}</span></div><table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px">${rows.map(([k,v,e])=>`<tr><td style="color:var(--muted);padding:3px 4px;white-space:nowrap;border-bottom:1px dashed var(--border)">${e?tag(e):''}${k}</td><td style="padding:3px 4px;border-bottom:1px dashed var(--border);direction:ltr;text-align:${lang==='fa'?'right':'left'}">${v}</td></tr>`).join('')}</table><div class="hint" style="margin:4px 0 0;font-size:10px">${tag('O')}${lang==='fa'?'در کندل‌های بسته دیده شده':'seen in closed candles'} · ${tag('C')}${lang==='fa'?'موتور قطعی محاسبه کرده':'deterministic engine'} · ${tag('J')}${lang==='fa'?'تفسیر مدل':'model interpretation'}</div></div>`;}
 /* v148: context chips — daily bias (#297), VP skew (#295), weekly AMD (#301), macro window (#296), order flow (#298), reaper FVG (#299) */
 function ctxChips(p){const f=lang==='fa';const ch=[];const pill=(txt,c,title)=>ch.push(`<span class="pill" title="${(title||'').replace(/"/g,'&quot;')}" style="font-size:11px;color:${c};border-color:${c}">${txt}</span>`);
   const db=p.daily_bias;if(db){const c=/BULL/.test(db.bias)?'var(--green)':/BEAR/.test(db.bias)?'var(--red)':'var(--muted)';pill('BIAS '+db.bias.replace('STRONG_','⚡'),c,db.note);}
@@ -3203,7 +3200,7 @@ async function askAgent(p,bt){const c=cfg();const prompt=agentPrompt(p,c,bt);con
   else{const key=localStorage.getItem('fc_openai_key')||'';if(!key)throw new Error(t().chatNoKey);const model=localStorage.getItem('fc_openai_model')||'gpt-4o-mini';const r=await fetch(oaiBase()+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,temperature:0.2,response_format:{type:'json_object'},messages:[{role:'user',content:prompt}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));txt=j.choices?.[0]?.message?.content||'';}
   return window.safeJSON(txt);}
 function decisionCard(d,p){const dc={LONG:'var(--green)',SHORT:'var(--red)',WAIT:'#d97706',SKIP:'var(--muted)'}[d.decision]||'var(--muted)';const li=a=>(a||[]).map(x=>`<li>${escH(x)}</li>`).join('');const has=d.entry>0&&d.stop>0;
-  return `<div class="card" style="margin:0;padding:10px;border:2px solid ${dc}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px;color:${dc}">${escH(d.decision)}</b><span class="pill">${t().lensConf}: ${escH(d.confidence)}</span></div>
+  return `<div class="card" style="margin:0;padding:10px;border:2px solid ${dc}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px;color:${dc}">${escH(d.decision)}</b><span><span class="pill">${t().lensConf}: ${escH(d.confidence)}</span> ${window.__epiTag?__epiTag('J'):''}<span class="hint" style="margin:0;display:inline;font-size:10px">${lang==='fa'?'قضاوت مدل — اعداد پایین از پنل تصمیم (C) می‌آیند':'model judgment — numbers below come from the decision panel (C)'}</span></span></div>
   ${has?`<div class="stats" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr"><div class="item"><div class="k">${t().lensEntry}</div><div class="v">${fmt(d.entry,6)}</div></div><div class="item"><div class="k">${t().lensStop}</div><div class="v r">${fmt(d.stop,6)}</div></div><div class="item"><div class="k">T1 / T2</div><div class="v g" style="font-size:12px">${fmt(d.target_1,6)} / ${fmt(d.target_2,6)}</div></div><div class="item"><div class="k">${t().lensRR}</div><div class="v">${d.risk_reward_t2??'—'}</div></div><div class="item"><div class="k">${t().lensSize}</div><div class="v" style="font-size:12px">${d.position_size_units??'—'}</div></div><div class="item"><div class="k">${t().lensRisk}</div><div class="v">${d.risk_amount??'—'}</div></div></div>`:''}
   <div style="font-size:13px;line-height:1.7;margin-top:8px"><b>${t().lensRead}:</b> ${d.candle_read||''}
   ${d.reasons?.length?`<br><b>${t().lensReasons}:</b><ul style="margin:2px 18px">${li(d.reasons)}</ul>`:''}${d.concerns?.length?`<b>${t().lensConcerns}:</b><ul style="margin:2px 18px">${li(d.concerns)}</ul>`:''}
@@ -3211,7 +3208,7 @@ function decisionCard(d,p){const dc={LONG:'var(--green)',SHORT:'var(--red)',WAIT
   ${has?`<div class="btns" style="margin-top:8px"><button class="primary" id="lensToCalc">${t().lensToCalc}</button></div>`:''}</div>`;}
 async function run(){const box=$('lensBox');box.style.display='';const btn=$('lensBtn');btn.disabled=true;const {q}=tvSymbol();const tf=(window.tfName||{})[$('tvInt').value]||'4H';
   box.innerHTML=`<div class="hint"><span class="spin" style="border-color:var(--acc);border-top-color:transparent"></span>${t().lensCalc}</div>`;
-  try{const all=await lens.buildAll(q,tf);const p=all&&all.packet;if(!p){box.innerHTML=`<div class="alert red">${t().lensNoData}</div>`;return;}const bt=all.backtest;window.lensLast={key:q+'|'+tf,p,bt,sym:q,tf};try{if(window.ledger)ledger.fromPacket(p,'lens');}catch(e){}
+  try{const all=await lens.buildAll(q,tf);const p=all&&all.packet;if(!p){box.innerHTML=`<div class="alert red">${t().lensNoData}</div>`;return;}const bt=all.backtest;window.lensLast={key:q+'|'+tf,p,bt,sym:q,tf};
     box.innerHTML=`<div id="lensAI" class="hint"><span class="spin" style="border-color:var(--acc);border-top-color:transparent"></span>${t().lensAsk}</div>`+localCard(p)+tmCard(bt)+labCard(p.strategy_lab)+(window.botPolicy?botPolicy.cardHtml(all,q,tf):'');
     try{const d=await askAgent(p,bt);const c=cfg();let rcHtml='';if(d.entry>0&&d.stop>0&&d.target_1>0&&(d.decision==='LONG'||d.decision==='SHORT')){const rc=riskCheck({side:d.decision,entry:d.entry,sl:d.stop,tp:d.target_2>0?d.target_2:d.target_1,acct:c.acct,risk:c.risk,minRR:c.minRR,noHtf:c.noHtf,lossUSD:d.risk_amount,packet:p,backtest:bt});rcHtml=riskCard(rc);}$('lensAI').outerHTML=decisionCard(d,p)+rcHtml+(window.botPolicy&&d.entry>0&&d.stop>0&&d.target_1>0&&(d.decision==='LONG'||d.decision==='SHORT')?botPolicy.ticketHtml({sym:q,tf,strategy:'LENS',side:d.decision,entry:d.entry,stop:d.stop,t1:d.target_1,t2:d.target_2>0?d.target_2:null}):'');if(window.botPolicy)botPolicy.wireTicket(box);const b=$('lensToCalc');if(b)b.onclick=()=>{$('cSym').value=q;$('entry').value=d.entry;$('sl').value=d.stop;$('tp').value=d.target_1;if(d.target_2>0){$('tp2').value=d.target_2;$('tp1p').value=50;$('tp2p').value=50;}render();document.querySelector('[data-tab="calc"]').click();toast(t().sentToCalc);};}
     catch(e){$('lensAI').innerHTML=`<span style="color:var(--red)">AI: ${e.message||e}</span>`;}}
@@ -5044,7 +5041,7 @@ async function scanOnce(manual){if(running)return;running=true;const c=cfg();con
   if(!syms.length){st.textContent=t().awNoSyms;running=false;return;}
   for(let i=0;i<syms.length;i++){const s=syms[i];st.textContent=`${t().awScanning} ${s} (${i+1}/${syms.length})`;
     try{const p=await lens.build(s,c.tf);if(!p)continue;ok++;const L=p.scores.long,S=p.scores.short;const side=L>=c.min&&L>S?'LONG':S>=c.min&&S>L?'SHORT':null;
-      if(side){try{if(window.ledger&&p.event.endsWith('SETUP'))ledger.fromPacket(p,'watch');}catch(e){}const bar=p.time||Math.floor(Date.now()/3600000);const key=`${s}|${c.tf}|${side}|${bar}`;if(!seen[key]){seen[key]=1;hits++;
+      if(side){const bar=p.time||Math.floor(Date.now()/3600000);const key=`${s}|${c.tf}|${side}|${bar}`;if(!seen[key]){seen[key]=1;hits++;
         const e={ts:Date.now(),sym:s,tf:c.tf,side,score:side==='LONG'?L:S,regime:p.regime,htf:p.trend?.htf_bias,pat:p.candle?.pattern,px:p.candle?.c};log.unshift(e);
         notify(`${side==='LONG'?'🟢':'🔴'} ${s} ${c.tf} · Lens ${e.score}`,`${side} · ${e.regime||''} · HTF ${e.htf||''} · ${e.pat||''}`);
         if(window.toast)toast(`${side==='LONG'?'🟢':'🔴'} ${s} ${side} ${e.score}`);}}
@@ -5144,43 +5141,6 @@ function render(d){const box=$('trBody');const rows=d.coins.map((c,i)=>{const kn
 async function run(force){const b=$('trBtn');b.disabled=true;$('trBody').innerHTML=`<div class="hint"><span class="spin" style="border-color:var(--acc);border-top-color:transparent"></span> ${t().loading}</div>`;try{render(await load(force));}catch(e){$('trBody').innerHTML=`<div class="alert red">${t().flErr}: ${escH(e.message||e)}</div>`;}finally{b.disabled=false;}}
 $('trBtn').onclick=()=>run(true);$('trBox').addEventListener('toggle',()=>{if($('trBox').open&&!cache)run(false);});
 window.trending={load};
-})();
-
-</script>
-<script>/* ==== ledger.js ==== */
-/* ---------------- Signal Ledger: forward-tracking of every Lens/auto-watch/screener setup, settled against real candles ---------------- */
-(function(){
-const $=id=>document.getElementById(id);const t=()=>T[lang];
-const KEY='fc_ledger';let L=[];try{L=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){L=[];}
-function reload(){/* v104: another app instance (second tab / webview) may have written the ledger since we loaded it — merge by key instead of overwriting */try{const D=JSON.parse(localStorage.getItem(KEY)||'[]');const have=new Set(L.map(x=>x.key));D.forEach(x=>{if(!have.has(x.key))L.push(x);});L.sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){}}
-function dedupe(){/* v104: retro-active — if several rows of the same sym/tf/side are OPEN at once (seen in the field), keep the earliest, flag the rest DUP (excluded from stats) */const first={};L.slice().sort((a,b)=>a.time-b.time).forEach(x=>{if(x.status!=='OPEN')return;const k=x.sym+'|'+x.tf+'|'+x.side;if(first[k]){x.status='DUP';}else first[k]=x;});}
-function save(){dedupe();L=L.slice(0,400);localStorage.setItem(KEY,JSON.stringify(L));}
-function record(o){if(!o||!o.sym||!o.side||!(o.entry>0)||!(o.stop>0)||!(o.t1>0)||!o.time)return false;reload();const key=`${o.sym}|${o.tf}|${o.side}|${o.time}`;if(L.some(x=>x.key===key))return false;
-  /* one OPEN signal per symbol/timeframe/side: a re-signal on a later bar of the same move is not a new, independent trade (v95: skipped, counted) */
-  if(L.some(x=>x.status==='OPEN'&&x.sym===o.sym&&x.tf===o.tf&&x.side===o.side)){try{const d=JSON.parse(localStorage.getItem('fc_ledger_dup')||'{}');d.n=(d.n||0)+1;d.last=`${o.sym} ${o.tf} ${o.side}`;localStorage.setItem('fc_ledger_dup',JSON.stringify(d));}catch(e){}return false;}
-  L.unshift(Object.assign({key,ts:Date.now(),status:'OPEN'},o));save();render();return true;}
-const TFMS={'15m':9e5,'1H':36e5,'4H':144e5,'1D':864e5,'1W':6048e5};
-async function settle(force){reload();dedupe();const open=L.filter(x=>x.status==='OPEN');if(!open.length){render();return;}const groups={};open.forEach(x=>{(groups[x.sym+'|'+x.tf]=groups[x.sym+'|'+x.tf]||[]).push(x);});
-  for(const g in groups){const [sym,tf]=g.split('|');const ms=TFMS[tf]||144e5;const items=groups[g];const oldest=Math.min(...items.map(x=>x.time));const need=Math.min(300,Math.ceil((Date.now()-oldest)/ms)+5);if(need<3&&!force)continue;
-    let k=null;try{k=await klinesAny(sym,tf,need);}catch(e){}if(!k)continue;const closedBars=k.slice(0,-1); /* last bar is still open */
-    for(const x of items){const bars=closedBars.filter(b=>b.t>x.time);if(!bars.length)continue;const R=Math.abs(x.entry-x.stop);if(!R)continue;let t1=false,out=null,rr=0,n=0;const LG=x.side==='LONG';
-      for(const b of bars){n++;const hs=LG?b.l<=x.stop:b.h>=x.stop,h1=LG?b.h>=x.t1:b.l<=x.t1,h2=x.t2?(LG?b.h>=x.t2:b.l<=x.t2):false;
-        if(hs){out=t1?'T1_THEN_SL':'SL';rr=t1?0.25:-1;break;}if(h2){out='T2';rr=(t1||h1)?2.25:3;break;}if(h1&&!t1)t1=true;if(n>=40){const m=(LG?b.c-x.entry:x.entry-b.c)/R;rr=t1?0.75+m/2:m;out='TIMEOUT';break;}}
-      if(out){const costR=x.entry*((+(localStorage.getItem('fc_stfee')||0.1)+ +(localStorage.getItem('fc_stslip')||0.2))/100)/R;/* v104: same round-trip costs as the strategy tester/bot */x.status='CLOSED';x.out=out;x.gross=+rr.toFixed(2);x.rr=+(rr-costR).toFixed(2);x.bars=n;x.closed=Date.now();}else{const lb=bars[bars.length-1];x.mtm=+(((LG?lb.c-x.entry:x.entry-lb.c)/R)).toFixed(2);x.bars=n;x.t1hit=t1;}}}
-  save();localStorage.setItem('fc_ledger_last',String(Date.now()));render();}
-function stats(arr){const n=arr.length;if(!n)return null;const w=arr.filter(x=>x.rr>0).length,sum=arr.reduce((s,x)=>s+x.rr,0);const g=arr.filter(x=>x.rr>0).reduce((s,x)=>s+x.rr,0),l=-arr.filter(x=>x.rr<0).reduce((s,x)=>s+x.rr,0);return {n,win:Math.round(100*w/n),avg:+(sum/n).toFixed(2),total:+sum.toFixed(2),pf:l?+(g/l).toFixed(2):null};}
-function render(){const box=$('ldBox');if(!box)return;const closed=L.filter(x=>x.status==='CLOSED'),open=L.filter(x=>x.status==='OPEN');const St=stats(closed);
-  const by=f=>{const m={};closed.forEach(x=>{const k=f(x)||'—';(m[k]=m[k]||[]).push(x);});return Object.entries(m).map(([k,a])=>{const s=stats(a);return `<span class="pill" style="color:${s.avg>0?'var(--green)':'var(--red)'}">${k}: ${s.n} · ${s.win}% · ${s.avg>0?'+':''}${s.avg}R</span>`;}).join(' ');};
-  const row=x=>{const v=x.status==='OPEN'?x.mtm:x.rr;return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;border-bottom:1px dashed var(--border);padding:3px 0;align-items:center"><span><b style="color:${x.side==='LONG'?'var(--green)':'var(--red)'}">${x.side==='LONG'?'🟢':'🔴'} ${x.sym}</b> <span class="pill">${x.tf}</span> <span class="pill">${x.src}</span>${x.quad?` <span class="pill">${x.quad}</span>`:''}${x.chase?` <span class="pill" style="color:var(--red)">🏃</span>`:''} <span class="hint" style="margin:0;display:inline">${fmtDT(x.time)}</span></span><span style="direction:ltr;white-space:nowrap;color:${v>0?'var(--green)':v<0?'var(--red)':'var(--muted)'}">${x.status==='OPEN'?`⏳ ${x.bars||0}b ${x.mtm!=null?(x.mtm>0?'+':'')+x.mtm+'R':''}`:`${x.out} ${x.rr>0?'+':''}${x.rr}R`}</span></div>`;};
-  box.innerHTML=`${St?`<div class="stats" style="grid-template-columns:repeat(5,1fr)"><div class="item"><div class="k">N</div><div class="v">${St.n}</div></div><div class="item"><div class="k">Win%</div><div class="v">${St.win}</div></div><div class="item"><div class="k">Avg R</div><div class="v ${St.avg>0?'g':'r'}">${St.avg}</div></div><div class="item"><div class="k">Total R</div><div class="v ${St.total>0?'g':'r'}">${St.total}</div></div><div class="item"><div class="k">PF</div><div class="v">${St.pf??'—'}</div></div></div>
-  <div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="hint" style="margin:0">${t().ldByQuad}:</span>${by(x=>x.quad)}</div><div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="hint" style="margin:0">${t().ldByTf}:</span>${by(x=>x.tf)}</div><div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="hint" style="margin:0">${t().ldBySrc}:</span>${by(x=>x.src)}</div><div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="hint" style="margin:0">${t().ldByChase}:</span>${by(x=>x.chase==null?'—':x.chase?t().ldChased:t().ldNotChased)}</div><div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="hint" style="margin:0">${t().btIndepDays}:</span>${by(x=>new Date(x.time).toISOString().slice(5,10))}</div>${St.n<30?`<div class="hint" style="margin:4px 0">${t().ldLowN}</div>`:''}`:`<div class="hint">${t().ldEmpty}</div>`}
-  ${open.length?`<div class="hint" style="margin:6px 0 2px">⏳ ${t().ldOpen}: ${open.length}${(()=>{try{const d=JSON.parse(localStorage.getItem('fc_ledger_dup')||'{}');const dd=L.filter(x=>x.status==='DUP').length;return (d.n||dd)?` · ${(d.n||0)+dd} dup`:'';}catch(e){return '';}})()}</div>`:''}${[...open,...closed].slice(0,30).map(row).join('')}`;}
-function fromPacket(p,src){if(!p||!p.trade)return false;const side=p.event==='LONG_SETUP'?'LONG':p.event==='SHORT_SETUP'?'SHORT':null;if(!side)return false;const Q=p.regime_quadrant;
-  return record({src,sym:p.symbol,tf:p.timeframe,side,entry:p.trade.entry,stop:p.trade.stop,t1:p.trade.target_1,t2:p.trade.target_2,time:Date.parse(p.time),score:side==='LONG'?p.scores.long:p.scores.short,quad:Q?Q.quadrant:null,chase:p.chasing?1:0});}
-function init(){render();const b=$('ldSettle');if(b)b.onclick=()=>{b.disabled=true;b.textContent='…';settle(true).finally(()=>{b.disabled=false;b.textContent=t().ldSettle;});};const c=$('ldClear');if(c)c.onclick=()=>{if(confirm(t().ldClear+'?')){L=[];save();render();}};
-  const last=+(localStorage.getItem('fc_ledger_last')||0);if(Date.now()-last>30*60000)setTimeout(()=>{if(navigator.onLine)settle(false).catch(()=>{});},8000);}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.ledger={record,fromPacket,settle,stats,all:()=>L};
 })();
 
 </script>
@@ -5691,6 +5651,11 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v154 — برچسب معرفتی در پنل تصمیم (#340) · حذف دفتر سیگنال‌ها</h3>
+<ul>
+<li><b>برچسب‌ها</b>: هر ردیف پنل تصمیم Lens حالا یک برچسب دارد — <b>O</b> مشاهده‌شده در کندل‌های بسته (HTF، ساختار)، <b>C</b> محاسبه‌شدهٔ موتور قطعی (امتیاز، رژیم، پلن، سایز، هشدارها)، <b>J</b> قضاوت مدل (کارت حکم AI). همان قاعدهٔ «Audit layer» اسکیل: سطح و عدد هرگز قضاوت نیست.</li>
+<li><b>📒 دفتر سیگنال‌ها حذف شد</b>: فقط وقتی اپ باز بود ثبت می‌کرد (نمونهٔ سوگیرانه)، تسویه‌اش نامنظم بود و با دفتر shadow ربات ۲۴ساعته و «ممیزی تحلیل» همپوشانی داشت. دادهٔ قدیمی در <code>fc_ledger</code> دست‌نخورده می‌ماند (در خروجی پشتیبان هست)؛ کارت Kelly فقط از ژورنال خودتان می‌خواند.</li>
+</ul>
 <h3>🆕 v153 — منوی کناری در تمام‌صفحهٔ چارت</h3>
 <ul><li>در حالت تمام‌صفحهٔ افقی، کنار ✕ دو دکمه هست: <b>⇄ نماد</b> (تعویض نماد/تایم‌فریم با چیپ‌های نمادهای اخیر و واچ‌لیست؛ لمس فیلد نماد همان فهرست کامل نمادها با جست‌وجو و دسته‌ها را باز می‌کند) و <b>💬 AI</b> (همان بخش «مشورت با هوش مصنوعی» با تمام دکمه‌های مربی و حافظهٔ گفتگو). منو حدود ۱/۳ عرض را می‌گیرد، چارت خودش کوچک می‌شود، با ⟩ جمع و با ✕ بسته می‌شود.</li></ul>
 <h3>🆕 v152 — چارت زندهٔ نمادهای فقط-اوربیت از طریق پل وب‌سوکت رله</h3>
@@ -5789,7 +5754,7 @@ ${L(['<b>پنل تصمیم</b> (بالای کارت): تصمیم موتور، ا
 '<b>پلن</b>: ورود، SL (پشت ساختار/۱.۵×ATR)، T1/T2، R:R و <b>اندازه‌ی پوزیشن</b> بر اساس حساب/ریسک٪ تنظیمات. اگر R:R کمتر از «حداقل R:R» تنظیمات باشد یا خلاف HTF باشد (و تیک مربوطه فعال)، <b>NO TRADE</b> می‌دهد.',
 '<b>⏱ ماشین زمان</b> (زیر Lens): همین قاعده را روی تاریخچه‌ی همین نماد اجرا می‌کند: N = تعداد، Win% ، T1%/T2% رسیدن به اهداف، SL%، Avg R. فیلتر لانگ/شورت و هم‌جهت/خلاف HTF. N کمتر از ۱۵ یعنی آمار قابل اتکا نیست.'])}
 <p><b>⚖️ میزگرد ایجنت‌ها</b> — ۶ نقش AI پشت‌سرهم: تکنیکال، ماکرو، احساسات/مشتقات، وکیل گاوها، وکیل خرس‌ها و در نهایت <b>مدیر ریسک</b> که تصمیم می‌دهد (LONG/SHORT/NO TRADE + اندازه). <b>توافق ایجنت‌ها</b> را ببینید: توافق پایین = بمانید بیرون. اگر یک ایجنت خطا بدهد میزگرد ادامه می‌یابد.</p>
-<p><b>🎬 بازپخش / 📊 بک‌تست</b> به تب «📊 بک‌تست» منتقل شده‌اند (راهنمای خودش را دارد). <b>🤖 ربات ۲۴ساعته</b> و <b>📒 دفتر سیگنال‌ها</b> در تب «🤖 ربات» هستند.</p>
+<p><b>🎬 بازپخش / 📊 بک‌تست</b> به تب «📊 بک‌تست» منتقل شده‌اند (راهنمای خودش را دارد). <b>🤖 ربات ۲۴ساعته</b> در تب «🤖 ربات» هستند.</p>
 <p><b>↗ باز کردن در TradingView</b>: چارت کامل tradingview.com با همین نماد/تایم‌فریم در تب جدید (Bar Replay و ترسیم‌های ذخیره‌شونده آن‌جاست).</p>`;
 
 H.fa.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
@@ -5835,12 +5800,6 @@ ${L(['هر ۱۵ دقیقه کل جهان نمادها (۶۰ رمزارز پرح�
 '<b>📂 پوزیشن‌های باز</b> (با امتیاز Lens، استراتژی، تایم‌فریم، ورود/SL/T1/T2، لغزش، R و کندل‌های سپری‌شده؛ زدن روی ▾ جزئیات قاضی و دکمه‌های «چارت» و «→ ماشین‌حساب» برای ورود واقعی با دست خودت)، <b>🔔 ستاپ‌های اخیر</b>، <b>⛔ ردشده‌ها (قوانین/AI)</b> با دلیل، <b>📕 بسته‌شده‌ها</b>.',
 'مدیریت پوزیشن ربات فقط روی کندل‌های بسته: SL −1R، T1 سپس SL +0.25R، T2 +2.25/+3R، تایم‌اوت ۴۰ کندل؛ کارمزد+اسلیپیج+فاندینگ کم می‌شود؛ حداکثر ۶ پوزیشن، یکی برای هر نماد.',
 '<b>راه‌اندازی/به‌روزرسانی</b>: ریپوی عمومی GitHub با فایل‌های lens-bot → Secret به نام GEMINI_API_KEY (و اختیاری OPENROUTER_API_KEY) → Actions فعال → آدرس raw فایل public/bot.json در تنظیمات. <u>هنگام آپلود نسخه‌ی جدید هرگز state.json را جایگزین نکن</u> — حافظه‌ی ربات آن‌جاست (در صورت اشتباه از History همان فایل در GitHub نسخه‌ی قبلی را برگردان).'])}
-${S('📒 دفتر سیگنال‌ها (نتیجه‌ی واقعی ستاپ‌های Lens داخل اپ)')}
-${L(['هر ستاپ Lens (دکمه‌ی 🎯، پایش خودکار، 🎯 اسکرینر) با ورود/SL/T1/T2 همان لحظه ثبت می‌شود (بدون تکرار برای یک کندل).',
-'<b>⟳ تسویه با کندل‌های جدید</b>: SL = −1R؛ T1 سپس SL = +0.25R؛ T2 = +2.25R (یا +3R)؛ ۴۰ کندل بدون نتیجه = قیمت روز. هنگام باز بودن اپ هر ۳۰ دقیقه خودکار.',
-'جدول N / %Win / Avg R / Total R / PF و تفکیک رژیم/تایم‌فریم/منبع: نشان می‌دهد موتور <u>واقعاً</u> کجا کار می‌کند. زیر N=30 نتیجه نگیر. <b>پاک کردن دفتر</b> برگشت‌ناپذیر است.'])}`;
-
-H.fa.exchange=`
 ${S('🏦 صرافی مجازی — ربات با ۱۰۰ دلار (داخل اپ)')}
 <p>یک صرافی فیوچرز شبیه‌سازی‌شده (USDT-M، مارجین ایزوله) داخل گوشی: همان موتور Lens و همان قواعد ربات، ولی با اجرای واقع‌گرایانه — اهرم خودکار، قیمت لیکوئید، کارمزد، لغزش و فاندینگ. همه‌چیز بر اساس کندل‌های بسته و قطعی است؛ وقتی اپ باز می‌شود کندل‌های ازدست‌رفته را «جبران» می‌کند، پس با بسته بودن اپ چیزی گم نمی‌شود.</p>
 ${L(['<b>پروفایل</b>: محافظه‌کار (قواعد ربات فعلی)، متعادل (۶ باز / ۳ هم‌جهت / ۱٪)، تهاجمی (۶ باز / ۴ هم‌جهت / ۱٫۵٪)، متعادل + بدون تعقیب (رد سیگنال بعد از حرکت >۱۶٪ در ۶۰ کندل). پژوهش ۲۳ ماهه روی ۵۲ نماد: محافظه‌کار ≈ +۱٪/سال (افت ۱۹٪)، متعادل ≈ +۲۰–۳۰٪ (افت ~۲۲٪)، تهاجمی +۲۰–۷۰٪ (افت ~۳۰٪). تغییر پروفایل حساب را از ۱۰۰$ دوباره شبیه‌سازی می‌کند.',
@@ -5990,6 +5949,11 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v154 — epistemic tags in the decision panel (#340) · signal ledger removed</h3>
+<ul>
+<li><b>Tags</b>: every row of the Lens decision panel now carries a tag — <b>O</b> observed in closed candles (HTF, structure), <b>C</b> computed by the deterministic engine (score, regime, plan, size, warnings), <b>J</b> model judgment (the AI verdict card). Same "Audit layer" rule as the skill: levels and numbers are never judgment.</li>
+<li><b>📒 Signal ledger removed</b>: it only recorded while the app was open (biased sample), settled irregularly and overlapped with the 24h bot's shadow ledger and the analysis audit. Old data stays untouched in <code>fc_ledger</code> (included in backups); the Kelly card now reads your journal only.</li>
+</ul>
 <h3>🆕 v153 — side drawer in chart fullscreen</h3>
 <ul><li>In landscape fullscreen, next to ✕ there are two buttons: <b>⇄ Symbol</b> (switch symbol/timeframe with chips for recent and watchlist symbols; tapping the field opens the full symbol list with search and categories) and <b>💬 AI</b> (the same "consult AI" box with all coach buttons and the chat memory). The drawer takes ~1/3 of the width, the chart shrinks, ⟩ collapses it, ✕ closes it.</li></ul>
 <h3>🆕 v152 — live chart for Ourbit-only symbols through the relay websocket bridge</h3>
@@ -6088,7 +6052,7 @@ ${L(['<b>Decision panel</b> (top of the card): engine decision, score, regime an
 '<b>Plan</b>: entry, SL (behind structure / 1.5×ATR), T1/T2, R:R and <b>position size</b> from Settings account/risk%. If R:R < your min R:R or against HTF (with that option on) → <b>NO TRADE</b>.',
 '<b>⏱ Time Machine</b> (below Lens): runs the same rule over this symbol\'s history: N, Win%, T1%/T2% reached, SL%, Avg R; filter long/short, with/against HTF. N < 15 = statistics not reliable.'])}
 <p><b>⚖️ Agent roundtable</b> — 6 AI roles in sequence: technical, macro, sentiment/derivatives, bull advocate, bear advocate and finally the <b>risk manager</b> who decides (LONG/SHORT/NO TRADE + size). Check <b>agent agreement</b>: low agreement = stay out. If one agent fails the roundtable continues.</p>
-<p><b>🎬 Replay / 📊 Backtest</b> moved to the «📊 Backtest» tab (it has its own help). The <b>🤖 24h bot</b> and the <b>📒 signal ledger</b> live in the «🤖 Bot» tab.</p>
+<p><b>🎬 Replay / 📊 Backtest</b> moved to the «📊 Backtest» tab (it has its own help). The <b>🤖 24h bot</b> live in the «🤖 Bot» tab.</p>
 <p><b>↗ Open in TradingView</b>: full tradingview.com chart with this symbol/timeframe in a new tab (Bar Replay and saved drawings live there).</p>`;
 
 H.en.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
@@ -6134,12 +6098,6 @@ ${L(['Every 15 min it scans the whole universe (top-60 crypto perps with a spot 
 '<b>📂 Open positions</b> (Lens score, strategy, TF, entry/SL/T1/T2, slip, R, bars; ▾ shows judge details and “chart” / “→ calculator” buttons for a real entry by your own hand), <b>🔔 recent setups</b>, <b>⛔ rejected (rules/AI)</b> with reasons, <b>📕 closed</b>.',
 'Position management on closed candles only: SL −1R, T1 then SL +0.25R, T2 +2.25/+3R, 40-bar timeout; fees+slippage+funding deducted; max 6 positions, one per symbol.',
 '<b>Setup/update</b>: public GitHub repo with the lens-bot files → Secret GEMINI_API_KEY (optional OPENROUTER_API_KEY) → enable Actions → paste the raw URL of public/bot.json in Settings. <u>Never overwrite state.json when uploading a new version</u> — that file is the bot’s memory (restore an older version from the file’s History on GitHub if it happens).'])}
-${S('📒 Signal ledger (real outcome of in-app Lens setups)')}
-${L(['Every Lens setup (🎯 button, auto-watch, 🎯 screener) is recorded with entry/SL/T1/T2 at that moment (no duplicates per candle).',
-'<b>⟳ Settle with new candles</b>: SL = −1R; T1 then SL = +0.25R; T2 = +2.25R (or +3R); 40 bars without result = mark price. Automatic every 30 min while the app is open.',
-'N / %Win / Avg R / Total R / PF and the regime/TF/source split show where the engine <u>really</u> works. Do not conclude below N=30. <b>Clear ledger</b> is irreversible.'])}`;
-
-H.en.exchange=`
 ${S('🏦 Paper exchange — the bot with $100 (inside the app)')}
 <p>A simulated USDT-M perpetual exchange on the phone: the same Lens engine and bot rules, but with realistic execution — auto leverage, liquidation price, fees, slippage and funding. Everything is closed-candle and deterministic; when the app opens it catches up on missed candles, so nothing is lost while it is closed.</p>
 ${L(['<b>Profile</b>: Conservative (current bot rules), Balanced (6 open / 3 same-side / 1%), Aggressive (6 / 4 / 1.5%), Balanced + no-chase (reject after >16% move in 60 bars). 23-month research on 52 symbols: conservative ≈ +1%/yr (DD 19%), balanced ≈ +20–30% (DD ~22%), aggressive +20–70% (DD ~30%). Changing profile re-simulates from $100.',

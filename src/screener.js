@@ -182,7 +182,7 @@ const lensBadge=r=>{const L=r.lens;if(L==null)return `<span class="score lensb" 
 async function lensFill(){if(!window.lens)return;const run=++lensRun;const tf='4H';const list=rows.filter(r=>!r.metal);let i=0,done=0;$('scanStatus').textContent+=` · Lens 0/${list.length}`;
   const upd=r=>{document.querySelectorAll(`.lensb[data-ls="${r.symbol}"]`).forEach(el=>{el.outerHTML=lensBadge(r);});};
   const worker=async()=>{while(i<list.length&&run===lensRun){const r=list[i++];const key=r.symbol+'|'+tf;const c=lensCache[key];if(c&&Date.now()-c.t<3e5){r.lens=c.v;upd(r);done++;continue;}
-    try{const p=await lens.build(r.symbol,tf);r.lens=p?{l:p.scores.long,s:p.scores.short,ev:p.event}:false;try{if(p&&window.ledger&&p.event.endsWith('SETUP'))ledger.fromPacket(p,'scan');}catch(e){}}catch(e){r.lens=false;}lensCache[key]={t:Date.now(),v:r.lens};upd(r);done++;
+    try{const p=await lens.build(r.symbol,tf);r.lens=p?{l:p.scores.long,s:p.scores.short,ev:p.event}:false;}catch(e){r.lens=false;}lensCache[key]={t:Date.now(),v:r.lens};upd(r);done++;
     if(run===lensRun)$('scanStatus').textContent=$('scanStatus').textContent.replace(/Lens \d+\/\d+/,`Lens ${done}/${list.length}`);}};
   await Promise.all([0,1,2,3].map(worker));if(run===lensRun){$('scanStatus').textContent=$('scanStatus').textContent.replace(/ · Lens \d+\/\d+/,' · 🎯 4H');if(sortBy==='lens')renderRows();}}
 window.lensFill=lensFill;

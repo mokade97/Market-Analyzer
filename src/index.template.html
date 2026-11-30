@@ -409,11 +409,6 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
     <div class="btns" style="margin:6px 0"><button class="ghost" id="btRefresh">⟳</button></div>
     <div id="btBox"></div>
   </div>
-  <div class="card" id="ldCard">
-    <h2 data-i="ldTitle">📒 دفتر سیگنال‌ها (نتیجه‌ی واقعی ستاپ‌های Lens)</h2>
-    <div class="hint" data-i="ldHint">هر ستاپ Lens (دستی، پایش خودکار، اسکرینر) خودکار ثبت می‌شود و با کندل‌های واقعی بعدی تسویه می‌شود: SL = −1R، T1 سپس SL = +0.25R، T2 = +2.25R/+3R، تایم‌اوت ۴۰ کندل = قیمت روز. این تنها معیار صادق کارایی موتور است.</div>
-    <div class="btns" style="margin:6px 0"><button class="ghost" id="ldSettle" data-i="ldSettle">⟳ تسویه با کندل‌های جدید</button><button class="ghost" id="ldClear" data-i="ldClear">پاک کردن دفتر</button></div>
-    <div id="ldBox"></div>
   </div>
 </div>
 <div class="page" id="page-backtest">
@@ -1062,7 +1057,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 <script src="chartbar.js"></script>
 <script src="watcher.js"></script>
 <script src="flow.js"></script>
-<script src="ledger.js"></script>
 <script src="botui.js"></script>
 <script src="paper.js"></script>
 <script src="journal2.js"></script>

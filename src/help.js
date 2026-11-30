@@ -109,6 +109,11 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v154 — برچسب معرفتی در پنل تصمیم (#340) · حذف دفتر سیگنال‌ها</h3>
+<ul>
+<li><b>برچسب‌ها</b>: هر ردیف پنل تصمیم Lens حالا یک برچسب دارد — <b>O</b> مشاهده‌شده در کندل‌های بسته (HTF، ساختار)، <b>C</b> محاسبه‌شدهٔ موتور قطعی (امتیاز، رژیم، پلن، سایز، هشدارها)، <b>J</b> قضاوت مدل (کارت حکم AI). همان قاعدهٔ «Audit layer» اسکیل: سطح و عدد هرگز قضاوت نیست.</li>
+<li><b>📒 دفتر سیگنال‌ها حذف شد</b>: فقط وقتی اپ باز بود ثبت می‌کرد (نمونهٔ سوگیرانه)، تسویه‌اش نامنظم بود و با دفتر shadow ربات ۲۴ساعته و «ممیزی تحلیل» همپوشانی داشت. دادهٔ قدیمی در <code>fc_ledger</code> دست‌نخورده می‌ماند (در خروجی پشتیبان هست)؛ کارت Kelly فقط از ژورنال خودتان می‌خواند.</li>
+</ul>
 <h3>🆕 v153 — منوی کناری در تمام‌صفحهٔ چارت</h3>
 <ul><li>در حالت تمام‌صفحهٔ افقی، کنار ✕ دو دکمه هست: <b>⇄ نماد</b> (تعویض نماد/تایم‌فریم با چیپ‌های نمادهای اخیر و واچ‌لیست؛ لمس فیلد نماد همان فهرست کامل نمادها با جست‌وجو و دسته‌ها را باز می‌کند) و <b>💬 AI</b> (همان بخش «مشورت با هوش مصنوعی» با تمام دکمه‌های مربی و حافظهٔ گفتگو). منو حدود ۱/۳ عرض را می‌گیرد، چارت خودش کوچک می‌شود، با ⟩ جمع و با ✕ بسته می‌شود.</li></ul>
 <h3>🆕 v152 — چارت زندهٔ نمادهای فقط-اوربیت از طریق پل وب‌سوکت رله</h3>
@@ -207,7 +212,7 @@ ${L(['<b>پنل تصمیم</b> (بالای کارت): تصمیم موتور، ا
 '<b>پلن</b>: ورود، SL (پشت ساختار/۱.۵×ATR)، T1/T2، R:R و <b>اندازه‌ی پوزیشن</b> بر اساس حساب/ریسک٪ تنظیمات. اگر R:R کمتر از «حداقل R:R» تنظیمات باشد یا خلاف HTF باشد (و تیک مربوطه فعال)، <b>NO TRADE</b> می‌دهد.',
 '<b>⏱ ماشین زمان</b> (زیر Lens): همین قاعده را روی تاریخچه‌ی همین نماد اجرا می‌کند: N = تعداد، Win% ، T1%/T2% رسیدن به اهداف، SL%، Avg R. فیلتر لانگ/شورت و هم‌جهت/خلاف HTF. N کمتر از ۱۵ یعنی آمار قابل اتکا نیست.'])}
 <p><b>⚖️ میزگرد ایجنت‌ها</b> — ۶ نقش AI پشت‌سرهم: تکنیکال، ماکرو، احساسات/مشتقات، وکیل گاوها، وکیل خرس‌ها و در نهایت <b>مدیر ریسک</b> که تصمیم می‌دهد (LONG/SHORT/NO TRADE + اندازه). <b>توافق ایجنت‌ها</b> را ببینید: توافق پایین = بمانید بیرون. اگر یک ایجنت خطا بدهد میزگرد ادامه می‌یابد.</p>
-<p><b>🎬 بازپخش / 📊 بک‌تست</b> به تب «📊 بک‌تست» منتقل شده‌اند (راهنمای خودش را دارد). <b>🤖 ربات ۲۴ساعته</b> و <b>📒 دفتر سیگنال‌ها</b> در تب «🤖 ربات» هستند.</p>
+<p><b>🎬 بازپخش / 📊 بک‌تست</b> به تب «📊 بک‌تست» منتقل شده‌اند (راهنمای خودش را دارد). <b>🤖 ربات ۲۴ساعته</b> در تب «🤖 ربات» هستند.</p>
 <p><b>↗ باز کردن در TradingView</b>: چارت کامل tradingview.com با همین نماد/تایم‌فریم در تب جدید (Bar Replay و ترسیم‌های ذخیره‌شونده آن‌جاست).</p>`;
 
 H.fa.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
@@ -253,12 +258,6 @@ ${L(['هر ۱۵ دقیقه کل جهان نمادها (۶۰ رمزارز پرح�
 '<b>📂 پوزیشن‌های باز</b> (با امتیاز Lens، استراتژی، تایم‌فریم، ورود/SL/T1/T2، لغزش، R و کندل‌های سپری‌شده؛ زدن روی ▾ جزئیات قاضی و دکمه‌های «چارت» و «→ ماشین‌حساب» برای ورود واقعی با دست خودت)، <b>🔔 ستاپ‌های اخیر</b>، <b>⛔ ردشده‌ها (قوانین/AI)</b> با دلیل، <b>📕 بسته‌شده‌ها</b>.',
 'مدیریت پوزیشن ربات فقط روی کندل‌های بسته: SL −1R، T1 سپس SL +0.25R، T2 +2.25/+3R، تایم‌اوت ۴۰ کندل؛ کارمزد+اسلیپیج+فاندینگ کم می‌شود؛ حداکثر ۶ پوزیشن، یکی برای هر نماد.',
 '<b>راه‌اندازی/به‌روزرسانی</b>: ریپوی عمومی GitHub با فایل‌های lens-bot → Secret به نام GEMINI_API_KEY (و اختیاری OPENROUTER_API_KEY) → Actions فعال → آدرس raw فایل public/bot.json در تنظیمات. <u>هنگام آپلود نسخه‌ی جدید هرگز state.json را جایگزین نکن</u> — حافظه‌ی ربات آن‌جاست (در صورت اشتباه از History همان فایل در GitHub نسخه‌ی قبلی را برگردان).'])}
-${S('📒 دفتر سیگنال‌ها (نتیجه‌ی واقعی ستاپ‌های Lens داخل اپ)')}
-${L(['هر ستاپ Lens (دکمه‌ی 🎯، پایش خودکار، 🎯 اسکرینر) با ورود/SL/T1/T2 همان لحظه ثبت می‌شود (بدون تکرار برای یک کندل).',
-'<b>⟳ تسویه با کندل‌های جدید</b>: SL = −1R؛ T1 سپس SL = +0.25R؛ T2 = +2.25R (یا +3R)؛ ۴۰ کندل بدون نتیجه = قیمت روز. هنگام باز بودن اپ هر ۳۰ دقیقه خودکار.',
-'جدول N / %Win / Avg R / Total R / PF و تفکیک رژیم/تایم‌فریم/منبع: نشان می‌دهد موتور <u>واقعاً</u> کجا کار می‌کند. زیر N=30 نتیجه نگیر. <b>پاک کردن دفتر</b> برگشت‌ناپذیر است.'])}`;
-
-H.fa.exchange=`
 ${S('🏦 صرافی مجازی — ربات با ۱۰۰ دلار (داخل اپ)')}
 <p>یک صرافی فیوچرز شبیه‌سازی‌شده (USDT-M، مارجین ایزوله) داخل گوشی: همان موتور Lens و همان قواعد ربات، ولی با اجرای واقع‌گرایانه — اهرم خودکار، قیمت لیکوئید، کارمزد، لغزش و فاندینگ. همه‌چیز بر اساس کندل‌های بسته و قطعی است؛ وقتی اپ باز می‌شود کندل‌های ازدست‌رفته را «جبران» می‌کند، پس با بسته بودن اپ چیزی گم نمی‌شود.</p>
 ${L(['<b>پروفایل</b>: محافظه‌کار (قواعد ربات فعلی)، متعادل (۶ باز / ۳ هم‌جهت / ۱٪)، تهاجمی (۶ باز / ۴ هم‌جهت / ۱٫۵٪)، متعادل + بدون تعقیب (رد سیگنال بعد از حرکت >۱۶٪ در ۶۰ کندل). پژوهش ۲۳ ماهه روی ۵۲ نماد: محافظه‌کار ≈ +۱٪/سال (افت ۱۹٪)، متعادل ≈ +۲۰–۳۰٪ (افت ~۲۲٪)، تهاجمی +۲۰–۷۰٪ (افت ~۳۰٪). تغییر پروفایل حساب را از ۱۰۰$ دوباره شبیه‌سازی می‌کند.',
@@ -408,6 +407,11 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v154 — epistemic tags in the decision panel (#340) · signal ledger removed</h3>
+<ul>
+<li><b>Tags</b>: every row of the Lens decision panel now carries a tag — <b>O</b> observed in closed candles (HTF, structure), <b>C</b> computed by the deterministic engine (score, regime, plan, size, warnings), <b>J</b> model judgment (the AI verdict card). Same "Audit layer" rule as the skill: levels and numbers are never judgment.</li>
+<li><b>📒 Signal ledger removed</b>: it only recorded while the app was open (biased sample), settled irregularly and overlapped with the 24h bot's shadow ledger and the analysis audit. Old data stays untouched in <code>fc_ledger</code> (included in backups); the Kelly card now reads your journal only.</li>
+</ul>
 <h3>🆕 v153 — side drawer in chart fullscreen</h3>
 <ul><li>In landscape fullscreen, next to ✕ there are two buttons: <b>⇄ Symbol</b> (switch symbol/timeframe with chips for recent and watchlist symbols; tapping the field opens the full symbol list with search and categories) and <b>💬 AI</b> (the same "consult AI" box with all coach buttons and the chat memory). The drawer takes ~1/3 of the width, the chart shrinks, ⟩ collapses it, ✕ closes it.</li></ul>
 <h3>🆕 v152 — live chart for Ourbit-only symbols through the relay websocket bridge</h3>
@@ -506,7 +510,7 @@ ${L(['<b>Decision panel</b> (top of the card): engine decision, score, regime an
 '<b>Plan</b>: entry, SL (behind structure / 1.5×ATR), T1/T2, R:R and <b>position size</b> from Settings account/risk%. If R:R < your min R:R or against HTF (with that option on) → <b>NO TRADE</b>.',
 '<b>⏱ Time Machine</b> (below Lens): runs the same rule over this symbol\'s history: N, Win%, T1%/T2% reached, SL%, Avg R; filter long/short, with/against HTF. N < 15 = statistics not reliable.'])}
 <p><b>⚖️ Agent roundtable</b> — 6 AI roles in sequence: technical, macro, sentiment/derivatives, bull advocate, bear advocate and finally the <b>risk manager</b> who decides (LONG/SHORT/NO TRADE + size). Check <b>agent agreement</b>: low agreement = stay out. If one agent fails the roundtable continues.</p>
-<p><b>🎬 Replay / 📊 Backtest</b> moved to the «📊 Backtest» tab (it has its own help). The <b>🤖 24h bot</b> and the <b>📒 signal ledger</b> live in the «🤖 Bot» tab.</p>
+<p><b>🎬 Replay / 📊 Backtest</b> moved to the «📊 Backtest» tab (it has its own help). The <b>🤖 24h bot</b> live in the «🤖 Bot» tab.</p>
 <p><b>↗ Open in TradingView</b>: full tradingview.com chart with this symbol/timeframe in a new tab (Bar Replay and saved drawings live there).</p>`;
 
 H.en.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
@@ -552,12 +556,6 @@ ${L(['Every 15 min it scans the whole universe (top-60 crypto perps with a spot 
 '<b>📂 Open positions</b> (Lens score, strategy, TF, entry/SL/T1/T2, slip, R, bars; ▾ shows judge details and “chart” / “→ calculator” buttons for a real entry by your own hand), <b>🔔 recent setups</b>, <b>⛔ rejected (rules/AI)</b> with reasons, <b>📕 closed</b>.',
 'Position management on closed candles only: SL −1R, T1 then SL +0.25R, T2 +2.25/+3R, 40-bar timeout; fees+slippage+funding deducted; max 6 positions, one per symbol.',
 '<b>Setup/update</b>: public GitHub repo with the lens-bot files → Secret GEMINI_API_KEY (optional OPENROUTER_API_KEY) → enable Actions → paste the raw URL of public/bot.json in Settings. <u>Never overwrite state.json when uploading a new version</u> — that file is the bot’s memory (restore an older version from the file’s History on GitHub if it happens).'])}
-${S('📒 Signal ledger (real outcome of in-app Lens setups)')}
-${L(['Every Lens setup (🎯 button, auto-watch, 🎯 screener) is recorded with entry/SL/T1/T2 at that moment (no duplicates per candle).',
-'<b>⟳ Settle with new candles</b>: SL = −1R; T1 then SL = +0.25R; T2 = +2.25R (or +3R); 40 bars without result = mark price. Automatic every 30 min while the app is open.',
-'N / %Win / Avg R / Total R / PF and the regime/TF/source split show where the engine <u>really</u> works. Do not conclude below N=30. <b>Clear ledger</b> is irreversible.'])}`;
-
-H.en.exchange=`
 ${S('🏦 Paper exchange — the bot with $100 (inside the app)')}
 <p>A simulated USDT-M perpetual exchange on the phone: the same Lens engine and bot rules, but with realistic execution — auto leverage, liquidation price, fees, slippage and funding. Everything is closed-candle and deterministic; when the app opens it catches up on missed candles, so nothing is lost while it is closed.</p>
 ${L(['<b>Profile</b>: Conservative (current bot rules), Balanced (6 open / 3 same-side / 1%), Aggressive (6 / 4 / 1.5%), Balanced + no-chase (reject after >16% move in 60 bars). 23-month research on 52 symbols: conservative ≈ +1%/yr (DD 19%), balanced ≈ +20–30% (DD ~22%), aggressive +20–70% (DD ~30%). Changing profile re-simulates from $100.',
