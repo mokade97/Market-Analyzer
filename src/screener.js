@@ -450,7 +450,7 @@ $('tvFull').onclick=enterFs;$('tvExit').onclick=()=>{exitFs();if(history.state?.
   const chatHome={parent:null,next:null};
   function moveChatIn(){const cb=$('chatBox');if(!cb||cb.parentNode===$('fsdAiPanel'))return;chatHome.parent=cb.parentNode;chatHome.next=cb.nextSibling;$('fsdAiPanel').appendChild(cb);cb.open=true;}
   function moveChatOut(){const cb=$('chatBox');if(!cb||!chatHome.parent||cb.parentNode!==$('fsdAiPanel'))return;chatHome.parent.insertBefore(cb,chatHome.next);}
-  function chips(){const box=$('fsdChips');const cur=tvSymbol().q;let list=rec().slice();try{const wl=JSON.parse(localStorage.getItem('fc_watch')||'[]');(Array.isArray(wl)?wl:[]).forEach(w=>{const s=String(w.sym||w).toUpperCase();if(s&&!list.includes(s))list.push(s);});}catch(e){}['BTCUSDT','ETHUSDT','SOLUSDT','XAUUSDT'].forEach(s=>{if(!list.includes(s))list.push(s);});box.innerHTML=list.slice(0,14).map(s=>`<button class="ghost${s===cur?' on':''}" data-s="${s}">${s.replace(/USDT$/,'')}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('fsdSymIn').value=b.dataset.s.replace(/USDT$/,'');go();});}
+  function chips(){const box=$('fsdChips');const cur=tvSymbol().q;let list=rec().slice();try{JSON.parse(localStorage.getItem('fc_sym_recent')||'[]').forEach(s=>{if(!list.includes(s))list.push(s);});}catch(e){}try{const wl=JSON.parse(localStorage.getItem('fc_watch')||'[]');(Array.isArray(wl)?wl:[]).forEach(w=>{const s=String(w.sym||w).toUpperCase();if(s&&!list.includes(s))list.push(s);});}catch(e){}['BTCUSDT','ETHUSDT','SOLUSDT','XAUUSDT'].forEach(s=>{if(!list.includes(s))list.push(s);});box.innerHTML=list.slice(0,14).map(s=>`<button class="ghost${s===cur?' on':''}" data-s="${s}">${s.replace(/USDT$/,'')}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('fsdSymIn').value=b.dataset.s.replace(/USDT$/,'');go();});}
   function go(){const v=$('fsdSymIn').value.trim();if(v)$('tvSym').value=v;$('tvInt').value=$('fsdInt').value;const q=tvSymbol().q;const r=[q,...rec().filter(x=>x!==q)].slice(0,10);localStorage.setItem(RK,JSON.stringify(r));loadTv();chips();}
   function tab(which){$('fsdSymPanel').style.display=which==='sym'?'':'none';$('fsdAiPanel').style.display=which==='ai'?'':'none';$('fsdTabSym').classList.toggle('on',which==='sym');$('fsdTabAi').classList.toggle('on',which==='ai');$('fsdSymBtn').classList.toggle('on',which==='sym');$('fsdAiBtn').classList.toggle('on',which==='ai');if(which==='ai')moveChatIn();}
   function open(which){document.body.classList.add('fsd');document.body.classList.remove('fsdc');$('fsdCollapse').textContent='⟩';$('fsdSymIn').value=$('tvSym').value;$('fsdInt').value=$('tvInt').value;chips();tab(which);resize();}
@@ -460,6 +460,8 @@ $('tvFull').onclick=enterFs;$('tvExit').onclick=()=>{exitFs();if(history.state?.
   $('fsdTabSym').onclick=()=>tab('sym');$('fsdTabAi').onclick=()=>tab('ai');$('fsdClose').onclick=close;
   $('fsdCollapse').onclick=()=>{const c=document.body.classList.toggle('fsdc');$('fsdCollapse').textContent=c?'⟨':'⟩';resize();};
   $('fsdGo').onclick=go;$('fsdSymIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  /* the full symbol list (same picker as the chart tab: search + recent/metals/commodities/crypto/forex); picking loads the chart immediately */
+  $('fsdSymIn').addEventListener('click',()=>{if(window.SymPick)SymPick.open($('fsdSymIn'));});$('fsdSymIn').addEventListener('change',()=>{if($('fsdSymIn').value)go();});
   window.__fsdClose=()=>{close();moveChatOut();};
 })();
 window.addEventListener('popstate',()=>exitFs());

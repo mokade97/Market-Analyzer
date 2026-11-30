@@ -110,7 +110,7 @@ ${S('خواندن پاسخ')}
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
 <h3>🆕 v153 — منوی کناری در تمام‌صفحهٔ چارت</h3>
-<ul><li>در حالت تمام‌صفحهٔ افقی، کنار ✕ دو دکمه هست: <b>⇄ نماد</b> (تعویض نماد/تایم‌فریم با چیپ‌های نمادهای اخیر و واچ‌لیست) و <b>💬 AI</b> (همان بخش «مشورت با هوش مصنوعی» با تمام دکمه‌های مربی و حافظهٔ گفتگو). منو حدود ۱/۳ عرض را می‌گیرد، چارت خودش کوچک می‌شود، با ⟩ جمع و با ✕ بسته می‌شود.</li></ul>
+<ul><li>در حالت تمام‌صفحهٔ افقی، کنار ✕ دو دکمه هست: <b>⇄ نماد</b> (تعویض نماد/تایم‌فریم با چیپ‌های نمادهای اخیر و واچ‌لیست؛ لمس فیلد نماد همان فهرست کامل نمادها با جست‌وجو و دسته‌ها را باز می‌کند) و <b>💬 AI</b> (همان بخش «مشورت با هوش مصنوعی» با تمام دکمه‌های مربی و حافظهٔ گفتگو). منو حدود ۱/۳ عرض را می‌گیرد، چارت خودش کوچک می‌شود، با ⟩ جمع و با ✕ بسته می‌شود.</li></ul>
 <h3>🆕 v152 — چارت زندهٔ نمادهای فقط-اوربیت از طریق پل وب‌سوکت رله</h3>
 <ul><li>رلهٔ شما (proxy/relay.js v152) حالا <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> را به وب‌سوکت اوربیت پل می‌زند (بدون وابستگی؛ فقط دادهٔ عمومی؛ حداکثر ۴۰ اتصال). چارت زنده برای نمادهای فقط-اوربیت دیگر پولینگ ۲۰ ثانیه‌ای نیست — نقطهٔ سبز با منبع «ourbit». روی VPS نصب و فعال شد؛ برای نصب تازه، install-vps.sh فلگ <code>--experimental-websocket</code> را برای Node 20 می‌گذارد.</li></ul>
 <h3>🆕 v151 — شواهد چندنمادی، کارمزد در شواهد، منبع دوم/سوم وب‌سوکت</h3>
@@ -409,7 +409,7 @@ ${S('Reading the answer')}
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
 <h3>🆕 v153 — side drawer in chart fullscreen</h3>
-<ul><li>In landscape fullscreen, next to ✕ there are two buttons: <b>⇄ Symbol</b> (switch symbol/timeframe with chips for recent and watchlist symbols) and <b>💬 AI</b> (the same "consult AI" box with all coach buttons and the chat memory). The drawer takes ~1/3 of the width, the chart shrinks, ⟩ collapses it, ✕ closes it.</li></ul>
+<ul><li>In landscape fullscreen, next to ✕ there are two buttons: <b>⇄ Symbol</b> (switch symbol/timeframe with chips for recent and watchlist symbols; tapping the field opens the full symbol list with search and categories) and <b>💬 AI</b> (the same "consult AI" box with all coach buttons and the chat memory). The drawer takes ~1/3 of the width, the chart shrinks, ⟩ collapses it, ✕ closes it.</li></ul>
 <h3>🆕 v152 — live chart for Ourbit-only symbols through the relay websocket bridge</h3>
 <ul><li>Your relay (proxy/relay.js v152) now bridges <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> to Ourbit's websocket (dependency-free; public data only; max 40 connections). The live chart for Ourbit-only symbols no longer polls every 20 s — green dot with source "ourbit". Deployed on the VPS; for a fresh install, install-vps.sh adds <code>--experimental-websocket</code> for Node 20.</li></ul>
 <h3>🆕 v151 — multi-symbol evidence, costs in evidence, second/third websocket source</h3>
