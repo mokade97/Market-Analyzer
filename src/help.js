@@ -109,6 +109,14 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v150 — شواهدِ خودت: پنل Time Machine v149، SMT دومرحله‌ای با جفت همبسته، Open Interest، آزمون TDFI، ماژول ۱۲</h3>
+<ul>
+<li><b>🧱 شواهد v149</b> در کارت Time Machine: CISD، پشته به تفکیک A/B/C، ورود sweep در روند/در chop، A/B فیلتر TDFI (#335)، CRT روی HTF (T1/T2/ابطال)، آمار رنج ۰۸–۰۹ NY (#336) — همه روی تاریخچهٔ همین نماد؛ n&lt;20 = بدون شواهد. Lens همین اعداد را به‌جای آمار قرضی به مدل می‌دهد (<code>TIME_MACHINE.v149_evidence</code>).</li>
+<li><b>SMT دومرحله‌ای</b> (#333): جفت همبسته (BTC↔ETH، آلت↔BTC) خودکار گرفته می‌شود؛ <code>v149.smt.stage1/stage2/confirmed</code>.</li>
+<li><b>Open Interest</b> (#334): سری OI اوکی‌اکس روی کندل‌ها (در مرورگر از رلهٔ خودتان چون آن endpoint هدر CORS ندارد؛ در ربات مستقیم) — خوانش NEW_LONGS/SHORT_COVERING/NEW_SHORTS/LONG_LIQUIDATION، تغییر OI دور آخرین sweep، و <code>liquidation_candle.oi_change</code> واقعی.</li>
+<li>ربات Lens-Bot هم SMT و OI را در پکت دارد. اسکیل: بخش‌های L و M. آکادمی: ماژول ۱۲ «شواهدِ خودت» (۲ درس).</li>
+<li>نشد: #242 منبع دوم Binance — از این محیط قابل‌تست نیست؛ باز می‌ماند.</li>
+</ul>
 <h3>🆕 v149 — موتور lens2: پشتهٔ ستاپ، نقشهٔ نقدینگی، CRT/CISD، زون‌های درجه‌دار، وتوهای سشن، چک‌لیست، ماژول ۱۱ آکادمی</h3>
 <p>همهٔ ایده‌های صف #302–#332 (منابع آموزشی که مالک فرستاده بود) در یک بلوک جدید پکت به نام <code>packet.v149</code> پیاده شد (فایل <code>lens2.js</code>؛ فقط کندل‌های بسته، بدون دادهٔ بیرونی؛ هرجا داده نداریم — OI، IV، جفت همبسته — صریح <code>unavailable</code> می‌گوید).</p>
 <ul>
@@ -390,6 +398,14 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v150 — your own evidence: Time Machine v149 panel, two-stage SMT with a correlated pair, open interest, TDFI A/B, module 12</h3>
+<ul>
+<li><b>🧱 v149 evidence</b> in the Time Machine card: CISD, stack by A/B/C, sweep entries trending vs in chop, TDFI filter A/B (#335), CRT on the HTF (T1/T2/invalidation), 08–09 NY range stats (#336) — all on this symbol's own history; n&lt;20 = no evidence. Lens feeds these numbers to the model instead of borrowed statistics (<code>TIME_MACHINE.v149_evidence</code>).</li>
+<li><b>Two-stage SMT</b> (#333): the correlated pair (BTC↔ETH, alt↔BTC) is fetched automatically; <code>v149.smt.stage1/stage2/confirmed</code>.</li>
+<li><b>Open interest</b> (#334): OKX OI series on the candles (browser: via your relay because that endpoint has no CORS header; bot: direct) — NEW_LONGS/SHORT_COVERING/NEW_SHORTS/LONG_LIQUIDATION read, OI change around the last sweep, real <code>liquidation_candle.oi_change</code>.</li>
+<li>Lens-Bot packets carry SMT and OI too. Skill: sections L and M. Academy: module 12 "your own evidence" (2 lessons).</li>
+<li>Not done: #242 second source (Binance) — untestable from this environment; stays open.</li>
+</ul>
 <h3>🆕 v149 — lens2 engine: setup stack, liquidity map, CRT/CISD, graded zones, session vetoes, checklist, Academy module 11</h3>
 <p>Every idea in the #302–#332 queue (the owner's curated educational sources) now lives in a new packet block <code>packet.v149</code> (<code>lens2.js</code>; closed candles only, no external data; where data is missing — OI, IV, correlated pairs — it says <code>unavailable</code> instead of guessing).</p>
 <ul>

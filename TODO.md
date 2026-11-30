@@ -385,7 +385,10 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] v149 #309 ext (marketTrader92 2127314058957193511 "breakout or liquidity trap"): a four-step breakout confirmation flag — structure (BOS on closing basis) + sweep context (did the break occur after a sweep of the opposite side?) + volume (breakout bar ≥ 1.5× avg) + retest hold (first pullback holds the level on a close) → `breakout_confirm 0–4`; fewer than 3 = treat as potential trap.
 - [x] skip: ICT_Lord breaker video, FXDannyG candlestick cheat-sheet (m1l2), CRT_ALPHA1 video, aleee_740/AxenCharts/_De_ReaLity/MoStylzz/Imbalce_Inefncy/nanaT3 recaps & promo, TempoICT, vihapa video.
 - [x] v149 SHIPPED: lens2.js (packet.v149: 20 detectors), pretrade.js checklist, screener VB preset, Lens chips + CONTEXT_v149, skill 'v149 engine block' G–K + Stack output line, Academy module m10 (6 lessons), tests 195. Deferred honestly: SMT divergence (needs correlated-pair data in the packet → #333), OI-based liquidation confirmation (#305 uses volume/range proxy → #334), TDFI as a backtest factor (#335), session_range stats in Time Machine UI (currently inside packet.v149.session.range_stats → #336).
-- [ ] #333 SMT two-stage divergence: feed a correlated pair (BTC/ETH, NQ/ES via TV) into lens2.ladder → smt_div stage1/stage2.
-- [ ] #334 OI feed for liquidation_candle (OKX open-interest history) → `oi_change` instead of 'unavailable'.
-- [ ] #335 TDFI as a Time Machine factor (filter on/off A/B) before any Lens weight.
-- [ ] #336 Time Machine panel for session_range / session_half hit-rates per symbol (surface v149.session.range_stats with ≥20 days).
+- [x] v150 #333 SMT two-stage divergence: feed a correlated pair (BTC/ETH, NQ/ES via TV) into lens2.ladder → smt_div stage1/stage2.
+- [x] v150 #334 OI feed for liquidation_candle (OKX open-interest history) → `oi_change` instead of 'unavailable'.
+- [x] v150 #335 TDFI as a Time Machine factor (filter on/off A/B) before any Lens weight.
+- [x] v150 #336 Time Machine panel for session_range / session_half hit-rates per symbol (surface v149.session.range_stats with ≥20 days).
+- [x] v150 SHIPPED: lens2 smt() + oiContext() + fetchContext() (pair klines + OKX OI via relay fallback), evidence149() in backtest() → Time Machine '🧱 v149 evidence' panel + TIME_MACHINE.v149_evidence in the Lens prompt, TDFI A/B buckets, session range stats, bot.js passes pair/OI context, skill L+M, Academy m11 (2 lessons), 195 tests.
+- [ ] #337 evidence149 across symbols: aggregate by_concept over the watchlist (mscan) to separate real edges from single-symbol data-mining; publish only concepts positive on ≥3 symbols and both halves.
+- [ ] #338 costs in evidence149 (apply fc_stfee/fc_stslip like backtest()) once the panel has been used for a week.
