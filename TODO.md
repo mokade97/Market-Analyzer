@@ -394,3 +394,4 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] v151 #338 costs in evidence149 (apply fc_stfee/fc_stslip like backtest()) once the panel has been used for a week.
 - [x] v151 SHIPPED: evidence149 costs + halves (#338), lens2.evidenceAcross + Time Machine button (#337), live-chart WS source chain OKX→Bybit→Binance (#242), skill N, help v151.
 - [ ] #339 after a week with the multi-symbol panel: list which concepts came out ROBUST on 1H/4H and feed that list to the bot as a per-concept confidence multiplier (ROBUST 1.0×, UNSTABLE 0.7×, NO_EDGE 0.5×).
+- [x] v152 SHIPPED: relay.js websocket bridge (/ws?sym&tf → futures.ourbit.com/edge sub.kline) + chart source 'ourbit' for Ourbit-only symbols; deployed on VPS (ma-relay with --experimental-websocket).

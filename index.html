@@ -137,7 +137,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
 })();
 </script>
 <header>
-  <h1><span data-i="title">تحلیل‌گر بازار</span> <small id="appVer" style="color:var(--muted);font-size:11px;font-weight:400" title="app build">v151</small></h1>
+  <h1><span data-i="title">تحلیل‌گر بازار</span> <small id="appVer" style="color:var(--muted);font-size:11px;font-weight:400" title="app build">v152</small></h1>
   <div style="display:flex;gap:4px;align-items:center"><button class="langbtn" id="alertsBtn" title="Alerts" style="font-size:15px;padding:3px 7px">🔔</button><button class="langbtn" id="jrnBtn" title="Journal" style="font-size:15px;padding:3px 7px">📓</button><button class="langbtn" id="learnBtn" title="Trading Academy" style="font-size:15px;padding:3px 7px">🎓</button><button class="langbtn" id="pxBtn" title="Paper exchange" style="font-size:15px;padding:3px 7px">🏦</button><button class="langbtn" id="setBtn" title="Settings" style="font-size:15px;padding:3px 7px">⚙️</button><button class="langbtn" id="langBtn" style="font-size:12px;padding:4px 8px">EN</button></div>
 </header>
 <div class="tabs">
@@ -1124,7 +1124,7 @@ async function tvDetail(tvSym,tf){const t=tvTf[tf];const c=k=>tvCol(k,t);
   const trend=(p,e20,e50)=>(p==null||e20==null||e50==null)?'sideways':(p>e20&&e20>e50)?'bullish':(p<e20&&e20<e50)?'bearish':'sideways';
   return {price,ema20:g('EMA20'),ema50:g('EMA50'),rsi:g('RSI'),atr:g('ATR'),volLast:g('volume'),volAvg:g('average_volume_10d_calc'),trend:trend(price,g('EMA20'),g('EMA50')),tvRating:g('Recommend.All'),macd:g('MACD.macd'),macdSig:g('MACD.signal'),adx:g('ADX'),low1M:d['Low.1M'],high1M:d['High.1M'],perfW:d['Perf.W'],volD:d['Volatility.D'],change:d.change,
     trend1d:trend(price,d['EMA20'],d['EMA50']),rsi1d:d['RSI'],trend4h:trend(price,d['EMA20|240'],d['EMA50|240']),rsi4h:d['RSI|240']};}
-const symFor=(exName,s)=>exName==='okx'?s.replace('USDT','-USDT-SWAP'):exName==='ourbit'?(window.ourbitSym?ourbitSym(s):s.replace(/USDT$/,'_USDT')):s;
+const symFor=(exName,s)=>exName==='okx'?s.replace('USDT','-USDT-SWAP'):exName==='ourbit'?((window.ourbitSym&&ourbitSym(s))||s.replace(/USDT$/,'_USDT')):s;
 /* v139: symbols that exist only on Ourbit (oil, gas, copper, indices, FX, non-US stocks …) are routed to Ourbit regardless of the selected source */
 window.ourbitOnly=s=>!!(window.OURBIT_ONLY&&OURBIT_ONLY[s]);
 const CHAIN=['okx','bitget','gate','bybit','binance'];
@@ -1396,10 +1396,12 @@ function lwWsStop(){lwWsGen++;if(lwWsPing){clearInterval(lwWsPing);lwWsPing=null
 const WS_SRC={
   okx:{url:()=>OKX_WS,ch:WSCH,sub:(q,tf)=>JSON.stringify({op:'subscribe',args:[{channel:WSCH[tf],instId:symFor('okx',q)}]}),ping:'ping',parse:(j,tf)=>{if(j.event==='error')return 'error';if(!j.data||!j.arg||j.arg.channel!==WSCH[tf])return null;return j.data.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));}},
   bybit:{url:()=>'wss://stream.bybit.com/v5/public/linear',ch:{'1m':'1','5m':'5','15m':'15','1H':'60','4H':'240','1D':'D','1W':'W'},sub:(q,tf)=>JSON.stringify({op:'subscribe',args:['kline.'+WS_SRC.bybit.ch[tf]+'.'+q]}),ping:JSON.stringify({op:'ping'}),parse:(j)=>{if(j.success===false)return 'error';if(!j.data||!/^kline\./.test(j.topic||''))return null;return j.data.map(x=>({t:+x.start,o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+x.volume}));}},
+  /* v152: Ourbit-only symbols — live bars through the owner's relay websocket bridge (proxy/relay.js /ws); needs the relay at v152+ */
+  ourbit:{url:(q,tf)=>(localStorage.getItem('fc_proxy')||DEF_RELAY).replace(/^http/,'ws').replace(/\/+$/,'')+'/ws?sym='+encodeURIComponent(symFor('ourbit',q))+'&tf='+tf,ch:{'1m':'1m','5m':'5m','15m':'15m','1H':'1H','4H':'4H','1D':'1D','1W':'1W'},sub:()=>null,ping:null,parse:(j)=>{if(j.error)return 'error';if(!j.bar)return null;return [j.bar];}},
   binance:{url:(q,tf)=>'wss://fstream.binance.com/ws/'+q.toLowerCase()+'@kline_'+WS_SRC.binance.ch[tf],ch:{'1m':'1m','5m':'5m','15m':'15m','1H':'1h','4H':'4h','1D':'1d','1W':'1w'},sub:()=>null,ping:null,parse:(j)=>{if(j.error)return 'error';const x=j.k;if(!x)return null;return [{t:+x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c,v:+x.v}];}}};
-function wsChain(){const raw=(localStorage.getItem('fc_ws_chain')||'okx,bybit,binance').split(',').map(x=>x.trim()).filter(x=>WS_SRC[x]);return raw.length?raw:['okx'];}
+function wsChain(q){if(q&&window.ourbitOnly&&ourbitOnly(q))return ['ourbit'];const raw=(localStorage.getItem('fc_ws_chain')||'okx,bybit,binance').split(',').map(x=>x.trim()).filter(x=>WS_SRC[x]&&x!=='ourbit');return raw.length?raw:['okx'];}
 window.lwWsSource=null;
-function lwWsStart(q,tf,tries,srcIdx){if(!window.WebSocket||/^(XAU|XAG|XPT|XPD)/.test(q)||(window.ourbitOnly&&ourbitOnly(q)))return;const chain=wsChain();srcIdx=srcIdx||0;if(srcIdx>=chain.length)return;const name=chain[srcIdx];const SRC=WS_SRC[name];if(!SRC.ch[tf]){lwWsStart(q,tf,tries,srcIdx+1);return;}lwWsStop();const gen=lwWsGen;let ws;try{ws=new WebSocket(SRC.url(q,tf));}catch(e){lwWsStart(q,tf,tries,srcIdx+1);return;}lwWs=ws;let alive=false;
+function lwWsStart(q,tf,tries,srcIdx){if(!window.WebSocket||/^(XAU|XAG|XPT|XPD)/.test(q))return;const chain=wsChain(q);srcIdx=srcIdx||0;if(srcIdx>=chain.length)return;const name=chain[srcIdx];const SRC=WS_SRC[name];if(!SRC.ch[tf]){lwWsStart(q,tf,tries,srcIdx+1);return;}lwWsStop();const gen=lwWsGen;let ws;try{ws=new WebSocket(SRC.url(q,tf));}catch(e){lwWsStart(q,tf,tries,srcIdx+1);return;}lwWs=ws;let alive=false;
   const next=()=>{if(gen!==lwWsGen)return;lwWsGen++;try{ws.onclose=null;ws.close();}catch(e){}lwWs=null;if(lwWsPing){clearInterval(lwWsPing);lwWsPing=null;}if(LWH&&!LWH._dead&&LWH.tf===tf)lwWsStart(q,tf,0,srcIdx+1);};
   ws.onopen=()=>{if(gen!==lwWsGen)return;const m=SRC.sub(q,tf);if(m)ws.send(m);if(SRC.ping)lwWsPing=setInterval(()=>{try{ws.send(SRC.ping);}catch(e){}},20000);};
   ws.onmessage=ev=>{if(gen!==lwWsGen||!LWH||LWH._dead||LWH.tf!==tf)return;if(ev.data==='pong')return;let j;try{j=JSON.parse(ev.data);}catch(e){return;}const bars=SRC.parse(j,tf);if(bars==='error'){next();return;}if(!bars)return;
@@ -1409,7 +1411,7 @@ function lwWsStart(q,tf,tries,srcIdx){if(!window.WebSocket||/^(XAU|XAG|XPT|XPD)/
 /* v131: LWC — our own Lightweight-Charts engine with live exchange data (same chart as Backtest/Replay: drawing tools, 90+ indicators, shapes) */
 /* v132b: memory cache (90 s) so switching back and forth between timeframes is instant; staged load = 300 bars first (one request), 1000 in the background */
 const LWK={};const LWK_TTL=90e3;const LW_DEEP={'5m':2000,'15m':3000,'1H':3000,'4H':3000,'1D':2500,'1W':1000};const lwDeep=tf=>LW_DEEP[tf]||1000;async function lwBars(q,tf,n){const key=q+'|'+tf;const c=LWK[key];if(c&&c.k.length>=Math.min(n,c.full?1e9:n)&&Date.now()-c.t<LWK_TTL)return c.k;const k=await klinesAny(q,tf,n);if(k&&k.length){const prev=LWK[key];if(!prev||k.length>=prev.k.length||Date.now()-prev.t>=LWK_TTL)LWK[key]={t:Date.now(),k,full:n>=lwDeep(tf)};}return k;}
-window.lwBars=lwBars;
+window.lwBars=lwBars;window.lwWsStart=lwWsStart;window.lwWsStop=lwWsStop;window.__lwSetH=h=>{LWH=h;};
 async function loadLw(){const {q}=tvSymbol();const tf=TFOF[$('tvInt').value]||'4H';lwStop();const box=$('tvBox');box.innerHTML=`<div class="hint" style="padding:20px;text-align:center">⏳ ${q} ${tf}…</div>`;const t0=Date.now();let k=null;try{k=await lwBars(q,tf,300);}catch(e){}if(!k||k.length<50){const ob=window.ourbitOnly&&ourbitOnly(q);const err=window.lastKErr||'';const why=ob?(isEn&&isEn()?`Ourbit-only symbol — data comes through your relay (${localStorage.getItem('fc_proxy')||'not set'}). Check Screener → data source → Test.`:`نماد فقط-اوربیت — داده از رلهٔ شما می‌آید (${localStorage.getItem('fc_proxy')||'تنظیم نشده'}). در اسکرینر → منبع داده → «تست» را بزنید.`):'';box.innerHTML=`<div class="hint" style="padding:20px;text-align:center">⚠️ ${q}: no data (${ob?'ourbit':(window.dataSrc||'—')})${err?`<br><small>${err.replace(/</g,'&lt;')}</small>`:''}${why?`<br>${why}`:''}</div>`;return;}
   const mine=++lwGen;
   LWH=window.__tvLw=LWChart.mount({el:box,sym:q,tf,bars:k,light:tvTheme()==='light',periods:['5m','15m','1H','4H','1D','1W'],onFullscreen:()=>{if(document.body.classList.contains('tvfs')){exitFs();if(history.state?.tvfs)history.back();}else enterFs();},mainIndicators:['EMA'],subIndicators:['VOL'],onMore:(oldest,tf)=>klinesBefore(q,tf,oldest,600),onPeriodApplied:(H,nt)=>{lwWsStart(q,nt);},onPeriod:async nt=>{try{const nb=await lwBars(q,nt,300);if(nb&&nb.length){$('tvInt').value=IVOF[nt]||$('tvInt').value;localStorage.setItem('fc_tv',JSON.stringify({s:$('tvSym').value,e:$('tvExch').value,i:$('tvInt').value}));const g=++lwGen;if(nb.length<lwDeep(nt))lwBars(q,nt,lwDeep(nt)).then(full=>{if(g!==lwGen||!LWH||LWH._dead||LWH.tf!==nt||!full||full.length<=nb.length)return;try{LWH.extend(full);}catch(e){}}).catch(()=>{});return nb;}}catch(e){}return null;}});
@@ -5629,6 +5631,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v152 — چارت زندهٔ نمادهای فقط-اوربیت از طریق پل وب‌سوکت رله</h3>
+<ul><li>رلهٔ شما (proxy/relay.js v152) حالا <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> را به وب‌سوکت اوربیت پل می‌زند (بدون وابستگی؛ فقط دادهٔ عمومی؛ حداکثر ۴۰ اتصال). چارت زنده برای نمادهای فقط-اوربیت دیگر پولینگ ۲۰ ثانیه‌ای نیست — نقطهٔ سبز با منبع «ourbit». روی VPS نصب و فعال شد؛ برای نصب تازه، install-vps.sh فلگ <code>--experimental-websocket</code> را برای Node 20 می‌گذارد.</li></ul>
 <h3>🆕 v151 — شواهد چندنمادی، کارمزد در شواهد، منبع دوم/سوم وب‌سوکت</h3>
 <ul>
 <li><b>#337 آزمون روی چند نماد</b>: دکمهٔ «🧪 همین آزمون روی چند نماد» زیر پنل شواهد v149 — همان بازپخش روی BTC/ETH/SOL + تا ۵ نماد واچ‌لیست. حکم: <code>ROBUST</code> (روی ≥۳ نماد با n≥20 مثبت و در هر دو نیمهٔ زمانی اکثرشان مثبت) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. هر چیزی جز ROBUST = داده‌کاوی تک‌نماد.</li>
@@ -5924,6 +5928,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v152 — live chart for Ourbit-only symbols through the relay websocket bridge</h3>
+<ul><li>Your relay (proxy/relay.js v152) now bridges <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> to Ourbit's websocket (dependency-free; public data only; max 40 connections). The live chart for Ourbit-only symbols no longer polls every 20 s — green dot with source "ourbit". Deployed on the VPS; for a fresh install, install-vps.sh adds <code>--experimental-websocket</code> for Node 20.</li></ul>
 <h3>🆕 v151 — multi-symbol evidence, costs in evidence, second/third websocket source</h3>
 <ul>
 <li><b>#337 test across symbols</b>: "🧪 Same test across symbols" button under the v149 evidence panel — the same replay on BTC/ETH/SOL + up to 5 watchlist symbols. Verdicts: <code>ROBUST</code> (positive on ≥3 symbols with n≥20 and both time halves positive on most) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. Anything but ROBUST = single-symbol data-mining.</li>

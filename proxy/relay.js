@@ -1,14 +1,36 @@
 #!/usr/bin/env node
-/* Market-Analyzer data relay (v140) — plain Node, no dependencies. Runs on the user's VPS behind Caddy (HTTPS).
+/* Market-Analyzer data relay (v152) — plain Node, no dependencies. Runs on the user's VPS behind Caddy (HTTPS).
    GET /?u=<encoded https URL>   (also /u?u=…)   → forwards to an allow-list of public market-data hosts, adds CORS, 10 s cache.
    Why: Ourbit's API has no CORS header and its WAF blocks Cloudflare Workers; a plain server is not blocked. GET only, no keys, no private paths. */
-const http = require('http'), https = require('https');
+const http = require('http'), https = require('https'), crypto = require('crypto');
 const PORT = +process.env.RELAY_PORT || 8788;
 const ALLOW = ['futures.ourbit.com', 'api.ourbit.com', 'www.okx.com', 'api.bybit.com', 'api.bitget.com', 'api.gateio.ws', 'fapi.binance.com'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
 const cache = new Map(); // url -> {t, status, type, body}
 function send(res, status, body, type) { res.writeHead(status, { ...CORS, 'Content-Type': type || 'text/plain' }); res.end(body); }
-http.createServer((req, res) => {
+
+/* v152 #242b: websocket bridge for Ourbit-only symbols —  wss://<relay>/ws?sym=BTC_USDT&tf=1H  → wss://futures.ourbit.com/edge sub.kline.
+   Dependency-free (RFC 6455 server frames by hand); the upstream client uses Node's built-in WebSocket (node >=22, or node 20 with --experimental-websocket).
+   Public market data only; one upstream socket per browser socket; max 40 clients. */
+const WS_TF = { '1m': 'Min1', '5m': 'Min5', '15m': 'Min15', '30m': 'Min30', '1H': 'Min60', '4H': 'Hour4', '1D': 'Day1', '1W': 'Week1' };
+let wsClients = 0;
+function wsFrame(str) { const b = Buffer.from(str); const L = b.length; let h; if (L < 126) h = Buffer.from([0x81, L]); else if (L < 65536) { h = Buffer.alloc(4); h[0] = 0x81; h[1] = 126; h.writeUInt16BE(L, 2); } else { h = Buffer.alloc(10); h[0] = 0x81; h[1] = 127; h.writeBigUInt64BE(BigInt(L), 2); } return Buffer.concat([h, b]); }
+function wsParse(buf) { /* returns [{op, payload}], leftover */ const out = []; let i = 0; while (i + 2 <= buf.length) { const op = buf[i] & 0x0f, masked = buf[i + 1] & 0x80; let L = buf[i + 1] & 0x7f, j = i + 2; if (L === 126) { if (j + 2 > buf.length) break; L = buf.readUInt16BE(j); j += 2; } else if (L === 127) { if (j + 8 > buf.length) break; L = Number(buf.readBigUInt64BE(j)); j += 8; } let m = null; if (masked) { if (j + 4 > buf.length) break; m = buf.slice(j, j + 4); j += 4; } if (j + L > buf.length) break; const pl = Buffer.from(buf.slice(j, j + L)); if (m) for (let k = 0; k < L; k++) pl[k] ^= m[k & 3]; out.push({ op, payload: pl }); i = j + L; } return [out, buf.slice(i)]; }
+function wsUpgrade(req, sock) {
+  const q = new URL(req.url, 'http://x'); const sym = String(q.searchParams.get('sym') || '').toUpperCase().replace(/[^A-Z0-9_]/g, ''); const tf = WS_TF[q.searchParams.get('tf') || '']; const key = req.headers['sec-websocket-key'];
+  if (q.pathname !== '/ws' || !sym || !tf || !key || typeof WebSocket === 'undefined' || wsClients >= 40) { sock.end('HTTP/1.1 400 Bad Request\r\n\r\n'); return; }
+  const acc = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + acc + '\r\n\r\n');
+  wsClients++; let up = null, dead = false, left = Buffer.alloc(0); const die = () => { if (dead) return; dead = true; wsClients--; try { sock.destroy(); } catch (e) { } try { if (up) up.close(); } catch (e) { } };
+  try { up = new WebSocket('wss://futures.ourbit.com/edge'); } catch (e) { die(); return; }
+  up.onopen = () => { try { up.send(JSON.stringify({ method: 'sub.kline', param: { symbol: sym, interval: tf } })); } catch (e) { } };
+  const ping = setInterval(() => { try { up.send(JSON.stringify({ method: 'ping' })); } catch (e) { } }, 15000);
+  up.onmessage = ev => { if (dead) return; let j; try { j = JSON.parse(String(ev.data)); } catch (e) { return; } if (j.channel !== 'push.kline' || !j.data) return; const d = j.data; sock.write(wsFrame(JSON.stringify({ src: 'ourbit', sym, bar: { t: d.t * 1000, o: +d.o, h: +d.h, l: +d.l, c: +d.c, v: +(d.q || d.a || 0) } }))); };
+  up.onclose = () => { clearInterval(ping); die(); }; up.onerror = () => { clearInterval(ping); die(); };
+  sock.on('data', buf => { left = Buffer.concat([left, buf]); const [fr, rest] = wsParse(left); left = rest; for (const f of fr) { if (f.op === 8) { die(); return; } if (f.op === 9) { try { const b = Buffer.concat([Buffer.from([0x8a, f.payload.length]), f.payload]); sock.write(b); } catch (e) { } } } });
+  sock.on('close', () => { clearInterval(ping); die(); }); sock.on('error', () => { clearInterval(ping); die(); });
+}
+const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, '');
   if (req.method !== 'GET') return send(res, 405, 'GET only');
   const q = new URL(req.url, 'http://x');
@@ -25,4 +47,6 @@ http.createServer((req, res) => {
     });
   });
   r.on('timeout', () => r.destroy(new Error('timeout'))); r.on('error', e => send(res, 502, e.message));
-}).listen(PORT, '127.0.0.1', () => console.log('relay on 127.0.0.1:' + PORT));
+});
+server.on('upgrade', (req, sock) => { try { wsUpgrade(req, sock); } catch (e) { try { sock.destroy(); } catch (e2) { } } });
+server.listen(PORT, '127.0.0.1', () => console.log('relay on 127.0.0.1:' + PORT));

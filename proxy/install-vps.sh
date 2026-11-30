@@ -21,7 +21,7 @@ cat >/etc/systemd/system/ma-relay.service <<UNIT
 Description=Market-Analyzer data relay
 After=network.target
 [Service]
-ExecStart=/usr/bin/node /opt/ma-relay/relay.js
+ExecStart=/usr/bin/node --experimental-websocket /opt/ma-relay/relay.js
 Restart=always
 RestartSec=3
 Environment=RELAY_PORT=8788

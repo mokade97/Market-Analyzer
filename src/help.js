@@ -109,6 +109,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v152 — چارت زندهٔ نمادهای فقط-اوربیت از طریق پل وب‌سوکت رله</h3>
+<ul><li>رلهٔ شما (proxy/relay.js v152) حالا <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> را به وب‌سوکت اوربیت پل می‌زند (بدون وابستگی؛ فقط دادهٔ عمومی؛ حداکثر ۴۰ اتصال). چارت زنده برای نمادهای فقط-اوربیت دیگر پولینگ ۲۰ ثانیه‌ای نیست — نقطهٔ سبز با منبع «ourbit». روی VPS نصب و فعال شد؛ برای نصب تازه، install-vps.sh فلگ <code>--experimental-websocket</code> را برای Node 20 می‌گذارد.</li></ul>
 <h3>🆕 v151 — شواهد چندنمادی، کارمزد در شواهد، منبع دوم/سوم وب‌سوکت</h3>
 <ul>
 <li><b>#337 آزمون روی چند نماد</b>: دکمهٔ «🧪 همین آزمون روی چند نماد» زیر پنل شواهد v149 — همان بازپخش روی BTC/ETH/SOL + تا ۵ نماد واچ‌لیست. حکم: <code>ROBUST</code> (روی ≥۳ نماد با n≥20 مثبت و در هر دو نیمهٔ زمانی اکثرشان مثبت) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. هر چیزی جز ROBUST = داده‌کاوی تک‌نماد.</li>
@@ -404,6 +406,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v152 — live chart for Ourbit-only symbols through the relay websocket bridge</h3>
+<ul><li>Your relay (proxy/relay.js v152) now bridges <code>wss://&lt;relay&gt;/ws?sym=XXX_USDT&amp;tf=1H</code> to Ourbit's websocket (dependency-free; public data only; max 40 connections). The live chart for Ourbit-only symbols no longer polls every 20 s — green dot with source "ourbit". Deployed on the VPS; for a fresh install, install-vps.sh adds <code>--experimental-websocket</code> for Node 20.</li></ul>
 <h3>🆕 v151 — multi-symbol evidence, costs in evidence, second/third websocket source</h3>
 <ul>
 <li><b>#337 test across symbols</b>: "🧪 Same test across symbols" button under the v149 evidence panel — the same replay on BTC/ETH/SOL + up to 5 watchlist symbols. Verdicts: <code>ROBUST</code> (positive on ≥3 symbols with n≥20 and both time halves positive on most) / <code>POSITIVE_BUT_UNSTABLE</code> / <code>NO_EDGE</code> / <code>NEGATIVE</code>. Anything but ROBUST = single-symbol data-mining.</li>
