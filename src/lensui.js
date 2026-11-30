@@ -33,6 +33,18 @@ function ctxChips(p){const f=lang==='fa';const ch=[];const pill=(txt,c,title)=>c
   const of=p.order_flow;if(of)pill('CVD '+of.cvd_slope_5+(of.divergence_vs_price_5?' ÷':''),of.cvd_slope_5==='UP'?'var(--green)':of.cvd_slope_5==='DOWN'?'var(--red)':'var(--muted)',`${of.source}${of.divergence_vs_price_5?' · '+of.divergence_vs_price_5:''}`);
   const sw=p.structure_extras&&p.structure_extras.sweep_choch_fvg;if(sw&&sw.cvd_check&&sw.cvd_check!=='NEUTRAL')pill('FVG '+sw.cvd_check,sw.cvd_check==='CONFIRMED'?'var(--green)':'var(--yellow,#f59e0b)','FVG retest vs CVD slope');
   const rp=p.smc_zones&&p.smc_zones.reaper_fvg;if(rp)pill((rp.grade==='REAPER_NESTED'?'Reaper+':'Reaper')+' '+rp.side,rp.side==='BULL'?'var(--green)':'var(--red)',`${rp.low}–${rp.high} inside breaker ${rp.breaker.low}–${rp.breaker.high}${rp.first_return?' · first return':''}`);
+  /* v149 chips (lens2.js) */try{const x=p.v149;if(x){const Y='var(--yellow,#f59e0b)',G='var(--green)',Rd='var(--red)',M='var(--muted)',Ac='var(--acc,#3b82f6)';
+    const st=x.setup_stack;if(st)pill('STACK '+st.layers_aligned+'/4 '+st.verdict.split('_')[0],st.layers_aligned>=3?G:st.layers_aligned===2?Y:M,'aligned: '+st.layers.join(', ')+' · missing: '+st.missing.join(', '));
+    const vr=x.vp_vwap_regime;if(vr)pill('VP/VWAP '+vr.regime.replace(/_NOT_ACCEPTED/,'?'),vr.regime==='BULLISH'?G:vr.regime==='BEARISH'?Rd:M,vr.note);
+    const cr=x.crt;if(cr&&cr.valid)pill('CRT '+cr.direction+' '+cr.status.split('_')[0],cr.direction==='LONG'?G:Rd,`${cr.timeframe||''} CRT ${cr.crt_low}–${cr.crt_high} · T1 ${cr.t1_50pct} · KOD ${cr.kod_level} · ${cr.status}`);
+    const lm=x.liquidity_map;if(lm&&lm.draw)pill('DRAW '+lm.draw,Ac,`trust HOD ${lm.trust_hod} / LOD ${lm.trust_lod} · smooth above ${lm.nearest_smooth_above?lm.nearest_smooth_above.level:'—'} / below ${lm.nearest_smooth_below?lm.nearest_smooth_below.level:'—'}`);
+    const ci=x.cisd;if(ci)pill('CISD '+ci.direction+(ci.triggered?' ✓':' …'),ci.triggered?(ci.direction==='LONG'?G:Rd):M,ci.note);
+    const se=x.session;if(se&&se.session_open)pill('OPEN '+se.open_name,Y,se.note);if(se&&se.cycle_0830_0930&&se.cycle_0830_0930.distribution_expected)pill('09:30 DIST '+se.cycle_0830_0930.bias,Y,se.cycle_0830_0930.note);
+    const cb=x.chop_box;if(cb&&cb.chop)pill('CHOP box',Y,cb.note);
+    const em=x.expected_move;if(em&&em.used_sigma!=null)pill('σ used '+em.used_sigma,em.used_sigma>=1?Rd:M,`${em.dn_1} … ${em.up_1} (±1σ day, ${em.sigma_day_pct}%)`);
+    const lq=x.liquidation_candle;if(lq)pill('LIQ candle '+(lq.reclaimed_half?'reclaimed':'no reclaim'),lq.reclaimed_half?G:Rd,lq.note);
+    const bo=x.breakout_confirm;if(bo&&bo.active)pill('BRK '+bo.score+'/4',bo.score>=3?G:Y,bo.verdict);
+    const zp=x.zones_plus;if(zp&&zp.latest_fvg)pill('FVG3 '+zp.latest_fvg.third_candle.split('_')[0],zp.latest_fvg.third_candle==='REJECTION'?Rd:zp.latest_fvg.third_candle==='CONSOLIDATION'?G:Y,zp.latest_fvg.note);}}catch(e){}
   return ch.length?ch.join(' '):'<span class="hint" style="margin:0">—</span>';}
 const col=v=>v>=70?'var(--green)':v>=40?'var(--yellow,#d97706)':'var(--muted)';
 const bar=(l,v,c)=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:52px">${l}</span><div style="flex:1;background:var(--card2);border-radius:6px;height:8px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div><b style="width:28px;text-align:right">${v}</b></div>`;
@@ -106,11 +118,12 @@ function agentPrompt(p,c,bt){const L=lang==='fa'?'Persian (Farsi)':'English';ret
 {"symbol":"","timeframe":"","packet_time":"","decision":"LONG|SHORT|WAIT|SKIP","confidence":0,"entry":null,"stop":null,"target_1":null,"target_2":null,"risk_reward_t2":null,"position_size_units":null,"risk_amount":null,"candle_read":"","reasons":["max 3"],"concerns":["max 3"],"invalidation":"","why_this_could_fail":"","next_check":""}</output>
 
 PACKET:
-${JSON.stringify(p)}
+${JSON.stringify(Object.assign({},p,{v149:undefined}))}
 
 TIME_MACHINE (this exact setup rule replayed on this symbol's recent history; use it to calibrate confidence and mention it in concerns if weak):
 ${JSON.stringify(bt?{all:bt.all,long:bt.long,short:bt.short,with_htf:bt.with_htf,against_htf:bt.against_htf,range:bt.from+'..'+bt.to,is_oos:bt.halves?{label:bt.halves.label,is_avg_r:bt.halves.is.avg_r,oos_avg_r:bt.halves.oos.avg_r}:null,level_hits:bt.level_hits||null}:null)}
-CONTEXT_v148: ${JSON.stringify({daily_bias:p.daily_bias,vp_skew:p.vp_skew,weekly_amd:p.weekly_amd,macro_window:p.macro_window,order_flow:p.order_flow,qml:p.structure_extras&&p.structure_extras.qml,choch_grade:p.structure_extras&&p.structure_extras.last_event&&p.structure_extras.last_event.choch_grade,reaper_fvg:p.smc_zones&&p.smc_zones.reaper_fvg})}`;}
+CONTEXT_v148: ${JSON.stringify({daily_bias:p.daily_bias,vp_skew:p.vp_skew,weekly_amd:p.weekly_amd,macro_window:p.macro_window,order_flow:p.order_flow,qml:p.structure_extras&&p.structure_extras.qml,choch_grade:p.structure_extras&&p.structure_extras.last_event&&p.structure_extras.last_event.choch_grade,reaper_fvg:p.smc_zones&&p.smc_zones.reaper_fvg})}
+CONTEXT_v149 (lens2 engine; cite these field names — setup_stack decides the grade, liquidity_map.draw the target side, cisd/crt the trigger, session/chop_box/expected_move the vetoes, evidence tiers the size): ${JSON.stringify(p.v149||null)}`;}
 async function askAgent(p,bt){const c=cfg();const prompt=agentPrompt(p,c,bt);const useGem=(window.chatModelNow?chatModelNow():'gem')==='gem';let txt='';
   if(useGem){const key=localStorage.getItem('fc_gemini_key')||'';if(!key)throw new Error(t().chatNoKey);const model=localStorage.getItem('fc_gemini_model')||'gemini-3.6-flash';const {j}=await geminiWithRetry(key,model,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}},()=>{});txt=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';}
   else{const key=localStorage.getItem('fc_openai_key')||'';if(!key)throw new Error(t().chatNoKey);const model=localStorage.getItem('fc_openai_model')||'gpt-4o-mini';const r=await fetch(oaiBase()+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,temperature:0.2,response_format:{type:'json_object'},messages:[{role:'user',content:prompt}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));txt=j.choices?.[0]?.message?.content||'';}

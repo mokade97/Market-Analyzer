@@ -24,6 +24,25 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
   console.log('\nSMC zones + packet');
   {const k=synth([[100,100,60],[100,130,10],[130,122,10],[122,140,10],[140,133,6]],0.3);const S=w.lens.series(k,null);const L=k.length-1;const z=w.lens.smcZones(k,L,S.atr[L]||1);ok('smcZones returns counts',!!(z&&z.counts),JSON.stringify(z&&z.counts));
    const big=synth([[100,100,120],[100,130,30],[130,122,20],[122,140,20],[140,133,10]],0.3).map((b,i)=>Object.assign(b,{t:1700000000000+i*144e5}));const p=w.lens.packet('TEST','4H',big,null,'1D');ok('packet has new sections',!!(p&&p.smc_zones&&p.chart_patterns!==undefined&&p.structure_extras&&p.regime_quadrant),p&&Object.keys(p).join(','));}
+  console.log('\nv149: lens2 engine extensions');
+  {const L2=w.lens2;ok('lens2 exported',!!L2&&typeof L2.extras==='function');
+   /* CRT: C1 range 100-110, C2 sweeps the low (97) and closes back inside (104), C3 in progress */
+   const hk=[mk(100,110,100,105),mk(105,110,100,102),mk(102,106,97,104),mk(104,107,103,106),mk(106,108,105,107)];const c=L2.crt(hk.slice(0,4),107,'4H');ok('CRT detects low sweep -> LONG',c&&c.valid&&c.direction==='LONG'&&c.swept_side==='LOW',JSON.stringify(c));
+   ok('CRT T1 = 50 % of C1',c&&Math.abs(c.t1_50pct-105)<1e-6);ok('CRT KOD = far body edge of C2',c&&c.kod_level===102);
+   const hk2=[mk(100,110,100,105),mk(105,110,100,102),mk(102,112,95,104),mk(104,106,103,105)];const c2=L2.crt(hk2,104,'4H');ok('CRT void when both sides swept',c2&&c2.valid===false&&c2.swept_side==='BOTH');
+   /* liquidity map: two equal highs at 120 */
+   const k=synth([[100,100,30],[100,120,10],[120,110,8],[110,120,10],[120,112,8],[112,115,6]],0.05).map((b,i)=>Object.assign(b,{t:1700000000000+i*9e5}));const lm=L2.liquidityMap(k,k.length-1,1,null);ok('liquidity map returns pools',!!lm&&Array.isArray(lm.pools_above),JSON.stringify(lm&&lm.pools_above));
+   ok('equal highs form a SMOOTH pool',!!lm&&!!lm.nearest_smooth_above&&lm.nearest_smooth_above.touches>=2,JSON.stringify(lm&&lm.nearest_smooth_above));
+   /* expected move: 15 synthetic days */
+   const kd=[];for(let d=0;d<16;d++)for(let i=0;i<24;i++){const t=1700000000000+(d*24+i)*36e5;const base=100+d*0.5+Math.sin(i/4)*0.4;kd.push({t,o:base,h:base+0.3,l:base-0.3,c:base+0.1,v:10});}const em=L2.expectedMove(kd,kd.length-1,36e5);ok('expected move computed',!!em&&em.up_1>em.daily_open&&em.dn_1<em.daily_open&&em.sigma_day_pct>0,JSON.stringify(em));
+   /* breakout confirm: 20 flat bars then a closing break with 3x volume */
+   const kb=[];for(let i=0;i<40;i++)kb.push({t:i,o:100,h:100.5,l:99.5,c:100,v:10});kb.push({t:40,o:100,h:103,l:100,c:102.8,v:35});kb.push({t:41,o:102.8,h:103.2,l:102.2,c:103,v:12});const Sb=w.lens.series(kb,null);const bc=L2.breakoutConfirm(kb,kb.length-1,0.5,Sb,null);ok('breakout confirm active with volume check',!!bc&&bc.active&&bc.direction==='UP'&&bc.checks.volume_1_5x===true,JSON.stringify(bc));
+   /* packet carries v149 block */
+   const big=synth([[100,100,120],[100,130,30],[130,122,20],[122,140,20],[140,133,10]],0.3).map((b,i)=>Object.assign(b,{t:1700000000000+i*36e5}));const p=w.lens.packet('TEST','1H',big,null,'4H');ok('packet.v149 present',!!p&&!!p.v149&&p.v149.engine==='lens2/v149'&&!p.v149.error,JSON.stringify(p&&p.v149&&p.v149.error));
+   ok('setup_stack verdict present',!!p.v149.setup_stack&&/^[ABC]_/.test(p.v149.setup_stack.verdict));ok('evidence tiers present',!!p.v149.evidence&&p.v149.evidence.by_strategy.fvg==='FOLKLORE');
+   ok('PAT liq_confirmed grade attached when patterns exist',!p.chart_patterns||!p.chart_patterns.patterns.length||p.chart_patterns.patterns.every(x=>!/DOUBLE|TRIPLE|HEAD/.test(x.name)||typeof x.liq_confirmed==='boolean'));
+   const pn=w.lens.packet('TEST','1H',big,null,'4H',{noExtras:true});ok('noExtras opt skips v149',!!pn&&pn.v149===undefined);
+   ok('pre-trade checklist helper',typeof w.preTrade==='function'&&w.checklistStats([{status:'closed',rMult:1,checklist:{score:6}},{status:'closed',rMult:-1,checklist:{skipped:true}}]).full.n===1);}
   console.log('\nLedger');
   {const base=1700000000000;const okr=w.ledger.record({src:'test',sym:'ZZZUSDT',tf:'4H',side:'LONG',entry:100,stop:98,t1:103,t2:106,time:base,quad:'Q1'});ok('record',okr===true);ok('dedupe',w.ledger.record({src:'test',sym:'ZZZUSDT',tf:'4H',side:'LONG',entry:100,stop:98,t1:103,t2:106,time:base})===false);
    const st=w.ledger.stats([{rr:1},{rr:-1},{rr:2}]);ok('stats',st.n===3&&st.win===67&&st.pf===3,JSON.stringify(st));}

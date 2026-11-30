@@ -209,7 +209,7 @@ function weeklyAMD(k,L){try{const t=k[L].t;const d=new Date(t);const dow=(d.getU
 function cvdSeries(k){const real=k.length>50&&k.slice(-50).every(b=>b.tb!=null);let c=0;const out=k.map(b=>{const r=b.h-b.l;const d=real?(2*b.tb-b.v):(r>0?b.v*((2*(b.c-b.l)/r)-1):0);c+=d;return c;});return {cvd:out,source:real?'taker_volume':'close_location_proxy'};}
 function orderFlow(k,L){try{if(L<30)return null;const {cvd,source}=cvdSeries(k.slice(0,L+1));const s5=cvd[L]-cvd[L-5],s20=cvd[L]-cvd[L-20];const px=k[L].c-k[L-5].c;const dir=s5>0?'UP':s5<0?'DOWN':'FLAT';
   const div=(px>0&&s5<0)?'BEARISH_DIVERGENCE':(px<0&&s5>0)?'BULLISH_DIVERGENCE':null;return {source,cvd_slope_5:dir,cvd_slope_20:s20>0?'UP':s20<0?'DOWN':'FLAT',divergence_vs_price_5:div,note:'FVG/OB retest is confirmed only when the 5-bar CVD slope agrees with the trade direction; a contradicting slope = WAIT'};}catch(e){return null;}}
-function packet(sym,tf,k,htfK,htfName){
+function packet(sym,tf,k,htfK,htfName,opts){
   if(!k||k.length<80)return null;const S=series(k,htfK);const L=k.length-2;const c=S.c;const A=S.atr[L];const q=scoreAt(k,S,L);
   const slope=L>=210?(S.e200[L]>S.e200[L-10]*1.0005?'RISING':S.e200[L]<S.e200[L-10]*0.9995?'FALLING':'FLAT'):'N/A';
   const atrHist=S.atr.slice(Math.max(0,L-100),L+1).filter(x=>x!=null);const atrPct=Math.round(100*atrHist.filter(x=>x<=A).length/atrHist.length);
@@ -221,7 +221,7 @@ function packet(sym,tf,k,htfK,htfName){
   const lv=vwapDay(k,L);const cur=candleObj(k,L,A,0);const vp=volumeProfile(k,L,A);const ch=championAt(k,S,L,A);const smc=smcZones(k,L,A);const cp=chartPatterns(k,L,A);const sx=structureExtras(k,S,L,A);if(sx){try{sx.sweep_choch_fvg=sweepSignals(k.slice(0,L+1),S.atr).live;}catch(e){sx.sweep_choch_fvg=null;}}
   const TFMS={'1m':6e4,'3m':18e4,'5m':3e5,'15m':9e5,'30m':18e5,'1H':36e5,'2H':72e5,'4H':144e5,'1D':864e5,'1W':6048e5};const tfMs=TFMS[tf]||(k.length>2?k[L].t-k[L-1].t:36e5);const dbias=dailyBias(k,L);const vps=vpSkew(k,L,A);const macro=tfMs<=9e5?Object.assign(macroAt(k[L].t,tfMs),{next:nextMacro(k[L].t)}):null;const amd=tfMs<=144e5?weeklyAMD(k,L):null;const of=orderFlow(k,L);if(sx&&sx.sweep_choch_fvg&&of){const sd=sx.sweep_choch_fvg.side;sx.sweep_choch_fvg.cvd_check=of.cvd_slope_5==='FLAT'?'NEUTRAL':((sd==='LONG')===(of.cvd_slope_5==='UP'))?'CONFIRMED':'WAIT';}
   const side=q.event==='LONG_SETUP'?'LONG':q.event==='SHORT_SETUP'?'SHORT':(q.ls>=q.ss?'LONG':'SHORT');const entry=k[L].c;const stop=side==='LONG'?entry-1.5*A:entry+1.5*A;const R=Math.abs(entry-stop);
-  return {schema:'ai-agent-lens/v1',source:'in-app computed from exchange candles (closed bars only)',event:q.event,symbol:sym,timeframe:tf,time:new Date(k[L].t).toISOString(),
+  const out={schema:'ai-agent-lens/v1',source:'in-app computed from exchange candles (closed bars only)',event:q.event,symbol:sym,timeframe:tf,time:new Date(k[L].t).toISOString(),
     candle:cur,recent_candles:[4,3,2,1,0].map(b=>candleObj(k,L-b,S.atr[L-b],b)),regime,regime_quadrant:quad,extension_atr_from_ema50:ext50,extended:ext50!=null&&Math.abs(ext50)>=4,extension_atr_from_ema20:S.e20[L]&&A?+(((k[L].c-S.e20[L])/A)).toFixed(2):null,chasing:!!(S.e20[L]&&A&&(side==='LONG'?k[L].c-S.e20[L]:S.e20[L]-k[L].c)/A>2),
     trend:{ema_fast:r2(S.e20[L],6),ema_mid:r2(S.e50[L],6),ema_slow:L>=210?r2(S.e200[L],6):null,stack:q.stack,slow_slope:slope,htf:htfName,htf_bias:q.hb},
     momentum:{rsi:r2(q.rs,1),macd_hist:r2(q.mh,6),macd_hist_rising:q.mh>q.mhp},strength:{adx:r2(q.adx,1),di_plus:r2(q.dip,1),di_minus:r2(q.din,1)},
@@ -229,7 +229,10 @@ function packet(sym,tf,k,htfK,htfName){
     structure:{bias:q.sw.sh!=null&&q.sw.sl!=null?(c[L]>q.sw.sh?'BULLISH':c[L]<q.sw.sl?'BEARISH':'NEUTRAL'):'NEUTRAL',event:q.brkUp?'BREAK_UP':q.brkDn?'BREAK_DOWN':'NONE',last_swing_high:q.sw.sh,last_swing_low:q.sw.sl},
     levels:{prev_day_high:lv.pdh,prev_day_low:lv.pdl,vwap:r2(lv.vwap,6)},volume_profile:vp,champion_setup:ch,smc_zones:smc,chart_patterns:cp,structure_extras:sx,daily_bias:dbias,vp_skew:vps,macro_window:macro,weekly_amd:amd,order_flow:of,
     scores:{long:q.ls,short:q.ss,threshold:THR,long_factors:q.lf,short_factors:q.sf},
-    trade:{side,status:q.event.endsWith('SETUP')?'SETUP':'IDEA',entry:r2(entry,8),stop:r2(stop,8),target_1:r2(side==='LONG'?entry+1.5*R:entry-1.5*R,8),target_2:r2(side==='LONG'?entry+3*R:entry-3*R,8),atr_multiple_stop:1.5}};}
+    trade:{side,status:q.event.endsWith('SETUP')?'SETUP':'IDEA',entry:r2(entry,8),stop:r2(stop,8),target_1:r2(side==='LONG'?entry+1.5*R:entry-1.5*R,8),target_2:r2(side==='LONG'?entry+3*R:entry-3*R,8),atr_multiple_stop:1.5}};
+  /* v149: engine extensions (lens2.js, TODO #302-#332) appended under packet.v149 */
+  try{if(window.lens2&&!(opts&&opts.noExtras))out.v149=window.lens2.extras(out,k,L,A,S,{tf,tfMs,htfK,htfName,lv});}catch(e){out.v149={error:String(e&&e.message||e)};}
+  return out;}
 /* ---- Time Machine: replay the same setup rule on history. Entry at close of setup bar, SL 1.5 ATR, T1 1.5R, T2 3R, max hold = maxBars; conservative: if SL and target touched in same bar -> SL. ---- */
 function simulate(k,S,signalAt,opts={}){const EX=opts.exit||{};const maxBars=EX.maxBars||opts.maxBars||40;const SLM=EX.sl||1.5;const costPct=opts.costPct!=null?opts.costPct:+(localStorage.getItem('fc_stfee')||0.1)+ +(localStorage.getItem('fc_stslip')||0.2);const fundBar=opts.fundPerBar!=null?opts.fundPerBar:(({'15m':0.25,'1H':1,'4H':4,'1D':24})[opts.tf]||4)/8*0.01;const trades=[];const start=Math.max(60,Math.min(220,k.length-80));
   for(let i=start;i<k.length-2;i++){const sg=signalAt(i);if(!sg)continue;const side=typeof sg==='string'?sg:sg.side;if(!side)continue;
