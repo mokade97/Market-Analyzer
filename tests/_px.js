@@ -1,0 +1,1 @@
+const http=require('http'),https=require('https');http.createServer((req,res)=>{const u=new URL(req.url,'http://x').searchParams.get('u');https.get(u,{headers:{'user-agent':'Mozilla/5.0'}},r=>{res.writeHead(r.statusCode,{'access-control-allow-origin':'*','content-type':'application/json'});r.pipe(res);}).on('error',e=>{res.writeHead(502);res.end(e.message);});}).listen(8787);
