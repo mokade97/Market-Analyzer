@@ -228,7 +228,7 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    ok('t1 mode books exactly 0.5 on a BE exit; ladder BE exit books ≥1/3',res.t1.filter(x=>x.out==='BE').every(x=>Math.abs(x.rr-0.5)<1e-6)&&res.ladder.filter(x=>x.out==='BE').every(x=>x.rr>=1/3-1e-6),JSON.stringify({t1:res.t1.filter(x=>x.out==='BE').map(x=>x.rr),lad:res.ladder.filter(x=>x.out==='BE').map(x=>x.rr)}));
    const bad=Object.entries(res).filter(([m,tr])=>Array.isArray(tr)&&tr.some(x=>x.rr<-1.01||x.rr>3.01));ok('no trade outside [-1R, +3R] in any mode',!bad.length,JSON.stringify(bad.map(b=>b[0])));
    ok('cloud module exposes rules/cotSummary',!!w.cloud&&typeof w.cloud.rules==='function'&&w.cloud.cotSummary()===null);
-   ok('DCA/cloud/COT DOM present',!!$('cotBox')&&!!$('dcaCard'));
+   ok('DCA/cloud/COT/IR DOM present',!!$('cotBox')&&!!$('dcaCard')&&!!$('irBox')&&typeof w.cloud.renderIr==='function');
   }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
