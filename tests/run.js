@@ -228,6 +228,9 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    ok('t1 mode books exactly 0.5 on a BE exit; ladder BE exit books ≥1/3',res.t1.filter(x=>x.out==='BE').every(x=>Math.abs(x.rr-0.5)<1e-6)&&res.ladder.filter(x=>x.out==='BE').every(x=>x.rr>=1/3-1e-6),JSON.stringify({t1:res.t1.filter(x=>x.out==='BE').map(x=>x.rr),lad:res.ladder.filter(x=>x.out==='BE').map(x=>x.rr)}));
    const bad=Object.entries(res).filter(([m,tr])=>Array.isArray(tr)&&tr.some(x=>x.rr<-1.01||x.rr>3.01));ok('no trade outside [-1R, +3R] in any mode',!bad.length,JSON.stringify(bad.map(b=>b[0])));
    ok('cloud module exposes rules/cotSummary',!!w.cloud&&typeof w.cloud.rules==='function'&&w.cloud.cotSummary()===null);
+   ok('built-in chart is the default source (fc_chartsrc=lw) and TV seg lives in the tab ⚙',w.localStorage.getItem('fc_chartsrc')==='lw'&&$('srcSeg').hasAttribute('data-tabset'));
+   ok('flow card + renderFlow exposed',!!$('flowLiveCard')&&typeof w.cloud.renderFlow==='function');
+   {const p=w.lens.packet('TEST','4H',(()=>{const K=[];let px=100;for(let i=0;i<400;i++){K.push({t:1700000000000+i*144e5,o:px,h:px+1,l:px-1,c:px+(i%3?0.3:-0.2),v:1});px=K[i].c;}return K;})(),null,'1D',{flow:{delta_1h:5}});ok('packet carries order_flow_live when context has flow',p&&p.order_flow_live&&p.order_flow_live.delta_1h===5);}
    ok('DCA/cloud/COT/IR DOM present',!!$('cotBox')&&!!$('dcaCard')&&!!$('irBox')&&typeof w.cloud.renderIr==='function');
   }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));

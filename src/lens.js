@@ -232,6 +232,7 @@ function packet(sym,tf,k,htfK,htfName,opts){
     scores:{long:q.ls,short:q.ss,threshold:THR,long_factors:q.lf,short_factors:q.sf},
     trade:{side,status:q.event.endsWith('SETUP')?'SETUP':'IDEA',entry:r2(entry,8),stop:r2(stop,8),target_1:r2(side==='LONG'?entry+1.5*R:entry-1.5*R,8),target_2:r2(side==='LONG'?entry+3*R:entry-3*R,8),atr_multiple_stop:1.5}};
   /* v149: engine extensions (lens2.js, TODO #302-#332) appended under packet.v149 */
+  if(opts&&opts.flow)out.order_flow_live=opts.flow;/* v160.3 #378 */
   try{if(window.lens2&&!(opts&&opts.noExtras))out.v149=window.lens2.extras(out,k,L,A,S,{tf,tfMs,htfK,htfName,lv,pairK:opts&&opts.pairK});}catch(e){out.v149={error:String(e&&e.message||e)};}
   return out;}
 /* ---- Time Machine: replay the same setup rule on history. Entry at close of setup bar, SL 1.5 ATR, T1 1.5R, T2 3R, max hold = maxBars; conservative: if SL and target touched in same bar -> SL. ---- */

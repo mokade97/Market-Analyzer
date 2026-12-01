@@ -430,8 +430,9 @@ const tfName={'5':'15m','15':'15m','60':'1H','240':'4H','D':'1D','W':'1D'};windo
 function tvSymbol(){let q=$('tvSym').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'')||'BTCUSDT';if(q==='GOLD')q='XAU';if(q==='SILVER')q='XAG';if(!/USDT$/.test(q))q+='USDT';let ex=$('tvExch').value;if(window.isMetal&&isMetal(q)&&!['BINANCE','OKX','BITGET'].includes(ex))ex='OKX';return {q,full:`${ex}:${q}.P`,metal:!!(window.isMetal&&isMetal(q))};}
 window.tvSymbol=tvSymbol;$('tvOpen').onclick=()=>{const {full}=tvSymbol();const iv=$('tvInt').value;window.open(`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(full)}&interval=${iv}`,'_blank');};$('tvSym').addEventListener('change',()=>{if($('symList')&&[...$('symList').options].some(o=>o.value===$('tvSym').value.toUpperCase()))loadTv();});
 $('tvBg').value=tvTheme();
-let chartSrc=localStorage.getItem('fc_chartsrc')||'tv';if(chartSrc!=='tv'&&chartSrc!=='lw')chartSrc='tv';
-function setSrc(v){chartSrc=v;localStorage.setItem('fc_chartsrc',v);$('srcSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.src===v));if(v!=='tv'&&v!=='lw'){chartSrc='tv';}}
+/* v160.3: built-in chart is the default; TradingView widget is optional (tv tab ⚙). One-time migration of the old 'tv' default. */
+let chartSrc=localStorage.getItem('fc_chartsrc')||'lw';if(!localStorage.getItem('fc_chartsrc_v160')){chartSrc='lw';localStorage.setItem('fc_chartsrc','lw');localStorage.setItem('fc_chartsrc_v160','1');}if(chartSrc!=='tv'&&chartSrc!=='lw')chartSrc='lw';
+function setSrc(v){chartSrc=v;localStorage.setItem('fc_chartsrc',v);$('srcSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.src===v));if(v!=='tv'&&v!=='lw'){chartSrc='lw';}}
 window.extChartUrl=()=>{const {full,q}=tvSymbol();const i=$('tvInt').value;return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(full)}&interval=${i}`;};
 $('tvExt').onclick=()=>{window.open(extChartUrl(),'_blank','noopener');};
 $('srcSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{setSrc(b.dataset.src);loadTv();});setSrc(chartSrc);
