@@ -275,7 +275,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
     <div class="card">
       <h2 data-i="scrTitle">اسکرینر روند (۱ روزه + ۴ ساعته)</h2>
       <div class="row">
-        <div class="field" data-tabset><label data-i="exchange">منبع داده</label>
+        <div class="field"><label data-i="exchange">منبع داده</label>
           <select id="exchange"><option value="binance">Binance Futures</option><option value="bybit">Bybit</option><option value="okx">OKX</option><option value="bitget">Bitget</option><option value="gate">Gate.io</option><option value="ourbit">Ourbit (اصلی — پشتیبان: OKX)</option></select></div>
           <div id="proxyBox" data-tabset style="display:none;grid-column:1/-1"><label data-i18n="proxyL">آدرس رلهٔ داده (سرور شما) برای Ourbit</label><div style="display:flex;gap:6px"><input id="proxyUrl" type="url" placeholder="https://192.3.36.26:8443" style="flex:1;direction:ltr"><button type="button" class="ghost" id="proxyTest">تست</button><span id="proxyState" class="hint"></span></div><div class="hint" data-i18n="proxyH">مرورگر اجازهٔ اتصال مستقیم به API اوربیت را نمی‌دهد (CORS) و WAF اوربیت هم Cloudflare Workers را بلاک می‌کند؛ پس داده از رلهٔ کوچک روی سرور خودتان می‌آید (<code>proxy/relay.js</code> + <code>install-vps.sh</code>، HTTPS خودکار). فقط GET و فقط دادهٔ عمومی، بدون کلید. پیش‌فرض: رلهٔ نصب‌شده روی VPS شما.</div></div>
         <div class="field"><label data-i="topN">تعداد ارز (بر اساس حجم)</label>
@@ -348,7 +348,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
       <select id="tvInt" style="background:var(--card2);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:10px"><option value="5">5m</option><option value="15">15m</option><option value="60">1H</option><option value="240" selected>4H</option><option value="D">1D</option><option value="W">1W</option></select>
       <button class="primary" id="tvLoad" data-i="tvLoad" style="padding:10px 16px;border:0;border-radius:10px;font-weight:700;font-family:inherit">نمایش</button><button class="ghost" id="tvFull" title="تمام‌صفحه افقی" style="padding:10px 12px;border-radius:10px;font-size:16px;line-height:1">⛶</button><button class="ghost" id="tvExt" title="باز کردن در مرورگر / Open in browser" style="padding:10px 12px;border-radius:10px;font-size:16px;line-height:1">↗</button>
     </div>
-    <div class="row" style="align-items:center;gap:6px;margin:8px 0 0;flex-wrap:wrap"><span data-i="tvVisL" style="font-size:13px">📸 تحلیل تصویری:</span><button class="ghost" id="tvVision" data-i="tvVision" style="padding:8px 12px;border-radius:10px;font-size:13px">از چارت همین نماد</button><button class="ghost" id="tvVisionFile" data-i="tvVisionFile" style="padding:8px 12px;border-radius:10px;font-size:13px">از اسکرین‌شات/گالری</button><input type="file" id="tvVisFile" accept="image/*" style="display:none"><span class="hint" style="display:inline" data-i="tvVisHint">— عکس به تب «تحلیل چارت» می‌رود و تحلیل خودکار شروع می‌شود</span></div>
+    <div class="row" style="display:none"><span data-i="tvVisL" style="font-size:13px">📸 تحلیل تصویری:</span><button class="ghost" id="tvVision" data-i="tvVision" style="padding:8px 12px;border-radius:10px;font-size:13px">از چارت همین نماد</button><button class="ghost" id="tvVisionFile" data-i="tvVisionFile" style="padding:8px 12px;border-radius:10px;font-size:13px">از اسکرین‌شات/گالری</button><input type="file" id="tvVisFile" accept="image/*" style="display:none"><span class="hint" style="display:inline" data-i="tvVisHint">— عکس به تب «تحلیل چارت» می‌رود و تحلیل خودکار شروع می‌شود</span></div>
     <div class="row" data-tabset style="align-items:center;gap:8px;margin:8px 0 0"><span data-i="tvBg">پس‌زمینه چارت:</span><select id="tvBg" style="background:var(--card2);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:8px"><option value="light" data-i="bgLight">روشن</option><option value="dark" data-i="bgDark">تیره</option></select></div>
     <details class="op" id="chatBox" style="margin-top:8px"><summary data-i="chatTitle">💬 مشورت با هوش مصنوعی درباره این چارت</summary>
       <div class="seg" style="margin:8px 0"><button class="on" id="chatGem">Gemini</button><button id="chatGpt">ChatGPT</button></div>
@@ -468,9 +468,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
   </div>
 </div>
 <div class="page" id="page-exchange">
-<div class="card" style="padding:8px 10px"><div class="seg" id="exSeg" style="margin:0"><button class="on" data-pane="px">🏦 <span data-i="exPaper">صرافی مجازی</span></button><button data-pane="ob">🟠 Ourbit</button><button data-pane="okx">⚫ OKX</button></div></div>
 <div id="pxBox"></div>
-<div id="obBox" style="display:none"></div>
 </div>
 <div class="page" id="page-alerts"><div id="naHost"></div></div>
 <div class="page" id="page-journal">
@@ -730,20 +728,13 @@ const okxCfg=()=>{if(window.openTabSet)openTabSet('journal');$('okxTokIn').focus
 $('okxSync').onclick=async()=>{const t=T[lang];let relay=localStorage.getItem('fc_proxy')||(window.DEF_RELAY||'https://192.3.36.26:8443'),tok=localStorage.getItem('fc_okx_sync');if(!tok){okxCfg();return;}
   const st=$('okxSt');st.textContent='…';try{const r=await fetch(relay.replace(/\/+$/,'')+'/okx/sync?days=30&token='+encodeURIComponent(tok));const j=await r.json();if(!j.ok)throw new Error(j.error||r.status);
     const J=JSON.parse(localStorage.getItem('fc_journal')||'[]');const have=new Set(J.map(x=>x.id));let acct=0,rp=0;try{const inp=JSON.parse(localStorage.getItem('fc_inputs')||'{}');acct=+inp.balance||0;rp=+inp.riskP||0;}catch(e){}const unit=acct&&rp?acct*rp/100:0;let n=0;
+    /* v159.8: live open positions → journal "باز" (id ourbit-open-<pid>); dropped again once they show up as closed */
+    let nOpen=0;if(Array.isArray(j.open)){const openIds=new Set(j.open.map(p=>p.id));for(let k=J.length-1;k>=0;k--){const x=J[k];if(x.status==='open'&&/^(ourbit|okx)-open-/.test(String(x.id))&&!openIds.has(x.id))J.splice(k,1);}
+      j.open.forEach(p=>{const ex=J.find(x=>x.id===p.id);if(ex){ex.entry=p.entry;ex.lev=p.lev;ex.note=p.note;return;}J.push({id:p.id,ts:p.openTs,symbol:p.symbol,dir:p.dir,entry:p.entry,sl:null,tp:null,lev:p.lev,status:'open',pnl:null,maxLoss:unit||null,note:p.note,src:j.ex||'okx',why:''});nOpen++;});}
     j.positions.filter(p=>p.closeTs&&p.entry&&p.exit).forEach(p=>{if(have.has(p.id))return;const pnl=+(+p.pnl).toFixed(4);/* relay returns NET realised pnl (fees+funding already inside) for both OKX and Ourbit */J.push({id:p.id,ts:p.openTs,symbol:p.symbol,dir:p.dir,entry:p.entry,sl:null,tp:null,exit:p.exit,lev:p.lev,status:'closed',pnl,rMult:unit?+(pnl/unit).toFixed(2):null,maxLoss:unit||null,closedAt:p.closeTs,note:(j.ex||'okx').toUpperCase()+' import · '+(p.closeType||'')+' · lev '+p.lev+'x'+(p.mgnMode?' · '+p.mgnMode:'')+(p.fee?' · fee '+(+p.fee).toFixed(3):'')+(p.funding?' · fund '+(+p.funding).toFixed(3):''),src:j.ex||'okx',why:''});n++;});
-    J.sort((a,b)=>b.ts-a.ts);localStorage.setItem('fc_journal',JSON.stringify(J));st.textContent=(n?n+' '+t.okxDone:t.okxNone)+' · '+new Date(j.at).toLocaleTimeString();try{const cb=document.querySelector('#jFilters [data-f=closed]');if(cb&&n)cb.click();}catch(e){}if(window.renderJournal)renderJournal();if(window.rulesAudit)rulesAudit();if(n&&!unit)toast(lang==='fa'?'برای محاسبهٔ R، موجودی و درصد ریسک را در ماشین‌حساب پر کنید':'Fill balance & risk % in the calculator so R can be computed');}
+    J.sort((a,b)=>b.ts-a.ts);localStorage.setItem('fc_journal',JSON.stringify(J));st.textContent=(n?n+' '+t.okxDone:t.okxNone)+(Array.isArray(j.open)?' · '+j.open.length+' '+(lang==='fa'?'باز':'open'):'')+' · '+new Date(j.at).toLocaleTimeString();try{const cb=document.querySelector('#jFilters [data-f='+(Array.isArray(j.open)&&j.open.length?'open':'closed')+']');if(cb&&(n||nOpen))cb.click();}catch(e){}if(window.renderJournal)renderJournal();if(window.rulesAudit)rulesAudit();if(n&&!unit)toast(lang==='fa'?'برای محاسبهٔ R، موجودی و درصد ریسک را در ماشین‌حساب پر کنید':'Fill balance & risk % in the calculator so R can be computed');}
   catch(e){st.textContent='✗ '+e.message;}};
-/* v159.2 exchange launcher: paper | Ourbit | OKX (external sites block iframes → named popup window re-used per exchange) */
-const EXS={ob:{name:'Ourbit',col:'#f7a600',fut:s=>`https://futures.ourbit.com/exchange/${s}USDT`,spot:s=>`https://www.ourbit.com/exchange/${s}_USDT`,assets:()=>'https://www.ourbit.com/assets/overview',orders:()=>'https://futures.ourbit.com/order',api:()=>'https://www.ourbit.com/user/openapi'},
- okx:{name:'OKX',col:'#fff',fut:s=>`https://www.okx.com/trade-swap/${s.toLowerCase()}-usdt-swap`,spot:s=>`https://www.okx.com/trade-spot/${s.toLowerCase()}-usdt`,assets:()=>'https://www.okx.com/balance/overview',orders:()=>'https://www.okx.com/trade-history',api:()=>'https://www.okx.com/account/my-api'}};
-const exSym=()=>{try{const f=window.tvSymbol?tvSymbol().full:'';const m=/([A-Z0-9]+?)(USDT|USD|PERP)?(\.P)?$/.exec((f.split(':')[1]||f||'BTC').toUpperCase());return (m&&m[1])||'BTC';}catch(e){return 'BTC';}};
-const exOpen=(id,kind)=>{const E=EXS[id];const sym=($('exSymIn')&&$('exSymIn').value.trim().toUpperCase())||exSym();const u=E[kind](sym);localStorage.setItem('fc_ex_sym',sym);const w=window.open(u,'fc_ex_'+id);if(w){try{w.focus();}catch(e){}}else location.href=u;};
-const renderEx=id=>{const E=EXS[id],t=T[lang];const sym=localStorage.getItem('fc_ex_sym')||exSym();
- $('obBox').innerHTML=`<div class="card"><h2 style="color:${E.col}">${id==='ob'?'🟠':'⚫'} ${E.name}</h2><div class="hint">${t.exHint}</div>
- <div class="field" style="margin-top:8px"><label>${t.exSym}</label><input id="exSymIn" value="${sym}" style="direction:ltr;text-transform:uppercase" placeholder="BTC"></div>
- <div class="btns" style="gap:6px;flex-wrap:wrap"><button class="primary" data-k="fut" style="flex:2">📈 ${t.exFut} ${sym}USDT</button><button class="ghost" data-k="spot">${t.exSpot}</button><button class="ghost" data-k="assets">${t.exAssets}</button><button class="ghost" data-k="orders">${t.exOrders}</button><button class="ghost" data-k="api">🔑 ${t.exApi}</button></div></div>`;
- $('obBox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>exOpen(id,b.dataset.k));$('exSymIn').oninput=()=>{$('obBox').querySelector('[data-k=fut]').textContent='📈 '+t.exFut+' '+$('exSymIn').value.toUpperCase()+'USDT';};};
-$('exSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('exSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const pane=b.dataset.pane;$('pxBox').style.display=pane==='px'?'':'none';$('obBox').style.display=pane==='px'?'none':'';if(pane!=='px')renderEx(pane);});
+/* v159.8: Ourbit/OKX launcher panes removed on request — the Exchange tab is the paper exchange only */
 const openPage=id=>{if(id==='tools'){try{const q=window.tvSymbol?tvSymbol().full:'';$('toolsSym').textContent=q+' · '+((window.tfName&&tfName[$('tvInt').value])||'');}catch(e){}}document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+id));window.scrollTo(0,0);if(id==='chart'){try{$('noKey').style.display=getKey()?'none':'';}catch(e){}}};window.openPage=openPage;$('alertsBtn').onclick=()=>{openPage('alerts');if(window.noteAlerts)noteAlerts.render();};$('setBtn').onclick=()=>openPage('settings');$('jrnBtn').onclick=()=>{openPage('journal');if(window.renderJournal)renderJournal();};$('pxBtn').onclick=()=>{openPage('exchange');if(window.paperX)paperX.open();};
 window.updToolsSym=()=>{try{$('toolsSym').textContent=(window.tvSymbol?tvSymbol().full:'')+' · '+((window.tfName&&tfName[$('tvInt').value])||'');}catch(e){}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='tools')updToolsSym();if(b.dataset.tab==='bot'){try{if(window.botUI)botUI.refresh(false);if(window.ledger&&ledger.settle)ledger.settle();}catch(e){}}
@@ -1174,7 +1165,7 @@ const EX={
   async top(n){const d=await J(this.url('/api/v1/contract/ticker'));return d.data.filter(x=>x.symbol.endsWith('_USDT')).map(x=>({symbol:x.symbol,display:x.symbol.replace('_',''),change24:+x.riseFallRate*100,vol24:+x.amount24,price:+x.lastPrice,_m:{mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol}})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
   async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const want=limit||300;let end=Math.floor(Date.now()/1000);const out=[];
     /* v159.6: paginate backwards in 2000-bar pages so deep history (Studio/Lens 1000–5000 bars) works with Ourbit as the primary source */
-    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
+    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;let d=null;for(let a=0;a<4;a++){d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));if(d&&+d.code===510){await new Promise(r=>setTimeout(r,900+600*a));continue;}break;}/* v159.8: Ourbit code 510 = rate limit → back off and retry */const x=(d&&d.data)||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
     return out.slice(-want);},
   async meta(s){const d=await J(this.url(`/api/v1/contract/ticker?symbol=${s}`));const x=d.data;if(!x||!x.symbol)throw new Error('not listed on Ourbit');return {mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol,oiPrev:null,src:'Ourbit'};}
  },
@@ -1222,6 +1213,23 @@ async function tvTop(n){
     .filter(r=>r.price>0&&!/^(XAU|XAG|XPT|XPD)/.test(r.symbol)).sort((a,b)=>b.vol24-a.vol24).slice(0,n);
   const byPerf=[...list].filter(r=>r.perf3m!=null).sort((a,b)=>a.perf3m-b.perf3m);byPerf.forEach((r,i)=>{r.rs=Math.round(100*i/Math.max(1,byPerf.length-1));});
   list.forEach((r,i)=>{r.volRank=i;r.score=scoreRow(r,list.length);r.tt=trendTemplate(r);});return list;}
+/* v159.8: screener rows straight from Ourbit (its symbols are not on TradingView's scanner). Top-n USDT perps by volume
+   + every Ourbit-only market (oil, gas, indices, FX, tokenised stocks) — indicators computed in-app from 1D/4H/1H candles via the relay. */
+async function ourbitTop(n){const E=EX.ourbit;const tick=await E.top(600);const ONLY=window.OURBIT_ONLY||{};const rev={};Object.keys(ONLY).forEach(k=>{rev[ONLY[k].s]=k;});
+  const crypto=tick.filter(x=>!rev[x.symbol]&&!/^(XAU|XAG|XPT|XPD)/.test(x.display)&&x.price>0).slice(0,n);const extra=tick.filter(x=>rev[x.symbol]&&x.price>0);
+  const todo=[...crypto,...extra];const out=[];let done=0;const st=$('scanStatus');
+  const sma=(c,p)=>c.length>=p?c.slice(-p).reduce((a,b)=>a+b,0)/p:null;const trend=(p,e20,e50)=>(p==null||e20==null||e50==null)?'sideways':(p>e20&&e20>e50)?'bullish':(p<e20&&e20<e50)?'bearish':'sideways';
+  const build=async x=>{try{const d1=await E.klines(x.symbol,'1D',260);const h4=await E.klines(x.symbol,'4H',120);const h1=[];/* sequential + 2 workers: Ourbit rate-limits (code 510) above ~4 req/s */if(!d1||d1.length<30)return;
+      const c=d1.map(k=>k.c),c4=(h4||[]).map(k=>k.c),c1=(h1||[]).map(k=>k.c);const e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),e20_4=c4.length?ema(c4,20).at(-1):null,e50_4=c4.length?ema(c4,50).at(-1):null,e20_1=c1.length?ema(c1,20).at(-1):null,e50_1=c1.length?ema(c1,50).at(-1):null;
+      const y=d1.slice(-252);const hi52=Math.max(...y.map(k=>k.h)),lo52=Math.min(...y.map(k=>k.l));const perf=nb=>c.length>nb?(c.at(-1)/c.at(-1-nb)-1)*100:null;
+      let atr=null;{const tr=[];for(let i=Math.max(1,d1.length-14);i<d1.length;i++){const k=d1[i],pc=d1[i-1].c;tr.push(Math.max(k.h-k.l,Math.abs(k.h-pc),Math.abs(k.l-pc)));}if(tr.length)atr=tr.reduce((a,b)=>a+b,0)/tr.length;}
+      const key=rev[x.symbol];const lab=key?(ONLY[key][lang==='en'?'en':'fa']||key):null;const s50=sma(c,50),s150=sma(c,150),s200=sma(c,200);const price=x.price;
+      out.push({tv:key?null:'OKX:'+x.display+'.P',ob:x.symbol,symbol:key||x.display,display:lab?lab+' · '+key.replace(/USDT$/,''):x.display,price,change24:x.change24,vol24:x.vol24,pats:[],sma50:s50,sma150:s150,sma200:s200,hi52,lo52,perf3m:perf(63),perf1m:perf(21),atrD:atr,ext:(atr>0&&s50>0)?+((price-s50)/atr).toFixed(1):null,
+        d1:{trend:trend(price,e20,e50),rsi:rsi(c),ema20:e20,ema50:e50},h4:{trend:trend(price,e20_4,e50_4),rsi:c4.length?rsi(c4):null,ema20:e20_4,ema50:e50_4},h1:{trend:trend(price,e20_1,e50_1),rsi:c1.length?rsi(c1):null},vb:null,_m:x._m,grp:key?ONLY[key].g:null});}
+    catch(e){}finally{done++;if(st)st.textContent=`Ourbit ${done}/${todo.length}`;}};
+  const q=todo.slice();await Promise.all(Array.from({length:2},async()=>{while(q.length)await build(q.shift());}));
+  const list=out.sort((a,b)=>b.vol24-a.vol24);const byPerf=list.filter(r=>r.perf3m!=null).sort((a,b)=>a.perf3m-b.perf3m);byPerf.forEach((r,i)=>{r.rs=Math.round(100*i/Math.max(1,byPerf.length-1));});
+  list.forEach((r,i)=>{r.volRank=i;r.score=scoreRow(r,list.length);r.tt=trendTemplate(r);});if(!list.length)throw new Error('Ourbit: no data (relay?)');return list;}
 /* Minervini Trend Template adapted to crypto (7 checks; RS = Perf.3M percentile within the scanned list) */
 function trendTemplate(r){const p=r.price;if(!(p>0&&r.sma50>0&&r.sma150>0&&r.sma200>0))return null;const c=[p>r.sma150&&p>r.sma200,r.sma150>r.sma200,r.sma50>r.sma150,p>r.sma50,r.lo52>0&&p>=r.lo52*1.3,r.hi52>0&&p>=r.hi52*0.75,r.rs!=null&&r.rs>=70];return {n:c.filter(Boolean).length,c};}
 window.trendTemplate=trendTemplate;
@@ -1278,15 +1286,15 @@ function toggleW(s){let w=watch();w=w.includes(s)?w.filter(x=>x!==s):[...w,s];lo
 window.toggleW=toggleW;window.isW=isW;
 async function pool(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const idx=i++;try{out[idx]=await fn(items[idx],idx);}catch(e){out[idx]=null;}}}));return out;}
 async function scan(){if(scanning)return;scanning=true;const btn=$('scanBtn');btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${t().scanning}`;$('scanStatus').textContent='';rows=[];metalsLoaded=false;renderRows();
-  try{const n=+$('topN').value||40;rows=await tvTop(n);
+  try{const n=+$('topN').value||40;rows=await($('exchange').value==='ourbit'?ourbitTop(n):tvTop(n));
     localStorage.setItem('fc_scan',JSON.stringify({ex:$('exchange').value,ts:Date.now(),rows}));
     $('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()}`;renderRows();lensFill();
   }catch(e){$('scanStatus').textContent='❌ '+e.message+' — '+t().exHint;}
   scanning=false;clearTimeout(autoT);autoT=setTimeout(refreshPrices,30000);btn.disabled=false;btn.textContent=t().scan;}
 let autoT=null;
 async function refreshPrices(){clearTimeout(autoT);if(!rows.length||!document.getElementById('page-screener').classList.contains('on')){autoT=setTimeout(refreshPrices,30000);return;}
-  try{const j=await tvScan({symbols:{tickers:rows.map(r=>r.tv)},columns:['close','change']});const m=Object.fromEntries(j.data.map(x=>[x.s,x.d]));
-    rows.forEach(r=>{if(m[r.tv]){r.price=m[r.tv][0];r.change24=m[r.tv][1];}});renderRows();$('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()} (live)`;}catch(e){}
+  try{if(rows.some(r=>r.ob)){const tk=await EX.ourbit.top(600);const m=Object.fromEntries(tk.map(x=>[x.symbol,x]));rows.forEach(r=>{const x=m[r.ob];if(x){r.price=x.price;r.change24=x.change24;}});}else{const j=await tvScan({symbols:{tickers:rows.map(r=>r.tv)},columns:['close','change']});const m=Object.fromEntries(j.data.map(x=>[x.s,x.d]));
+    rows.forEach(r=>{if(m[r.tv]){r.price=m[r.tv][0];r.change24=m[r.tv][1];}});}renderRows();$('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()} (live)`;}catch(e){}
   autoT=setTimeout(refreshPrices,30000);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
 function badge(tr){const m={bullish:['long','▲ '+t().up],bearish:['short','▼ '+t().down],sideways:['','— '+t().side]};const [c,l]=m[tr];return `<span class="badge ${c}" style="${c?'':'background:rgba(245,158,11,.15);color:var(--yellow)'};font-size:11px;padding:1px 8px">${l}</span>`;}
@@ -1393,7 +1401,7 @@ function renderScenBtns(){const box=$('scenBtns');const L=validScen(scen?.long,'
     `<div class="btns" style="margin-top:6px">`+(L?`<button class="ghost" data-al="long">${t().alertScen} LONG</button>`:'')+(S?`<button class="ghost" data-al="short">${t().alertScen} SHORT</button>`:'')+`</div>`;
   box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{const o=scen[b.dataset.al];if(window.addAlert)addAlert(cur,o.entry,b.dataset.al.toUpperCase()+' entry');});
   box.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const o=scen[b.dataset.d];$('entry').value=o.entry;$('sl').value=o.sl;$('tp').value=o.tp;$('cSym').value=(curData?.symbol||'').replace('_PERP','');render();document.querySelector('[data-tab="calc"]').click();toast(t().sentToCalc);});}
-async function openDetail(sym){cur=sym;const r=rows.find(x=>x.symbol===sym);$('dSym').textContent=r?r.display:sym;$('detail').style.display='';$('screenerMain').style.display='none';$('aiReport').innerHTML='';$('dStats').innerHTML='';$('scenBtns').style.display='none';scen=null;window.scrollTo(0,0);mountChart();await loadDetail();}
+async function openDetail(sym){const r0=rows.find(x=>x.symbol===sym);if(r0&&!r0.tv&&r0.ob){/* v159.8: Ourbit-only market → our own chart */$('tvSym').value=sym.replace(/USDT$/,'');const iv={'5m':'5','15m':'15','1H':'60','4H':'240','1D':'D'}[$('dTf').value];if(iv)$('tvInt').value=iv;window.openPage('tv');if(typeof loadTv==='function')loadTv();if(window.updToolsSym)updToolsSym();return;}cur=sym;const r=rows.find(x=>x.symbol===sym);$('dSym').textContent=r?r.display:sym;$('detail').style.display='';$('screenerMain').style.display='none';$('aiReport').innerHTML='';$('dStats').innerHTML='';$('scenBtns').style.display='none';scen=null;window.scrollTo(0,0);mountChart();await loadDetail();}
 function mountChart(){const r=rows.find(x=>x.symbol===cur);const tvs=r?r.tv:`${tvExch()}:${cur}.P`;const tf=tvTf[$('dTf').value]||'D';
   const url=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvs)}&interval=${tf}&theme=${tvTheme()}&style=1&locale=${lang==='fa'?'fa_IR':'en'}&hide_top_toolbar=0&hide_legend=0&studies=${encodeURIComponent('MAExp@tv-basicstudies')}&withdateranges=1&saveimage=0`;
   $('tvChart').innerHTML=`<iframe src="${url}" style="width:100%;height:320px;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe>`;}
@@ -3773,7 +3781,7 @@ function mount(o){const L=LWC();if(!L)return null;const el=typeof o.el==='string
    row(fa?'مقیاس':'scale',[['normal',fa?'عادی':'Normal'],['log','Log'],['pct','%']],()=>H.scaleMode,v=>H.setScale(v));
    const c=document.createElement('div');c.style.cssText='display:flex;gap:4px;padding:4px';c.innerHTML=`<input placeholder="${fa?'مقایسه با… (ETHUSDT)':'compare… (ETHUSDT)'}" value="${H.cmp||''}" style="flex:1;min-width:0;padding:4px;border:1px solid ${T.border};border-radius:6px;background:transparent;color:inherit;font-size:11px"><button class="lw-b">⇄</button>`;const inp=c.querySelector('input');c.querySelector('button').onclick=()=>{H.setCompare(inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'')||null);closePop();};pp.appendChild(c);
    const sh=document.createElement('button');sh.className='lw-b';sh.style.cssText='margin:2px 4px 4px';sh.textContent=fa?'🔗 لینک اشتراک':'🔗 Share link';sh.onclick=()=>{try{const u=new URL(location.href);u.hash='chart='+encodeURIComponent(JSON.stringify({sym:H.sym,tf:H.tf,ind:H.indOn,style:H.style,draw:(H.draw||[]).slice(0,40)}));const url=u.toString();if(navigator.share)navigator.share({url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);}if(window.toast)toast(fa?'لینک کپی شد':'link copied');}catch(e){}closePop();};pp.appendChild(sh);}));
-  mkBtn('📷',fa?'اسکرین‌شات':'screenshot',()=>screenshot(H));
+  mkBtn('📷',fa?'ارسال عکس چارت به تحلیل AI':'send chart image to AI analysis',()=>{/* v159.8 */try{const url=snapshotURL(H);if(window.setChartImage){window.setChartImage(url,H.sym,H.tf);if(window.openPage)openPage('chart');setTimeout(()=>{const b=document.getElementById('analyzeBtn');if(b)b.click();},150);}else screenshot(H);}catch(e){screenshot(H);}});
   if(H.onMore){const mb=mkBtn('⏪',fa?'تاریخچهٔ قدیمی‌تر (۶۰۰ کندل)':'older history (600 bars)',async()=>{mb.style.opacity='.5';try{await H.loadMore();}finally{mb.style.opacity='';}});}
   /* v134b: time-zone picker (display only) */
   const tzB=mkBtn('🕒',fa?'منطقهٔ زمانی نمایش (داده‌ها و محاسبات UTC می‌مانند)':'display time zone (data & calculations stay UTC)',()=>openPop(tzB,pp=>{pp.style.minWidth='220px';const cur=localStorage.getItem(TZ_KEY)||'utc';
@@ -5229,8 +5237,8 @@ if(document.getElementById('bktBox'))try{B.render();}catch(e){}
    and moved back on close, and the existing buttons (#lensBtn / #rtBtn) are clicked programmatically. No analysis logic lives here. */
 (function(){
 const $=id=>document.getElementById(id);const fa=()=>(localStorage.getItem('fc_lang')||'fa')==='fa';
-const L=()=>fa()?{lens:'🎯 Lens',rt:'⚖️ میزگرد',replay:'🎬 بازپخش',bt:'🧪 بک‌تست',chat:'💬 گفتگو',vision:'📸 تحلیل تصویر',close:'✕',hint:'ابزارها روی نماد/تایم‌فریم همین چارت اجرا می‌شوند'}
-                 :{lens:'🎯 Lens',rt:'⚖️ Roundtable',replay:'🎬 Replay',bt:'🧪 Backtest',chat:'💬 Chat',vision:'📸 Vision',close:'✕',hint:'tools run on this chart’s symbol / timeframe'};
+const L=()=>fa()?{lens:'🎯 Lens',rt:'⚖️ میزگرد',replay:'🎬 بازپخش',bt:'🧪 بک‌تست',chat:'💬 گفتگو',vision:'📸 تحلیل تصویر (گالری)',close:'✕',hint:'ابزارها روی نماد/تایم‌فریم همین چارت اجرا می‌شوند'}
+                 :{lens:'🎯 Lens',rt:'⚖️ Roundtable',replay:'🎬 Replay',bt:'🧪 Backtest',chat:'💬 Chat',vision:'📸 Vision (gallery)',close:'✕',hint:'tools run on this chart’s symbol / timeframe'};
 const wrap=$('tvWrap');if(!wrap)return;
 /* strip */
 const bar=document.createElement('div');bar.id='chartToolStrip';bar.style.cssText='display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0 6px;direction:ltr;align-items:center';
@@ -5256,7 +5264,7 @@ bar.appendChild(mk(T.rt,()=>open(T.rt,['rtBox'],'rtBtn'),'#0e7490'));
 bar.appendChild(mk(T.replay,()=>{syncBt();toTab('backtest');setTimeout(()=>{if(window.rpShowPane){rpShowPane('rp');const s=$('rpSym'),b=$('btSym');if(s&&b)s.value=b.value;}const x=$('rpBtn');if(x){x.scrollIntoView({block:'start'});x.click();}},50);}));
 bar.appendChild(mk(T.bt,()=>{syncBt();toTab('backtest');setTimeout(()=>{const b=$('btLoad');if(b)b.scrollIntoView({block:'start'});},50);}));
 bar.appendChild(mk(T.chat,()=>{const d=$('chatBox');if(d){d.open=true;d.scrollIntoView({block:'start'});}}));
-bar.appendChild(mk(T.vision,()=>{const b=$('tvVision');if(b)b.click();}));
+bar.appendChild(mk(T.vision,()=>{const b=$('tvVisionFile');if(b)b.click();}));/* v159.8: gallery/screenshot picker; the 📷 on the chart toolbar sends the live chart */
 const h=document.createElement('span');h.className='hint';h.style.cssText='margin:0 4px;font-size:11px;flex-shrink:0';h.textContent=T.hint;bar.appendChild(h);
 wrap.parentNode.insertBefore(bar,wrap);
 /* the Lens / Roundtable panels show their result inside the box; make sure the box is visible when opened from the sheet */
@@ -5870,7 +5878,7 @@ ${L(['<b>ارسال به ماشین‌حساب</b>: ورود/SL/TP پیشنها�
 '<b>وضعیت ستاپ</b> (زیر نتیجه): اپ قیمت لحظه‌ای را با ناحیه‌ی ورود مقایسه می‌کند: ✅ قابل ورود، ⚠️ دور شده، ⛔ از TP1 رد شده یا SL خورده.'])}
 <p class="hint">تحلیل تصویر، احتمال است نه قطعیت. همیشه با «چک ریسک» و Lens (تب ابزارها) تطبیق دهید.</p>`;
 
-H.fa.screener=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: «منبع داده» و «آدرس ریله» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
+H.fa.screener=`<p class="hint">🆕 v159.8 — با «منبع داده = Ourbit» اسکرینر مستقیم از خود Ourbit پر می‌شود: n ارز پرحجم + همهٔ بازارهای مخصوص Ourbit (نفت، گاز، شاخص‌ها، فارکس، سهام توکنیزه) — اندیکاتورها از کندل‌های 1D/4H/1H داخل اپ محاسبه می‌شوند (چند ثانیه طول می‌کشد). ضربه روی بازارهای مخصوص Ourbit مستقیم چارت خودمان را باز می‌کند. منبع داده دوباره روی صفحه است؛ فقط آدرس ریله داخل ⚙ است.</p><p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: «منبع داده» و «آدرس ریله» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('🔎 اسکرینر روند (۱ روزه + ۴ ساعته)')}
 <p>بازار فیوچرز را از دیتای TradingView اسکن می‌کند و کوین‌هایی را که در هر دو تایم‌فریم روزانه و ۴ساعته هم‌جهت و پرقدرت هستند بالا می‌آورد.</p>
 ${S('گزینه‌ها')}
@@ -5894,7 +5902,7 @@ ${L(['<b>تایم‌فریم چارت</b> (پیش‌فرض 4H) و چارت کن�
 <p class="hint">اسکرینر «کاندید» می‌دهد نه سیگنال؛ هر کاندید را در تب چارت و با Lens بررسی کنید.</p>
 <h3>🆕 v129 — اسکن چندنمادی</h3><p><b>کف یونیورس</b>: «حداقل حجم دلاری (میانگین ۲۰)» و «حداقل ATR٪» نمادهای بی‌حرکت/کم‌عمق را قبل از اسکن حذف می‌کند. <b>🧭 همهٔ اسکن‌ها</b>: داشبورد کارتی — هر پریست یک هدر رنگی با تعداد نتیجه و ردیف نمادها با Δ٪.</p>`;
 
-H.fa.tv=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: پس‌زمینهٔ چارت به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
+H.fa.tv=`<p class="hint">🆕 v159.8 — ردیف «تحلیل تصویری» حذف شد. دکمهٔ 📸 در نوار ابزار بالای چارت = انتخاب عکس از گالری/اسکرین‌شات؛ دکمهٔ 📷 در نوار افقی خود چارت = عکس همین چارت را مستقیم برای تحلیل AI می‌فرستد. دکمه‌های «?» و «⚙» هر تب حالا کنار هم در یک نوار بالای صفحه‌اند.</p><p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: پس‌زمینهٔ چارت به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('📈 تب چارت (صفحه‌ی اصلی)')}
 ${L(['<b>نماد</b>: تایپ کنید (BTCUSDT یا فقط BTC) یا با دکمه‌ی <b>▾</b> فهرست کامل را باز کنید: جست‌وجو، ⭐ اخیر، 🥇 فلزات (طلا/نقره/پلاتین/PAXG)، 🪙 ۱۵۰ رمزارز برتر بر اساس حجم با تغییر ۲۴ساعته (فارکس فقط در ربات پایش می‌شود). <b>صرافی</b> و <b>تایم‌فریم</b> (15m تا 1W، پیش‌فرض 4H) را انتخاب و <b>نمایش</b> را بزنید.',
 '<b>⛶</b> (کنار نمایش): تمام‌صفحه‌ی افقی؛ با دکمه‌ی ✕ بالای چارت خارج شوید.',
@@ -5922,6 +5930,7 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.8</h3><ul><li>نوار بالای هر تب: «?» و «⚙» کنار هم. اسکرینر با منبع Ourbit کار می‌کند (شامل نفت/فارکس/شاخص/سهام). ژورنال پوزیشن‌های باز را هم همگام می‌کند. تب صرافی فقط صرافی مجازی است (پنل‌های Ourbit/OKX حذف شد). 📸 = گالری، 📷 = عکس چارت به AI.</li></ul>
 <h3>🆕 v159.7 — تنظیمات هر تب پشت ⚙</h3><ul><li>هر تبی که تنظیم داخلی داشت (ماشین‌حساب، تحلیل تصویر، اسکرینر، چارت، ابزارها، بازار AI، ژورنال) حالا دکمهٔ ⚙ کنار «?» دارد و تنظیماتش داخل یک کشو جمع شده؛ شماره‌های TODO از عنوان‌های ربات/بک‌تست/ژورنال حذف شدند. یکپارچه‌سازی کامل تنظیمات در مرحلهٔ بعد.</li></ul>
 <h3>🆕 v159.6 — Ourbit منبع اصلی داده</h3>
 <ul><li>منبع دادهٔ پیش‌فرض = <b>Ourbit</b> (صرافی شما) و زنجیرهٔ پشتیبان OKX → Bitget → Gate → Bybit → Binance؛ همهٔ بخش‌ها (چارت، اسکرینر، Lens، هشدارها، صرافی مجازی، بازبینی) از همین زنجیره (klinesAny/metaAny) می‌خوانند. کندل‌های Ourbit حالا صفحه‌بندی می‌شوند (تا ۱۲۰۰۰ کندل) تا استودیو/Lens با تاریخچهٔ عمیق کار کند. کادر «آدرس ریله» لازم می‌ماند چون Ourbit هدر CORS نمی‌فرستد (مرورگر مستقیم نمی‌تواند بخواند)؛ پیش‌فرض ریلهٔ VPS شماست و نیازی به تغییر ندارد. استثناها: آمار OI/فاندینگ تاریخی (فقط OKX دارد) و بات/بک‌تست ۵ساله در Node که مستقیم OKX می‌خوانند.</li></ul>
@@ -6124,7 +6133,7 @@ ${L(['<b>پروفایل</b>: محافظه‌کار (قواعد ربات فعلی
 'نکته: اهرم فقط مارجین درگیر و قیمت لیکوئید را تعیین می‌کند؛ اندازه‌ی پوزیشن از ریسک٪ و فاصله‌ی استاپ می‌آید. <b>خروجی JSON</b> برای بکاپ/تحلیل.'])}
 <p class="hint">این شبیه‌ساز برای دیدن «اجرای واقعی» قواعد است (لیکوئید، کارمزد، فاندینگ) — نه مشاوره‌ی سرمایه‌گذاری. پول واقعی درگیر نیست.</p>`;
 
-H.fa.journal=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: آدرس ریله و توکن همگام‌سازی با صرافی (دیگر پنجرهٔ prompt باز نمی‌شود؛ تغییر هر کادر فوراً ذخیره می‌شود) به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
+H.fa.journal=`<p class="hint">🆕 v159.8 — همگام‌سازی، پوزیشن‌های <b>باز</b> Ourbit را هم می‌آورد (فیلتر «باز»)؛ وقتی بسته شدند، با همگام‌سازی بعدی به «بسته» منتقل می‌شوند.</p><p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: آدرس ریله و توکن همگام‌سازی با صرافی (دیگر پنجرهٔ prompt باز نمی‌شود؛ تغییر هر کادر فوراً ذخیره می‌شود) به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('📒 ژورنال معاملات')}
 ${L(['معاملات از ماشین‌حساب («ثبت در ژورنال») یا تحلیل‌ها به این‌جا می‌آیند.',
 '<b>باز / بسته / همه</b>: فیلتر. روی هر معامله بزنید تا نتیجه را ثبت کنید: TP / SL / بستن دستی با قیمت خروج → R واقعی محاسبه می‌شود؛ سپس «یادداشت» و «درس این معامله» (postmortem یک‌خطی) پرسیده می‌شود.',
@@ -6211,7 +6220,7 @@ ${L(['<b>Send to calculator</b>: suggested entry/SL/TP go to the calculator for 
 '<b>Setup status</b> (under the result): compares live price with the entry zone — ✅ enterable, ⚠️ moved away, ⛔ passed TP1 / stopped out.'])}
 <p class="hint">Image analysis is a probability, not a certainty. Cross-check with Risk Check and Lens (Tools tab).</p>`;
 
-H.en.screener=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: "data source" and "relay URL" moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
+H.en.screener=`<p class="hint">🆕 v159.8 — With "data source = Ourbit" the screener is filled from Ourbit itself: top-n perps by volume + every Ourbit-only market (oil, gas, indices, FX, tokenised stocks) — indicators are computed in-app from 1D/4H/1H candles (takes a few seconds). Tapping an Ourbit-only market opens our own chart. The data-source select is back on the page; only the relay URL lives in ⚙.</p><p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: "data source" and "relay URL" moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('🔎 Trend screener (1D + 4H)')}
 <p>Scans the futures market via TradingView data and ranks coins that are aligned and strong on both the daily and the 4H.</p>
 ${S('Options')}
@@ -6235,7 +6244,7 @@ ${L(['<b>Chart timeframe</b> (default 4H) with an offline candlestick chart + EM
 <p class="hint">The screener gives candidates, not signals; verify each in the Chart tab and with Lens.</p>
 <h3>🆕 v129 — multi-symbol scan</h3><p><b>Universe floor</b>: min $volume (avg 20) and min ATR% drop dead/thin symbols before scanning. <b>🧭 All scans</b>: card dashboard — one coloured header per preset with hit count and symbol rows with Δ%.</p>`;
 
-H.en.tv=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: chart background moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
+H.en.tv=`<p class="hint">🆕 v159.8 — The "vision" row is gone. 📸 in the tool bar above the chart = pick a gallery/screenshot image; 📷 on the chart's own toolbar = send this chart image straight to AI analysis. "?" and "⚙" now sit side by side in a bar at the top of every tab.</p><p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: chart background moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('📈 Chart tab (home)')}
 ${L(['<b>Symbol</b>: type it (BTCUSDT or just BTC) or press <b>▾</b> for the full list: search, ⭐ recent, 🥇 metals (gold/silver/platinum/PAXG), 🪙 top-150 crypto by volume with 24h change (forex is bot-only). <b>Exchange</b>, <b>timeframe</b> (15m–1W, default 4H) → <b>Show</b>.',
 '<b>⛶</b> next to Show: landscape fullscreen; exit with ✕ on the chart.',
@@ -6263,6 +6272,7 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.8</h3><ul><li>Top bar of every tab: "?" and "⚙" side by side. Screener works with Ourbit as source (incl. oil/FX/indices/stocks). Journal sync imports open positions. Exchange tab = paper exchange only (Ourbit/OKX panes removed). 📸 = gallery, 📷 = chart image to AI.</li></ul>
 <h3>🆕 v159.7 — Per-tab settings behind ⚙</h3><ul><li>Every tab with inline settings (calculator, image analysis, screener, chart, tools, market AI, journal) now has a ⚙ button next to "?" and its settings live in a drawer; TODO numbers were removed from bot/backtest/journal titles. Full settings unification comes next.</li></ul>
 <h3>🆕 v159.6 — Ourbit as primary data source</h3>
 <ul><li>Default data source = <b>Ourbit</b> (your exchange) with the fallback chain OKX → Bitget → Gate → Bybit → Binance; every feature (chart, screener, Lens, alerts, paper exchange, review) reads through the same chain (klinesAny/metaAny). Ourbit candles are now paginated (up to 12,000 bars) so Studio/Lens deep history works. The relay URL box stays because Ourbit sends no CORS header (a browser cannot read it directly); the default is your VPS relay and needs no change. Exceptions: historical OI/funding stats (OKX only) and the Node bot / 5-year backtest, which read OKX directly.</li></ul>
@@ -6465,7 +6475,7 @@ ${L(['<b>Profile</b>: Conservative (current bot rules), Balanced (6 open / 3 sam
 'Leverage only sets margin used and the liquidation price; position size comes from risk % and stop distance. <b>Export JSON</b> for backup/analysis.'])}
 <p class="hint">This simulator shows the rules under “real” execution (liquidation, fees, funding) — no real money is involved.</p>`;
 
-H.en.journal=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: relay URL and the exchange-sync token (no more prompt() dialogs; every field saves on change) moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
+H.en.journal=`<p class="hint">🆕 v159.8 — Sync now also imports <b>open</b> Ourbit positions (the "open" filter); once closed they move to "closed" on the next sync.</p><p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: relay URL and the exchange-sync token (no more prompt() dialogs; every field saves on change) moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('📒 Trade journal')}
 ${L(['Trades arrive here from the calculator ("Save to journal") or from analyses.',
 '<b>Open / Closed / All</b> filter. Tap a trade to log its outcome: TP / SL / manual close with exit price → realised R; then a "note" and a "lesson" (one-line postmortem) are asked.',
@@ -6501,10 +6511,10 @@ ${S('📘 Help & formulas')}
 /* ---------------- UI ---------------- */
 const css=document.createElement('style');css.textContent=`
 .page{position:relative}
-.page>.helpq+.card>*:first-child{padding-inline-end:30px}
-.gearq{inset-inline-end:42px;font-size:16px;line-height:26px}
+.gearq{font-size:16px;line-height:26px}
 .tabset{display:none}.tabset.on{display:block}.tabset>.card{border-color:var(--acc,#3b82f6)}.tabset h2{font-size:14px;margin:0 0 6px}.tabset details>summary{list-style:none;pointer-events:none;font-weight:700;margin:4px 0}.tabset details>summary::-webkit-details-marker{display:none}
-.helpq{position:absolute;top:8px;inset-inline-end:8px;z-index:5;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--acc,#3b82f6);font-weight:800;font-size:15px;line-height:26px;text-align:center;cursor:pointer;padding:0;opacity:.9}
+.pagebar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px}
+.helpq{position:static;flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--acc,#3b82f6);font-weight:800;font-size:15px;line-height:26px;text-align:center;cursor:pointer;padding:0;opacity:.9}
 .helpq:hover{opacity:1}
 #helpOv{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
 #helpOv.on{display:flex}
@@ -6529,16 +6539,16 @@ window.showHelp=function(id){const lg=(typeof lang!=='undefined'&&lang)||localSt
 const close=()=>ov.classList.remove('on');
 document.getElementById('helpX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-/* v159.7: per-tab ⚙ settings drawer next to the "?" — every element marked data-tabset is moved into it */
-window.openTabSet=function(id,force){const pn=document.getElementById('tabset-'+id);if(!pn)return;const on=force==null?!pn.classList.contains('on'):!!force;pn.classList.toggle('on',on);const g=document.querySelector('#page-'+id+'>.gearq');if(g)g.style.opacity=on?'1':'.9';if(on)pn.scrollIntoView({block:'nearest'});};
+/* v159.7/v159.8: top bar of every page = [?] [⚙] side by side; every element marked data-tabset is moved into the ⚙ drawer */
+const pagebar=p=>{let b=p.querySelector(':scope>.pagebar');if(!b){b=document.createElement('div');b.className='pagebar';p.insertBefore(b,p.firstChild);}return b;};
+window.openTabSet=function(id,force){const pn=document.getElementById('tabset-'+id);if(!pn)return;const on=force==null?!pn.classList.contains('on'):!!force;pn.classList.toggle('on',on);const g=document.querySelector('#page-'+id+' .gearq');if(g)g.style.opacity=on?'1':'.9';if(on)pn.scrollIntoView({block:'nearest'});};
 document.querySelectorAll('.page').forEach(p=>{const id=p.id.replace('page-','');const blocks=[...p.querySelectorAll('[data-tabset]')];if(!blocks.length)return;
   const lg=(typeof lang!=='undefined'&&lang)||localStorage.getItem('fc_lang')||'fa';
   const pn=document.createElement('div');pn.className='tabset';pn.id='tabset-'+id;const c=document.createElement('div');c.className='card';c.innerHTML='<h2>⚙️ <span data-i="tabSetT">'+(lg==='fa'?'تنظیمات این تب':'Tab settings')+'</span></h2>';pn.appendChild(c);
   blocks.forEach(b=>{if(b.tagName==='DETAILS')b.open=true;b.style.gridColumn='';c.appendChild(b);});
-  const first=p.querySelector(':scope>.card>*:first-child, :scope>div>.card>*:first-child');if(first)first.style.paddingInlineEnd='66px';
-  const q=p.querySelector(':scope>.helpq');p.insertBefore(pn,q?q.nextSibling:p.firstChild);
-  const g=document.createElement('button');g.className='helpq gearq';g.type='button';g.textContent='⚙';g.title=g.ariaLabel='Settings';g.onclick=()=>openTabSet(id);p.insertBefore(g,p.firstChild);});
-document.querySelectorAll('.page').forEach(p=>{const id=p.id.replace('page-','');if(!H.fa[id])return;const b=document.createElement('button');b.className='helpq';b.type='button';b.textContent='?';b.title=b.ariaLabel='Help';b.dataset.help=id;b.onclick=()=>showHelp(id);p.insertBefore(b,p.firstChild);});
+  const bar=pagebar(p);p.insertBefore(pn,bar.nextSibling);
+  const g=document.createElement('button');g.className='helpq gearq';g.type='button';g.textContent='⚙';g.title=g.ariaLabel='Settings';g.onclick=()=>openTabSet(id);bar.appendChild(g);});
+document.querySelectorAll('.page').forEach(p=>{const id=p.id.replace('page-','');if(!H.fa[id])return;const b=document.createElement('button');b.className='helpq';b.type='button';b.textContent='?';b.title=b.ariaLabel='Help';b.dataset.help=id;b.onclick=()=>showHelp(id);const bar=pagebar(p);bar.insertBefore(b,bar.firstChild);});
 })();
 
 </script>

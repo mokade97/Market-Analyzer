@@ -3,8 +3,8 @@
    and moved back on close, and the existing buttons (#lensBtn / #rtBtn) are clicked programmatically. No analysis logic lives here. */
 (function(){
 const $=id=>document.getElementById(id);const fa=()=>(localStorage.getItem('fc_lang')||'fa')==='fa';
-const L=()=>fa()?{lens:'🎯 Lens',rt:'⚖️ میزگرد',replay:'🎬 بازپخش',bt:'🧪 بک‌تست',chat:'💬 گفتگو',vision:'📸 تحلیل تصویر',close:'✕',hint:'ابزارها روی نماد/تایم‌فریم همین چارت اجرا می‌شوند'}
-                 :{lens:'🎯 Lens',rt:'⚖️ Roundtable',replay:'🎬 Replay',bt:'🧪 Backtest',chat:'💬 Chat',vision:'📸 Vision',close:'✕',hint:'tools run on this chart’s symbol / timeframe'};
+const L=()=>fa()?{lens:'🎯 Lens',rt:'⚖️ میزگرد',replay:'🎬 بازپخش',bt:'🧪 بک‌تست',chat:'💬 گفتگو',vision:'📸 تحلیل تصویر (گالری)',close:'✕',hint:'ابزارها روی نماد/تایم‌فریم همین چارت اجرا می‌شوند'}
+                 :{lens:'🎯 Lens',rt:'⚖️ Roundtable',replay:'🎬 Replay',bt:'🧪 Backtest',chat:'💬 Chat',vision:'📸 Vision (gallery)',close:'✕',hint:'tools run on this chart’s symbol / timeframe'};
 const wrap=$('tvWrap');if(!wrap)return;
 /* strip */
 const bar=document.createElement('div');bar.id='chartToolStrip';bar.style.cssText='display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0 6px;direction:ltr;align-items:center';
@@ -30,7 +30,7 @@ bar.appendChild(mk(T.rt,()=>open(T.rt,['rtBox'],'rtBtn'),'#0e7490'));
 bar.appendChild(mk(T.replay,()=>{syncBt();toTab('backtest');setTimeout(()=>{if(window.rpShowPane){rpShowPane('rp');const s=$('rpSym'),b=$('btSym');if(s&&b)s.value=b.value;}const x=$('rpBtn');if(x){x.scrollIntoView({block:'start'});x.click();}},50);}));
 bar.appendChild(mk(T.bt,()=>{syncBt();toTab('backtest');setTimeout(()=>{const b=$('btLoad');if(b)b.scrollIntoView({block:'start'});},50);}));
 bar.appendChild(mk(T.chat,()=>{const d=$('chatBox');if(d){d.open=true;d.scrollIntoView({block:'start'});}}));
-bar.appendChild(mk(T.vision,()=>{const b=$('tvVision');if(b)b.click();}));
+bar.appendChild(mk(T.vision,()=>{const b=$('tvVisionFile');if(b)b.click();}));/* v159.8: gallery/screenshot picker; the 📷 on the chart toolbar sends the live chart */
 const h=document.createElement('span');h.className='hint';h.style.cssText='margin:0 4px;font-size:11px;flex-shrink:0';h.textContent=T.hint;bar.appendChild(h);
 wrap.parentNode.insertBefore(bar,wrap);
 /* the Lens / Roundtable panels show their result inside the box; make sure the box is visible when opened from the sheet */

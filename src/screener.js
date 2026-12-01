@@ -61,7 +61,7 @@ const EX={
   async top(n){const d=await J(this.url('/api/v1/contract/ticker'));return d.data.filter(x=>x.symbol.endsWith('_USDT')).map(x=>({symbol:x.symbol,display:x.symbol.replace('_',''),change24:+x.riseFallRate*100,vol24:+x.amount24,price:+x.lastPrice,_m:{mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol}})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
   async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const want=limit||300;let end=Math.floor(Date.now()/1000);const out=[];
     /* v159.6: paginate backwards in 2000-bar pages so deep history (Studio/Lens 1000–5000 bars) works with Ourbit as the primary source */
-    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
+    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;let d=null;for(let a=0;a<4;a++){d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));if(d&&+d.code===510){await new Promise(r=>setTimeout(r,900+600*a));continue;}break;}/* v159.8: Ourbit code 510 = rate limit → back off and retry */const x=(d&&d.data)||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
     return out.slice(-want);},
   async meta(s){const d=await J(this.url(`/api/v1/contract/ticker?symbol=${s}`));const x=d.data;if(!x||!x.symbol)throw new Error('not listed on Ourbit');return {mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol,oiPrev:null,src:'Ourbit'};}
  },
@@ -109,6 +109,23 @@ async function tvTop(n){
     .filter(r=>r.price>0&&!/^(XAU|XAG|XPT|XPD)/.test(r.symbol)).sort((a,b)=>b.vol24-a.vol24).slice(0,n);
   const byPerf=[...list].filter(r=>r.perf3m!=null).sort((a,b)=>a.perf3m-b.perf3m);byPerf.forEach((r,i)=>{r.rs=Math.round(100*i/Math.max(1,byPerf.length-1));});
   list.forEach((r,i)=>{r.volRank=i;r.score=scoreRow(r,list.length);r.tt=trendTemplate(r);});return list;}
+/* v159.8: screener rows straight from Ourbit (its symbols are not on TradingView's scanner). Top-n USDT perps by volume
+   + every Ourbit-only market (oil, gas, indices, FX, tokenised stocks) — indicators computed in-app from 1D/4H/1H candles via the relay. */
+async function ourbitTop(n){const E=EX.ourbit;const tick=await E.top(600);const ONLY=window.OURBIT_ONLY||{};const rev={};Object.keys(ONLY).forEach(k=>{rev[ONLY[k].s]=k;});
+  const crypto=tick.filter(x=>!rev[x.symbol]&&!/^(XAU|XAG|XPT|XPD)/.test(x.display)&&x.price>0).slice(0,n);const extra=tick.filter(x=>rev[x.symbol]&&x.price>0);
+  const todo=[...crypto,...extra];const out=[];let done=0;const st=$('scanStatus');
+  const sma=(c,p)=>c.length>=p?c.slice(-p).reduce((a,b)=>a+b,0)/p:null;const trend=(p,e20,e50)=>(p==null||e20==null||e50==null)?'sideways':(p>e20&&e20>e50)?'bullish':(p<e20&&e20<e50)?'bearish':'sideways';
+  const build=async x=>{try{const d1=await E.klines(x.symbol,'1D',260);const h4=await E.klines(x.symbol,'4H',120);const h1=[];/* sequential + 2 workers: Ourbit rate-limits (code 510) above ~4 req/s */if(!d1||d1.length<30)return;
+      const c=d1.map(k=>k.c),c4=(h4||[]).map(k=>k.c),c1=(h1||[]).map(k=>k.c);const e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),e20_4=c4.length?ema(c4,20).at(-1):null,e50_4=c4.length?ema(c4,50).at(-1):null,e20_1=c1.length?ema(c1,20).at(-1):null,e50_1=c1.length?ema(c1,50).at(-1):null;
+      const y=d1.slice(-252);const hi52=Math.max(...y.map(k=>k.h)),lo52=Math.min(...y.map(k=>k.l));const perf=nb=>c.length>nb?(c.at(-1)/c.at(-1-nb)-1)*100:null;
+      let atr=null;{const tr=[];for(let i=Math.max(1,d1.length-14);i<d1.length;i++){const k=d1[i],pc=d1[i-1].c;tr.push(Math.max(k.h-k.l,Math.abs(k.h-pc),Math.abs(k.l-pc)));}if(tr.length)atr=tr.reduce((a,b)=>a+b,0)/tr.length;}
+      const key=rev[x.symbol];const lab=key?(ONLY[key][lang==='en'?'en':'fa']||key):null;const s50=sma(c,50),s150=sma(c,150),s200=sma(c,200);const price=x.price;
+      out.push({tv:key?null:'OKX:'+x.display+'.P',ob:x.symbol,symbol:key||x.display,display:lab?lab+' · '+key.replace(/USDT$/,''):x.display,price,change24:x.change24,vol24:x.vol24,pats:[],sma50:s50,sma150:s150,sma200:s200,hi52,lo52,perf3m:perf(63),perf1m:perf(21),atrD:atr,ext:(atr>0&&s50>0)?+((price-s50)/atr).toFixed(1):null,
+        d1:{trend:trend(price,e20,e50),rsi:rsi(c),ema20:e20,ema50:e50},h4:{trend:trend(price,e20_4,e50_4),rsi:c4.length?rsi(c4):null,ema20:e20_4,ema50:e50_4},h1:{trend:trend(price,e20_1,e50_1),rsi:c1.length?rsi(c1):null},vb:null,_m:x._m,grp:key?ONLY[key].g:null});}
+    catch(e){}finally{done++;if(st)st.textContent=`Ourbit ${done}/${todo.length}`;}};
+  const q=todo.slice();await Promise.all(Array.from({length:2},async()=>{while(q.length)await build(q.shift());}));
+  const list=out.sort((a,b)=>b.vol24-a.vol24);const byPerf=list.filter(r=>r.perf3m!=null).sort((a,b)=>a.perf3m-b.perf3m);byPerf.forEach((r,i)=>{r.rs=Math.round(100*i/Math.max(1,byPerf.length-1));});
+  list.forEach((r,i)=>{r.volRank=i;r.score=scoreRow(r,list.length);r.tt=trendTemplate(r);});if(!list.length)throw new Error('Ourbit: no data (relay?)');return list;}
 /* Minervini Trend Template adapted to crypto (7 checks; RS = Perf.3M percentile within the scanned list) */
 function trendTemplate(r){const p=r.price;if(!(p>0&&r.sma50>0&&r.sma150>0&&r.sma200>0))return null;const c=[p>r.sma150&&p>r.sma200,r.sma150>r.sma200,r.sma50>r.sma150,p>r.sma50,r.lo52>0&&p>=r.lo52*1.3,r.hi52>0&&p>=r.hi52*0.75,r.rs!=null&&r.rs>=70];return {n:c.filter(Boolean).length,c};}
 window.trendTemplate=trendTemplate;
@@ -165,15 +182,15 @@ function toggleW(s){let w=watch();w=w.includes(s)?w.filter(x=>x!==s):[...w,s];lo
 window.toggleW=toggleW;window.isW=isW;
 async function pool(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const idx=i++;try{out[idx]=await fn(items[idx],idx);}catch(e){out[idx]=null;}}}));return out;}
 async function scan(){if(scanning)return;scanning=true;const btn=$('scanBtn');btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${t().scanning}`;$('scanStatus').textContent='';rows=[];metalsLoaded=false;renderRows();
-  try{const n=+$('topN').value||40;rows=await tvTop(n);
+  try{const n=+$('topN').value||40;rows=await($('exchange').value==='ourbit'?ourbitTop(n):tvTop(n));
     localStorage.setItem('fc_scan',JSON.stringify({ex:$('exchange').value,ts:Date.now(),rows}));
     $('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()}`;renderRows();lensFill();
   }catch(e){$('scanStatus').textContent='❌ '+e.message+' — '+t().exHint;}
   scanning=false;clearTimeout(autoT);autoT=setTimeout(refreshPrices,30000);btn.disabled=false;btn.textContent=t().scan;}
 let autoT=null;
 async function refreshPrices(){clearTimeout(autoT);if(!rows.length||!document.getElementById('page-screener').classList.contains('on')){autoT=setTimeout(refreshPrices,30000);return;}
-  try{const j=await tvScan({symbols:{tickers:rows.map(r=>r.tv)},columns:['close','change']});const m=Object.fromEntries(j.data.map(x=>[x.s,x.d]));
-    rows.forEach(r=>{if(m[r.tv]){r.price=m[r.tv][0];r.change24=m[r.tv][1];}});renderRows();$('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()} (live)`;}catch(e){}
+  try{if(rows.some(r=>r.ob)){const tk=await EX.ourbit.top(600);const m=Object.fromEntries(tk.map(x=>[x.symbol,x]));rows.forEach(r=>{const x=m[r.ob];if(x){r.price=x.price;r.change24=x.change24;}});}else{const j=await tvScan({symbols:{tickers:rows.map(r=>r.tv)},columns:['close','change']});const m=Object.fromEntries(j.data.map(x=>[x.s,x.d]));
+    rows.forEach(r=>{if(m[r.tv]){r.price=m[r.tv][0];r.change24=m[r.tv][1];}});}renderRows();$('scanStatus').textContent=`${t().updated} ${new Date().toLocaleTimeString()} (live)`;}catch(e){}
   autoT=setTimeout(refreshPrices,30000);}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPrices();});
 function badge(tr){const m={bullish:['long','▲ '+t().up],bearish:['short','▼ '+t().down],sideways:['','— '+t().side]};const [c,l]=m[tr];return `<span class="badge ${c}" style="${c?'':'background:rgba(245,158,11,.15);color:var(--yellow)'};font-size:11px;padding:1px 8px">${l}</span>`;}
@@ -280,7 +297,7 @@ function renderScenBtns(){const box=$('scenBtns');const L=validScen(scen?.long,'
     `<div class="btns" style="margin-top:6px">`+(L?`<button class="ghost" data-al="long">${t().alertScen} LONG</button>`:'')+(S?`<button class="ghost" data-al="short">${t().alertScen} SHORT</button>`:'')+`</div>`;
   box.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{const o=scen[b.dataset.al];if(window.addAlert)addAlert(cur,o.entry,b.dataset.al.toUpperCase()+' entry');});
   box.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const o=scen[b.dataset.d];$('entry').value=o.entry;$('sl').value=o.sl;$('tp').value=o.tp;$('cSym').value=(curData?.symbol||'').replace('_PERP','');render();document.querySelector('[data-tab="calc"]').click();toast(t().sentToCalc);});}
-async function openDetail(sym){cur=sym;const r=rows.find(x=>x.symbol===sym);$('dSym').textContent=r?r.display:sym;$('detail').style.display='';$('screenerMain').style.display='none';$('aiReport').innerHTML='';$('dStats').innerHTML='';$('scenBtns').style.display='none';scen=null;window.scrollTo(0,0);mountChart();await loadDetail();}
+async function openDetail(sym){const r0=rows.find(x=>x.symbol===sym);if(r0&&!r0.tv&&r0.ob){/* v159.8: Ourbit-only market → our own chart */$('tvSym').value=sym.replace(/USDT$/,'');const iv={'5m':'5','15m':'15','1H':'60','4H':'240','1D':'D'}[$('dTf').value];if(iv)$('tvInt').value=iv;window.openPage('tv');if(typeof loadTv==='function')loadTv();if(window.updToolsSym)updToolsSym();return;}cur=sym;const r=rows.find(x=>x.symbol===sym);$('dSym').textContent=r?r.display:sym;$('detail').style.display='';$('screenerMain').style.display='none';$('aiReport').innerHTML='';$('dStats').innerHTML='';$('scenBtns').style.display='none';scen=null;window.scrollTo(0,0);mountChart();await loadDetail();}
 function mountChart(){const r=rows.find(x=>x.symbol===cur);const tvs=r?r.tv:`${tvExch()}:${cur}.P`;const tf=tvTf[$('dTf').value]||'D';
   const url=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvs)}&interval=${tf}&theme=${tvTheme()}&style=1&locale=${lang==='fa'?'fa_IR':'en'}&hide_top_toolbar=0&hide_legend=0&studies=${encodeURIComponent('MAExp@tv-basicstudies')}&withdateranges=1&saveimage=0`;
   $('tvChart').innerHTML=`<iframe src="${url}" style="width:100%;height:320px;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe>`;}
