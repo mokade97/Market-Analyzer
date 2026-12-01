@@ -216,5 +216,19 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    ok('DCA ladder leg-1 liq matches single-position formula',Math.abs(lad[0].liq-100*(1-0.1)/(1-0.005))<1e-6,String(lad[0].liq));
    const sess=w.lens2&&w.lens2.extras?null:null;ok('sessionTools exposes ny_market (via packet)',(()=>{try{const big=rw.slice(0,600).map((b,i)=>Object.assign({},b,{t:1750000000000+i*9e5}));const p=w.lens.packet('TEST','15m',big,null,'1H');return p&&p.v149&&p.v149.session&&'ny_market' in p.v149.session;}catch(e){return false;}})());
   }
+  console.log('\nv160.1 phase 2');
+  {const Q=w.quant;let sd=3;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;};const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+   const edge=Array.from({length:150},()=>0.3+gauss());const h1=Q.haircutSharpe(edge,1),h50=Q.haircutSharpe(edge,50);ok('haircut Sharpe shrinks with trials and never exceeds raw',h50.srHaircut<h1.srHaircut&&h1.srHaircut<=h1.sr+1e-9,JSON.stringify([h1,h50]));
+   /* management modes: deterministic path hits 1R, 2R then stops out at BE → t1 = 0.5, be = 0, ladder = 1/3+2/3·2 = 1.667 (rem ⅓ exits at 1R → +0.333 more)... compare orderings */
+   const K=synth([[100,100,120],[100,130,40],[130,118,30],[118,150,50],[150,140,20],[140,160,40],[160,135,40],[135,170,60],[170,150,30],[150,190,50],[190,165,30],[165,200,50]],0.8).map((b,i)=>Object.assign(b,{t:1700000000000+i*36e5,v:1000+((i*7919)%500)}));
+   const BT=w.btStudio;BT.setData(K,'TESTUSDT','1H');const sid=['EMAX','MACDX','DON','BBMR'].find(x=>BT.STR[x])||Object.keys(BT.STR).find(x=>x!=='CUSTOM');const pp={};Object.keys(BT.STR[sid].params).forEach(q=>pp[q]=BT.STR[sid].params[q].def);
+   const runM=m=>BT.runBacktest(sid,pp,{side:'BOTH',slMode:'atr',slAtr:1.5,swN:10,tp:3,mgmt:m,t1:m==='t1'?1:0,trail:2,maxBars:60,flip:0,fee:0,slip:0,fund:0,risk:1});
+   const res={};['none','t1','be','ladder','trailArm'].forEach(m=>{try{res[m]=runM(m);}catch(e){res[m]={err:e.message};}});
+   ok('all management modes run and produce trades ('+sid+')',Object.values(res).every(r=>Array.isArray(r)&&r.length>=3),JSON.stringify(Object.keys(res).map(k=>k+':'+(res[k].err||res[k].length))));
+   ok('t1 mode books exactly 0.5 on a BE exit; ladder BE exit books ≥1/3',res.t1.filter(x=>x.out==='BE').every(x=>Math.abs(x.rr-0.5)<1e-6)&&res.ladder.filter(x=>x.out==='BE').every(x=>x.rr>=1/3-1e-6),JSON.stringify({t1:res.t1.filter(x=>x.out==='BE').map(x=>x.rr),lad:res.ladder.filter(x=>x.out==='BE').map(x=>x.rr)}));
+   const bad=Object.entries(res).filter(([m,tr])=>Array.isArray(tr)&&tr.some(x=>x.rr<-1.01||x.rr>3.01));ok('no trade outside [-1R, +3R] in any mode',!bad.length,JSON.stringify(bad.map(b=>b[0])));
+   ok('cloud module exposes rules/cotSummary',!!w.cloud&&typeof w.cloud.rules==='function'&&w.cloud.cotSummary()===null);
+   ok('DCA/cloud/COT DOM present',!!$('cotBox')&&!!$('dcaCard'));
+  }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);

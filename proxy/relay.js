@@ -63,12 +63,60 @@ function wsUpgrade(req, sock) {
   sock.on('data', buf => { left = Buffer.concat([left, buf]); const [fr, rest] = wsParse(left); left = rest; for (const f of fr) { if (f.op === 8) { die(); return; } if (f.op === 9) { try { const b = Buffer.concat([Buffer.from([0x8a, f.payload.length]), f.payload]); sock.write(b); } catch (e) { } } } });
   sock.on('close', () => { clearInterval(ping); die(); }); sock.on('error', () => { clearInterval(ping); die(); });
 }
+
+/* ==== v160 (#376/#377, awesome-quant phase 2) — server-side jobs. All state lives in DATA_DIR (default /opt/ma-relay/data). ====
+   1) Funding collector (perp-funding-collector pattern): every hour the Ourbit ticker (all symbols, one request) is snapshotted to funding.jsonl
+      → GET /funding/hist?sym=BTC_USDT&days=30 → {sym, rows:[[t,rate]...]}  (Ourbit has no public funding history; this builds our own).
+   2) Cloud alerts (mkt-alerts pattern): the app pushes its price/funding rules; the relay checks the Ourbit ticker every 2 min and notifies via
+      Telegram and/or ntfy.sh even while the app is closed. GET /alerts/set?token=&d=<base64url JSON {tg:{token,chat},ntfy,rules:[{id,sym,kind:above|below|fundAbove|fundBelow,v,note}]}>
+      GET /alerts/get?token= → {rules, fired, lastCheck}. One-shot: a rule fires once, then is marked.
+   3) Macro: GET /macro/cot → CFTC legacy COT (Socrata, no key) for gold/silver/oil/EUR/JPY/BTC/ES/NQ: net speculative position, weekly change, 52-week percentile. 6-hour cache. */
+const path = require('path');
+const DATA_DIR = process.env.RELAY_DATA || '/opt/ma-relay/data';
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) { }
+const jget = (url, hdr) => new Promise((ok, no) => { const r = https.get(url, { headers: Object.assign({ 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', accept: 'application/json' }, hdr || {}), timeout: 20000 }, up => { const ch = []; up.on('data', d => ch.push(d)); up.on('end', () => { try { ok(JSON.parse(Buffer.concat(ch).toString('utf8'))); } catch (e) { no(new Error('bad json ' + up.statusCode)); } }); }); r.on('timeout', () => r.destroy(new Error('timeout'))); r.on('error', no); });
+const jpost = (url, body) => new Promise((ok, no) => { const u = new URL(url); const data = Buffer.from(JSON.stringify(body)); const rq = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: 'POST', headers: { 'content-type': 'application/json', 'content-length': data.length }, timeout: 15000 }, up => { const ch = []; up.on('data', d => ch.push(d)); up.on('end', () => ok({ status: up.statusCode, body: Buffer.concat(ch).toString('utf8') })); }); rq.on('timeout', () => rq.destroy(new Error('timeout'))); rq.on('error', no); rq.end(data); });
+const b64u = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+async function ourbitTicker() { const j = await jget('https://futures.ourbit.com/api/v1/contract/ticker'); const list = (j && j.data) || []; const m = {}; list.forEach(t => { if (t && t.symbol) m[t.symbol] = { p: +t.lastPrice, f: +t.fundingRate, oi: +t.holdVol, a: +t.amount24 }; }); return m; }
+/* --- 1) funding collector --- */
+const FUND_FILE = path.join(DATA_DIR, 'funding.jsonl');
+let lastFundHour = -1;
+async function fundingTick() { const h = Math.floor(Date.now() / 36e5); if (h === lastFundHour) return; try { const m = await ourbitTicker(); const rates = {}; Object.keys(m).forEach(s => { if (isFinite(m[s].f)) rates[s] = +m[s].f.toFixed(6); }); if (!Object.keys(rates).length) return; fs.appendFileSync(FUND_FILE, JSON.stringify({ t: h * 36e5, r: rates }) + '\n'); lastFundHour = h; fundingTrim(); } catch (e) { console.error('funding tick', e.message); } }
+function fundingTrim() { try { const st = fs.statSync(FUND_FILE); if (st.size < 40e6) return; const lines = fs.readFileSync(FUND_FILE, 'utf8').split('\n').filter(Boolean); fs.writeFileSync(FUND_FILE, lines.slice(-24 * 60).join('\n') + '\n'); } catch (e) { } }
+function fundingHist(sym, days) { const after = Date.now() - days * 864e5; const by = new Map(); try { fs.readFileSync(FUND_FILE, 'utf8').split('\n').forEach(l => { if (!l) return; try { const j = JSON.parse(l); if (j.t >= after && j.r && j.r[sym] != null) by.set(j.t, j.r[sym]); } catch (e) { } }); } catch (e) { } return [...by.entries()].sort((a, b) => a[0] - b[0]); }
+/* --- 2) cloud alerts --- */
+const AL_FILE = path.join(DATA_DIR, 'alerts.json');
+let AL = { tg: null, ntfy: '', rules: [], fired: [], lastCheck: 0 };
+try { AL = Object.assign(AL, JSON.parse(fs.readFileSync(AL_FILE, 'utf8'))); } catch (e) { }
+const alSave = () => { try { fs.writeFileSync(AL_FILE, JSON.stringify(AL)); } catch (e) { } };
+async function notify(text) { const out = []; if (AL.tg && AL.tg.token && AL.tg.chat) { try { const r = await jpost('https://api.telegram.org/bot' + AL.tg.token + '/sendMessage', { chat_id: AL.tg.chat, text }); out.push('tg:' + r.status); } catch (e) { out.push('tg:' + e.message); } }
+  if (AL.ntfy) { try { const r = await new Promise((ok, no) => { const rq = https.request({ hostname: 'ntfy.sh', path: '/' + encodeURIComponent(AL.ntfy), method: 'POST', headers: { 'Title': 'Market Analyzer', 'Tags': 'bell' }, timeout: 15000 }, up => { ok(up.statusCode); up.resume(); }); rq.on('error', no); rq.on('timeout', () => rq.destroy(new Error('timeout'))); rq.end(text); }); out.push('ntfy:' + r); } catch (e) { out.push('ntfy:' + e.message); } }
+  return out.join(' '); }
+async function alertsTick() { const live = AL.rules.filter(r => !r.firedAt); if (!live.length) return; try { const m = await ourbitTicker(); const now = Date.now(); for (const r of live) { const t = m[r.sym]; if (!t) continue; let hit = false, cur = null; if (r.kind === 'above') { cur = t.p; hit = t.p >= r.v; } else if (r.kind === 'below') { cur = t.p; hit = t.p <= r.v; } else if (r.kind === 'fundAbove') { cur = t.f; hit = t.f >= r.v; } else if (r.kind === 'fundBelow') { cur = t.f; hit = t.f <= r.v; }
+      if (hit) { r.firedAt = now; r.firedAt_v = cur; const txt = `🔔 ${r.sym.replace('_', '')} ${r.kind === 'above' ? '≥' : r.kind === 'below' ? '≤' : r.kind} ${r.v}${/fund/.test(r.kind) ? ' (funding ' + (100 * cur).toFixed(4) + '%)' : ' (now ' + cur + ')'}${r.note ? '\n' + r.note : ''}`; const d = await notify(txt); AL.fired.unshift({ t: now, sym: r.sym, kind: r.kind, v: r.v, cur, note: r.note || '', delivery: d }); AL.fired = AL.fired.slice(0, 50); } }
+    AL.lastCheck = now; alSave(); } catch (e) { console.error('alerts tick', e.message); } }
+/* --- 3) COT --- */
+const COT_MK = { GOLD: 'GOLD - COMMODITY EXCHANGE INC.', SILVER: 'SILVER - COMMODITY EXCHANGE INC.', WTI: 'WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE', EUR: 'EURO FX - CHICAGO MERCANTILE EXCHANGE', JPY: 'JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE', BTC: 'BITCOIN - CHICAGO MERCANTILE EXCHANGE', ES: 'E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE', NQ: 'NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE', DXY: 'USD INDEX - ICE FUTURES U.S.' };
+let cotCache = { t: 0, data: null };
+async function cot() { if (cotCache.data && Date.now() - cotCache.t < 6 * 36e5) return cotCache.data; const out = {}; for (const [k, name] of Object.entries(COT_MK)) { try { const rows = await jget('https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=56&$order=report_date_as_yyyy_mm_dd%20DESC&market_and_exchange_names=' + encodeURIComponent(name)); if (!Array.isArray(rows) || !rows.length) continue; const net = rows.map(r => +r.noncomm_positions_long_all - +r.noncomm_positions_short_all); const comm = rows.map(r => +r.comm_positions_long_all - +r.comm_positions_short_all); const oi = +rows[0].open_interest_all; const cur = net[0]; const yr = net.slice(0, 52); const pct = Math.round(100 * yr.filter(v => v <= cur).length / yr.length); out[k] = { market: rows[0].market_and_exchange_names, date: String(rows[0].report_date_as_yyyy_mm_dd).slice(0, 10), oi, spec_net: cur, spec_change_1w: cur - (net[1] == null ? cur : net[1]), spec_change_4w: cur - (net[4] == null ? cur : net[4]), spec_pct_of_oi: oi ? +(100 * cur / oi).toFixed(1) : null, comm_net: comm[0], pct_52w: pct, extreme: pct >= 90 ? 'CROWDED_LONG' : pct <= 10 ? 'CROWDED_SHORT' : null, series: net.slice(0, 26).reverse() }; } catch (e) { out[k] = { error: e.message }; } }
+  cotCache = { t: Date.now(), data: { at: new Date().toISOString(), source: 'CFTC legacy futures-only (6dca-aqww)', note: 'spec_net = non-commercial long − short; pct_52w = where today sits in the last 52 weekly reports (≥90 crowded long, ≤10 crowded short — a contrarian context, not a signal)', markets: out } }; return cotCache.data; }
+setInterval(fundingTick, 60e3); setInterval(alertsTick, 120e3); setTimeout(fundingTick, 5e3); setTimeout(alertsTick, 8e3);
+function v160Routes(q, res) {
+  const json = o => send(res, 200, JSON.stringify(o), 'application/json');
+  if (q.pathname === '/funding/hist') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/USDT$/, '_USDT').replace('__', '_'); const days = Math.min(90, +q.searchParams.get('days') || 30); return json({ sym, rows: fundingHist(sym, days) }); }
+  if (q.pathname === '/macro/cot') { cot().then(json).catch(e => send(res, 502, JSON.stringify({ error: e.message }), 'application/json')); return true; }
+  if (q.pathname === '/alerts/set' || q.pathname === '/alerts/get' || q.pathname === '/alerts/test') { const env = okxEnv(); if (!env.SYNC_TOKEN || q.searchParams.get('token') !== env.SYNC_TOKEN) return send(res, 401, JSON.stringify({ error: 'bad token' }), 'application/json');
+    if (q.pathname === '/alerts/set') { let d; try { d = JSON.parse(b64u(q.searchParams.get('d') || '')); } catch (e) { return send(res, 400, JSON.stringify({ error: 'bad d' }), 'application/json'); } const prev = {}; AL.rules.forEach(r => prev[r.id] = r); AL.tg = d.tg && d.tg.token ? { token: String(d.tg.token), chat: String(d.tg.chat || '') } : null; AL.ntfy = String(d.ntfy || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64); AL.rules = (Array.isArray(d.rules) ? d.rules : []).slice(0, 200).map(r => ({ id: String(r.id), sym: String(r.sym || '').toUpperCase(), kind: String(r.kind), v: +r.v, note: String(r.note || '').slice(0, 120), firedAt: prev[String(r.id)] ? prev[String(r.id)].firedAt : null })).filter(r => r.sym && isFinite(r.v) && /^(above|below|fundAbove|fundBelow)$/.test(r.kind)); alSave(); setTimeout(alertsTick, 500); return json({ ok: true, rules: AL.rules.length, tg: !!AL.tg, ntfy: !!AL.ntfy }); }
+    if (q.pathname === '/alerts/test') { notify('✅ Market Analyzer cloud alerts: test message').then(d => json({ ok: true, delivery: d })).catch(e => json({ ok: false, error: e.message })); return true; }
+    return json({ rules: AL.rules, fired: AL.fired, lastCheck: AL.lastCheck, tg: !!AL.tg, ntfy: AL.ntfy || '' }); }
+  return false; }
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, '');
   if (req.method !== 'GET') return send(res, 405, 'GET only');
   const q = new URL(req.url, 'http://x');
-  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, okx: !!okxEnv().OKX_KEY, ourbit: !!okxEnv().OURBIT_KEY }), 'application/json');
+  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, v: 160, alerts: AL.rules.length, okx: !!okxEnv().OKX_KEY, ourbit: !!okxEnv().OURBIT_KEY }), 'application/json');
   if (q.pathname === '/okx/sync') return okxSync(q, res);
+  if (v160Routes(q, res) !== false) return;
   let t; try { t = new URL(q.searchParams.get('u')); } catch (e) { return send(res, 400, 'bad u'); }
   if (t.protocol !== 'https:' || !ALLOW.includes(t.hostname) || /private|account|order|withdraw|asset\//i.test(t.pathname)) return send(res, 403, 'not allowed');
   const key = t.toString(), c = cache.get(key);
