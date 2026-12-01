@@ -109,6 +109,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.6 — Ourbit منبع اصلی داده</h3>
+<ul><li>منبع دادهٔ پیش‌فرض = <b>Ourbit</b> (صرافی شما) و زنجیرهٔ پشتیبان OKX → Bitget → Gate → Bybit → Binance؛ همهٔ بخش‌ها (چارت، اسکرینر، Lens، هشدارها، صرافی مجازی، بازبینی) از همین زنجیره (klinesAny/metaAny) می‌خوانند. کندل‌های Ourbit حالا صفحه‌بندی می‌شوند (تا ۱۲۰۰۰ کندل) تا استودیو/Lens با تاریخچهٔ عمیق کار کند. کادر «آدرس ریله» لازم می‌ماند چون Ourbit هدر CORS نمی‌فرستد (مرورگر مستقیم نمی‌تواند بخواند)؛ پیش‌فرض ریلهٔ VPS شماست و نیازی به تغییر ندارد. استثناها: آمار OI/فاندینگ تاریخی (فقط OKX دارد) و بات/بک‌تست ۵ساله در Node که مستقیم OKX می‌خوانند.</li></ul>
 <h3>🆕 v159.5 — #374 ژورنال واقعی در برابر قواعد</h3>
 <ul><li>کارت «⚖️» در ژورنال: هر معاملهٔ بسته (وارد‌شده از Ourbit/OKX یا دستی) با قواعد tradedesk سنجیده می‌شود — اهرم > ۵×، ورود بعد از ۳ باخت متوالی روز، روز ≤ −2R، هم‌زمانی ≥۲ پوزیشن هم‌جهت در یک خوشه، نگهداری ≥۸ ساعت با اهرم ≥۲۰×، ≥۵ معاملهٔ پیاپی یک‌جهتهٔ بازنده. خلاصه: درصد نقض، PnL معاملات با/بدون نقض، پرتکرارترین نقض‌ها، و فهرست معاملات. نکته: معاملات وارد‌شده زیر فیلتر «بسته» هستند، نه «باز».</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
@@ -447,6 +449,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.6 — Ourbit as primary data source</h3>
+<ul><li>Default data source = <b>Ourbit</b> (your exchange) with the fallback chain OKX → Bitget → Gate → Bybit → Binance; every feature (chart, screener, Lens, alerts, paper exchange, review) reads through the same chain (klinesAny/metaAny). Ourbit candles are now paginated (up to 12,000 bars) so Studio/Lens deep history works. The relay URL box stays because Ourbit sends no CORS header (a browser cannot read it directly); the default is your VPS relay and needs no change. Exceptions: historical OI/funding stats (OKX only) and the Node bot / 5-year backtest, which read OKX directly.</li></ul>
 <h3>🆕 v159.5 — #374 Real journal vs. the rules</h3>
 <ul><li>"⚖️" card in the journal: every closed trade (imported from Ourbit/OKX or manual) is checked against the tradedesk rules — leverage > 5×, entry after 3 straight losses that day, day ≤ −2R, ≥2 concurrent same-direction positions in one cluster, ≥8 h holds at ≥20×, ≥5 consecutive one-sided losers. Summary: violation share, PnL with/without violations, top violations, trade list. Note: imported trades live under the "Closed" filter, not "Open".</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>

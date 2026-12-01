@@ -276,7 +276,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
       <h2 data-i="scrTitle">اسکرینر روند (۱ روزه + ۴ ساعته)</h2>
       <div class="row">
         <div class="field"><label data-i="exchange">منبع داده</label>
-          <select id="exchange"><option value="binance">Binance Futures</option><option value="bybit">Bybit</option><option value="okx">OKX</option><option value="bitget">Bitget</option><option value="gate">Gate.io</option><option value="ourbit">Ourbit (کالا/شاخص/فارکس)</option></select></div>
+          <select id="exchange"><option value="binance">Binance Futures</option><option value="bybit">Bybit</option><option value="okx">OKX</option><option value="bitget">Bitget</option><option value="gate">Gate.io</option><option value="ourbit">Ourbit (اصلی — پشتیبان: OKX)</option></select></div>
           <div id="proxyBox" style="display:none;grid-column:1/-1"><label data-i18n="proxyL">آدرس رلهٔ داده (سرور شما) برای Ourbit</label><div style="display:flex;gap:6px"><input id="proxyUrl" type="url" placeholder="https://192.3.36.26:8443" style="flex:1;direction:ltr"><button type="button" class="ghost" id="proxyTest">تست</button><span id="proxyState" class="hint"></span></div><div class="hint" data-i18n="proxyH">مرورگر اجازهٔ اتصال مستقیم به API اوربیت را نمی‌دهد (CORS) و WAF اوربیت هم Cloudflare Workers را بلاک می‌کند؛ پس داده از رلهٔ کوچک روی سرور خودتان می‌آید (<code>proxy/relay.js</code> + <code>install-vps.sh</code>، HTTPS خودکار). فقط GET و فقط دادهٔ عمومی، بدون کلید. پیش‌فرض: رلهٔ نصب‌شده روی VPS شما.</div></div>
         <div class="field"><label data-i="topN">تعداد ارز (بر اساس حجم)</label>
           <select id="topN"><option>20</option><option selected>40</option><option>80</option><option>150</option></select></div>
@@ -1166,8 +1166,10 @@ const EX={
   base:'https://futures.ourbit.com',
   url(p){const px=(localStorage.getItem('fc_proxy')||'').trim();if(!px)throw new Error('OURBIT_PROXY');return px.replace(/\/+$/,'')+'/?u='+encodeURIComponent(this.base+p);},
   async top(n){const d=await J(this.url('/api/v1/contract/ticker'));return d.data.filter(x=>x.symbol.endsWith('_USDT')).map(x=>({symbol:x.symbol,display:x.symbol.replace('_',''),change24:+x.riseFallRate*100,vol24:+x.amount24,price:+x.lastPrice,_m:{mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol}})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
-  async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const end=Math.floor(Date.now()/1000),start=end-TF*Math.min(limit||300,2000);
-    const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];return t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]})).slice(-limit);},
+  async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const want=limit||300;let end=Math.floor(Date.now()/1000);const out=[];
+    /* v159.6: paginate backwards in 2000-bar pages so deep history (Studio/Lens 1000–5000 bars) works with Ourbit as the primary source */
+    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
+    return out.slice(-want);},
   async meta(s){const d=await J(this.url(`/api/v1/contract/ticker?symbol=${s}`));const x=d.data;if(!x||!x.symbol)throw new Error('not listed on Ourbit');return {mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol,oiPrev:null,src:'Ourbit'};}
  },
  okx:{
@@ -1324,7 +1326,7 @@ $('scanBtn').onclick=scan;window.scan=scan;window.getRows=()=>rows;window.tvScan
 try{const s=JSON.parse(localStorage.getItem('fc_scan')||'null');if(s&&s.rows&&s.rows[0]?.tv){rows=s.rows;$('exchange').value=s.ex;renderRows();$('scanStatus').textContent=`${t().updated} ${fmtDT(s.ts)}`;refreshPrices();}}catch(e){}
 document.querySelector('[data-tab="screener"]').addEventListener('click',()=>setTimeout(refreshPrices,50));
 $('exchange').onchange=()=>localStorage.setItem('fc_ex',$('exchange').value);
-if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');
+if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');else{$('exchange').value='ourbit';localStorage.setItem('fc_ex','ourbit');} /* v159.6: Ourbit = primary (user's exchange), chain falls back to OKX → Bitget → Gate → Bybit → Binance */
 const DEF_RELAY='https://192.3.36.26:8443';/* v140d: bare-IP Let's Encrypt cert — no DNS lookup (sslip/nip DNS stalled 30–40 s from Iran) *//* v140: default = relay on the user's VPS (proxy/relay.js behind Caddy) */
 /* v139: proxy URL for Ourbit — shown when Ourbit is selected */
 (function(){const px=$('proxyUrl'),box=$('proxyBox');if(!px||!box)return;if(localStorage.getItem('fc_proxy')==null||/^https:\/\/192-3-36-26\.(sslip|nip)\.io(:8443)?$/.test(localStorage.getItem('fc_proxy')||'')||localStorage.getItem('fc_proxy')==='https://192-3-36-26.sslip.io')localStorage.setItem('fc_proxy',DEF_RELAY);px.value=localStorage.getItem('fc_proxy')||'';const upd=()=>{box.style.display=$('exchange').value==='ourbit'?'':'none';};upd();$('exchange').addEventListener('change',upd);
@@ -5914,6 +5916,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.6 — Ourbit منبع اصلی داده</h3>
+<ul><li>منبع دادهٔ پیش‌فرض = <b>Ourbit</b> (صرافی شما) و زنجیرهٔ پشتیبان OKX → Bitget → Gate → Bybit → Binance؛ همهٔ بخش‌ها (چارت، اسکرینر، Lens، هشدارها، صرافی مجازی، بازبینی) از همین زنجیره (klinesAny/metaAny) می‌خوانند. کندل‌های Ourbit حالا صفحه‌بندی می‌شوند (تا ۱۲۰۰۰ کندل) تا استودیو/Lens با تاریخچهٔ عمیق کار کند. کادر «آدرس ریله» لازم می‌ماند چون Ourbit هدر CORS نمی‌فرستد (مرورگر مستقیم نمی‌تواند بخواند)؛ پیش‌فرض ریلهٔ VPS شماست و نیازی به تغییر ندارد. استثناها: آمار OI/فاندینگ تاریخی (فقط OKX دارد) و بات/بک‌تست ۵ساله در Node که مستقیم OKX می‌خوانند.</li></ul>
 <h3>🆕 v159.5 — #374 ژورنال واقعی در برابر قواعد</h3>
 <ul><li>کارت «⚖️» در ژورنال: هر معاملهٔ بسته (وارد‌شده از Ourbit/OKX یا دستی) با قواعد tradedesk سنجیده می‌شود — اهرم > ۵×، ورود بعد از ۳ باخت متوالی روز، روز ≤ −2R، هم‌زمانی ≥۲ پوزیشن هم‌جهت در یک خوشه، نگهداری ≥۸ ساعت با اهرم ≥۲۰×، ≥۵ معاملهٔ پیاپی یک‌جهتهٔ بازنده. خلاصه: درصد نقض، PnL معاملات با/بدون نقض، پرتکرارترین نقض‌ها، و فهرست معاملات. نکته: معاملات وارد‌شده زیر فیلتر «بسته» هستند، نه «باز».</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
@@ -6252,6 +6256,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.6 — Ourbit as primary data source</h3>
+<ul><li>Default data source = <b>Ourbit</b> (your exchange) with the fallback chain OKX → Bitget → Gate → Bybit → Binance; every feature (chart, screener, Lens, alerts, paper exchange, review) reads through the same chain (klinesAny/metaAny). Ourbit candles are now paginated (up to 12,000 bars) so Studio/Lens deep history works. The relay URL box stays because Ourbit sends no CORS header (a browser cannot read it directly); the default is your VPS relay and needs no change. Exceptions: historical OI/funding stats (OKX only) and the Node bot / 5-year backtest, which read OKX directly.</li></ul>
 <h3>🆕 v159.5 — #374 Real journal vs. the rules</h3>
 <ul><li>"⚖️" card in the journal: every closed trade (imported from Ourbit/OKX or manual) is checked against the tradedesk rules — leverage > 5×, entry after 3 straight losses that day, day ≤ −2R, ≥2 concurrent same-direction positions in one cluster, ≥8 h holds at ≥20×, ≥5 consecutive one-sided losers. Summary: violation share, PnL with/without violations, top violations, trade list. Note: imported trades live under the "Closed" filter, not "Open".</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>

@@ -59,8 +59,10 @@ const EX={
   base:'https://futures.ourbit.com',
   url(p){const px=(localStorage.getItem('fc_proxy')||'').trim();if(!px)throw new Error('OURBIT_PROXY');return px.replace(/\/+$/,'')+'/?u='+encodeURIComponent(this.base+p);},
   async top(n){const d=await J(this.url('/api/v1/contract/ticker'));return d.data.filter(x=>x.symbol.endsWith('_USDT')).map(x=>({symbol:x.symbol,display:x.symbol.replace('_',''),change24:+x.riseFallRate*100,vol24:+x.amount24,price:+x.lastPrice,_m:{mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol}})).sort((a,b)=>b.vol24-a.vol24).slice(0,n);},
-  async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const end=Math.floor(Date.now()/1000),start=end-TF*Math.min(limit||300,2000);
-    const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];return t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]})).slice(-limit);},
+  async klines(s,tf,limit){const m={'1W':'Week1','1D':'Day1','4H':'Hour4','1H':'Min60','15m':'Min15','5m':'Min5'};const TF={'5m':300,'15m':900,'1H':3600,'4H':14400,'1D':86400,'1W':604800}[tf]||14400;const want=limit||300;let end=Math.floor(Date.now()/1000);const out=[];
+    /* v159.6: paginate backwards in 2000-bar pages so deep history (Studio/Lens 1000–5000 bars) works with Ourbit as the primary source */
+    for(let page=0;page<Math.ceil(want/2000)&&page<6;page++){const n=Math.min(2000,want-out.length);const start=end-TF*n;const d=await J(this.url(`/api/v1/contract/kline/${s}?interval=${m[tf]||'Hour4'}&start=${start}&end=${end}`));const x=d.data||{};const t=x.time||[];const rows=t.map((tt,i)=>({t:tt*1000,o:+x.open[i],h:+x.high[i],l:+x.low[i],c:+x.close[i],v:+x.vol[i]}));if(!rows.length)break;out.unshift(...rows.filter(r=>!out.length||r.t<out[0].t));if(rows.length<n*0.9)break;end=Math.floor(rows[0].t/1000)-1;}
+    return out.slice(-want);},
   async meta(s){const d=await J(this.url(`/api/v1/contract/ticker?symbol=${s}`));const x=d.data;if(!x||!x.symbol)throw new Error('not listed on Ourbit');return {mark:+x.fairPrice,index:+x.indexPrice,funding:+x.fundingRate*100,oi:+x.holdVol,oiPrev:null,src:'Ourbit'};}
  },
  okx:{
@@ -217,7 +219,7 @@ $('scanBtn').onclick=scan;window.scan=scan;window.getRows=()=>rows;window.tvScan
 try{const s=JSON.parse(localStorage.getItem('fc_scan')||'null');if(s&&s.rows&&s.rows[0]?.tv){rows=s.rows;$('exchange').value=s.ex;renderRows();$('scanStatus').textContent=`${t().updated} ${fmtDT(s.ts)}`;refreshPrices();}}catch(e){}
 document.querySelector('[data-tab="screener"]').addEventListener('click',()=>setTimeout(refreshPrices,50));
 $('exchange').onchange=()=>localStorage.setItem('fc_ex',$('exchange').value);
-if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');
+if(localStorage.getItem('fc_ex'))$('exchange').value=localStorage.getItem('fc_ex');else{$('exchange').value='ourbit';localStorage.setItem('fc_ex','ourbit');} /* v159.6: Ourbit = primary (user's exchange), chain falls back to OKX → Bitget → Gate → Bybit → Binance */
 const DEF_RELAY='https://192.3.36.26:8443';/* v140d: bare-IP Let's Encrypt cert — no DNS lookup (sslip/nip DNS stalled 30–40 s from Iran) *//* v140: default = relay on the user's VPS (proxy/relay.js behind Caddy) */
 /* v139: proxy URL for Ourbit — shown when Ourbit is selected */
 (function(){const px=$('proxyUrl'),box=$('proxyBox');if(!px||!box)return;if(localStorage.getItem('fc_proxy')==null||/^https:\/\/192-3-36-26\.(sslip|nip)\.io(:8443)?$/.test(localStorage.getItem('fc_proxy')||'')||localStorage.getItem('fc_proxy')==='https://192-3-36-26.sslip.io')localStorage.setItem('fc_proxy',DEF_RELAY);px.value=localStorage.getItem('fc_proxy')||'';const upd=()=>{box.style.display=$('exchange').value==='ourbit'?'':'none';};upd();$('exchange').addEventListener('change',upd);
