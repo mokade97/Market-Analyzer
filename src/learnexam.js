@@ -43,10 +43,10 @@ function certSvg({name,title,sub,score,date,id}){const W=900,H=620;const wrap=(s
 <text x="${W/2}" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="700" fill="#fbbf24">${esc(T().certOf)}</text>
 <text x="${W/2}" y="250" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#f8fafc">${esc(wrap(name,40))}</text>
 <line x1="${W/2-220}" y1="270" x2="${W/2+220}" y2="270" stroke="#f59e0b" stroke-width="1"/>
-<text x="${W/2}" y="320" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#e2e8f0">${esc(wrap(title,60))}</text>
-<text x="${W/2}" y="356" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#94a3b8">${esc(wrap(sub,90))}</text>
-<circle cx="${W/2}" cy="440" r="46" fill="none" stroke="url(#a)" stroke-width="4"/><text x="${W/2}" y="450" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="700" fill="#fbbf24">${esc(score)}</text>
-<text x="80" y="${H-70}" font-family="sans-serif" font-size="14" fill="#94a3b8">${esc(T().issued)}: ${esc(date)}</text><text x="${W-80}" y="${H-70}" text-anchor="end" font-family="monospace" font-size="12" fill="#64748b">ID ${esc(id)}</text></svg>`;}
+<text x="${W/2}" y="320" text-anchor="middle" font-family="Vazirmatn,sans-serif" font-size="24" fill="#e2e8f0">${esc(wrap(title,60))}</text>
+<text x="${W/2}" y="356" text-anchor="middle" font-family="Vazirmatn,sans-serif" font-size="16" fill="#94a3b8">${esc(wrap(sub,90))}</text>
+<circle cx="${W/2}" cy="440" r="46" fill="none" stroke="url(#a)" stroke-width="4"/><text x="${W/2}" y="450" text-anchor="middle" font-family="Vazirmatn,sans-serif" font-size="26" font-weight="700" fill="#fbbf24">${esc(score)}</text>
+<text x="80" y="${H-70}" font-family="Vazirmatn,sans-serif" font-size="14" fill="#94a3b8">${esc(T().issued)}: ${esc(date)}</text><text x="${W-80}" y="${H-70}" text-anchor="end" font-family="monospace" font-size="12" fill="#64748b">ID ${esc(id)}</text></svg>`;}
 function renderCert(m,rec){const t=T();const key='fc_cert_name';let name=localStorage.getItem(key)||'';if(!name){name=prompt(t.name,'')||'';if(!name)return;localStorage.setItem(key,name);}
   const final=!m;const title=final?t.final.replace(/^🎓 /,''):(m.icon+' '+(fa()?m.title:m.titleEn));const sub=final?t.passedAll:(fa()?'آزمون ماژول با نمرهٔ ':'Module exam passed with ')+rec.pct+'%';
   const id=(final?'FINAL':m.id).toUpperCase()+'-'+(rec.t||Date.now()).toString(36).toUpperCase();const svg=certSvg({name,title,sub,score:(final?'100':rec.pct)+'%',date:new Date(rec.t||Date.now()).toISOString().slice(0,10),id});

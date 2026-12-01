@@ -16,7 +16,7 @@ const NOLINE={lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisib
 
 function mount(o){const L=LWC();if(!L)return null;const el=typeof o.el==='string'?document.getElementById(o.el):o.el;if(!el)return null;el.innerHTML='';el.style.position='relative';
  const T=theme();const H={bars:o.bars||[],trades:o.trades||[],sel:o.sel==null?-1:o.sel,tf:o.tf,ext:o.ext||[],extS:{},selObj:[],onSelect:o.onSelect,T};
- const chart=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:T.bg},textColor:T.txt,fontSize:11},grid:{vertLines:{color:T.grid},horzLines:{color:T.grid}},
+ const chart=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:T.bg},textColor:T.txt,fontSize:11,fontFamily:'Vazirmatn,Tahoma,sans-serif'},grid:{vertLines:{color:T.grid},horzLines:{color:T.grid}},
   rightPriceScale:{borderColor:T.border,scaleMargins:{top:0.06,bottom:0.22}},timeScale:{borderColor:T.border,timeVisible:true,secondsVisible:false,rightOffset:4,barSpacing:7,minBarSpacing:0.5},
   crosshair:{mode:0},handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true},
   localization:{locale:'en-GB',dateFormat:'yyyy-MM-dd',priceFormatter:fmtP}});

@@ -1,5 +1,5 @@
-const CACHE = 'fcalc-v159b-0caa239c';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
+const CACHE = 'fcalc-v159d-98de1691';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg', './assets/Vazirmatn.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -55,6 +55,12 @@ function plantedEdgeTest({n=400,edge=0.25,seed=7}={}){let s=seed;const rnd=()=>{
   const keys=Array.from({length:n},(_,i)=>Math.floor(i/5));const noise=Array.from({length:n},()=>gauss());const planted=noise.map(x=>x+edge);const fake=Array.from({length:8},(_,j)=>({id:'noise'+j,rs:Array.from({length:n},()=>gauss()),keys}));
   const res=fdrVariants([{id:'planted',rs:planted,keys},{id:'noise0',rs:noise,keys},...fake],{q:0.1});
   const ok=res.approved.includes('planted')&&res.approved.filter(x=>x!=='planted').length<=1;return {ok,approved:res.approved,rows:res.rows.map(r=>({id:r.id,t:+r.t.toFixed(2),p:+r.p.toFixed(4)}))};}
-const api={nelderMead,garch11,garchForecast,garchSigmaSeries,garchStop,tStat,clusteredT,pFromT,bhSelect,fdrVariants,kellyBinary,kellyCont,kellyFromTrades,plantedEdgeTest};
+/* v159.3 #370 — OHLC volatility estimators (Sinclair, "Volatility Trading"): per-bar variance over a window of n bars, returned as σ per bar (not annualised).
+   parkinson: range-based (ignores drift & gaps); garmanKlass: adds open/close; yangZhang: handles overnight gaps + drift (k=0.34/(1.34+(n+1)/(n-1))). Inputs: array of {o,h,l,c}. */
+function volParkinson(k,n=20){const out=new Array(k.length).fill(null);for(let i=n-1;i<k.length;i++){let s=0;for(let j=i-n+1;j<=i;j++){const r=Math.log(k[j].h/k[j].l);s+=r*r;}out[i]=Math.sqrt(s/(4*Math.LN2*n));}return out;}
+function volGarmanKlass(k,n=20){const out=new Array(k.length).fill(null);for(let i=n-1;i<k.length;i++){let s=0;for(let j=i-n+1;j<=i;j++){const hl=Math.log(k[j].h/k[j].l),co=Math.log(k[j].c/k[j].o);s+=0.5*hl*hl-(2*Math.LN2-1)*co*co;}out[i]=Math.sqrt(Math.max(0,s/n));}return out;}
+function volYangZhang(k,n=20){const out=new Array(k.length).fill(null);if(k.length<n+1)return out;const kk=0.34/(1.34+(n+1)/(n-1));for(let i=n;i<k.length;i++){let so=0,sc=0,srs=0,mo=0,mc=0;const O=[],C=[];for(let j=i-n+1;j<=i;j++){const o=Math.log(k[j].o/k[j-1].c),c=Math.log(k[j].c/k[j].o);O.push(o);C.push(c);mo+=o;mc+=c;const u=Math.log(k[j].h/k[j].o),d=Math.log(k[j].l/k[j].o);srs+=u*(u-c)+d*(d-c);}mo/=n;mc/=n;O.forEach(o=>so+=(o-mo)*(o-mo));C.forEach(c=>sc+=(c-mc)*(c-mc));so/=(n-1);sc/=(n-1);srs/=n;out[i]=Math.sqrt(Math.max(0,so+kk*sc+(1-kk)*srs));}return out;}
+const pctRank=(arr,i,look=100)=>{const h=arr.slice(Math.max(0,i-look),i+1).filter(x=>x!=null);if(!h.length||arr[i]==null)return null;return Math.round(100*h.filter(x=>x<=arr[i]).length/h.length);};
+const api={volParkinson,volGarmanKlass,volYangZhang,pctRank,nelderMead,garch11,garchForecast,garchSigmaSeries,garchStop,tStat,clusteredT,pFromT,bhSelect,fdrVariants,kellyBinary,kellyCont,kellyFromTrades,plantedEdgeTest};
 if(typeof window!=='undefined')window.quant=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

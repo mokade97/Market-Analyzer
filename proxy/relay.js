@@ -7,6 +7,27 @@ const PORT = +process.env.RELAY_PORT || 8788;
 const ALLOW = ['futures.ourbit.com', 'api.ourbit.com', 'www.okx.com', 'api.bybit.com', 'api.bitget.com', 'api.gateio.ws', 'fapi.binance.com'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
 const cache = new Map(); // url -> {t, status, type, body}
+
+/* v159.3 #372 — read-only OKX account sync for the journal. Keys live ONLY in /opt/ma-relay/okx.env on the VPS
+   (OKX_KEY, OKX_SECRET, OKX_PASS, SYNC_TOKEN). Dependency-free OKX v5 signing (HMAC-SHA256 of ts+method+path, base64).
+   GET /okx/sync?token=<SYNC_TOKEN>&days=30 → { positions:[closed swap positions], funding:[bills type 8] }  — never writes, never exposes keys. */
+const fs = require('fs');
+function okxEnv() { try { const o = {}; fs.readFileSync(process.env.OKX_ENV || '/opt/ma-relay/okx.env', 'utf8').split(/\r?\n/).forEach(l => { const m = /^\s*([A-Z_]+)\s*=\s*(.*)\s*$/.exec(l); if (m) o[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); return o; } catch (e) { return {}; } }
+function okxGet(env, path) { return new Promise((ok, no) => { const ts = new Date().toISOString(); const sign = crypto.createHmac('sha256', env.OKX_SECRET).update(ts + 'GET' + path).digest('base64');
+  const rq = https.request({ hostname: 'www.okx.com', path, method: 'GET', headers: { 'OK-ACCESS-KEY': env.OKX_KEY, 'OK-ACCESS-SIGN': sign, 'OK-ACCESS-TIMESTAMP': ts, 'OK-ACCESS-PASSPHRASE': env.OKX_PASS, 'Content-Type': 'application/json' }, timeout: 15000 }, r => { let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); j.code === '0' ? ok(j.data || []) : no(new Error('okx ' + j.code + ' ' + (j.msg || ''))); } catch (e) { no(new Error('okx bad json ' + r.statusCode)); } }); });
+  rq.on('error', no); rq.on('timeout', () => rq.destroy(new Error('okx timeout'))); rq.end(); }); }
+let okxBusy = false;
+async function okxSync(q, res) {
+  const env = okxEnv(); if (!env.OKX_KEY || !env.OKX_SECRET || !env.OKX_PASS) return send(res, 503, JSON.stringify({ error: 'okx.env not configured on the relay' }), 'application/json');
+  if (!env.SYNC_TOKEN || q.searchParams.get('token') !== env.SYNC_TOKEN) return send(res, 401, JSON.stringify({ error: 'bad token' }), 'application/json');
+  if (okxBusy) return send(res, 429, JSON.stringify({ error: 'busy' }), 'application/json'); okxBusy = true;
+  try { const days = Math.min(90, Math.max(1, +q.searchParams.get('days') || 30)); const after = Date.now() - days * 864e5;
+    const pos = await okxGet(env, `/api/v5/account/positions-history?instType=SWAP&limit=100&begin=${after}`);
+    const positions = pos.map(p => ({ id: 'okx-' + p.posId + '-' + p.uTime, inst: p.instId, symbol: String(p.instId).replace(/-SWAP$/, '').replace('-', ''), dir: p.direction === 'long' ? 'LONG' : p.direction === 'short' ? 'SHORT' : (+p.realizedPnl >= 0 ? 'LONG' : 'SHORT'), openTs: +p.cTime, closeTs: +p.uTime, entry: +p.openAvgPx, exit: +p.closeAvgPx, lev: +p.lever, pnl: +p.realizedPnl, pnlRatio: +p.pnlRatio, fee: +p.fee, funding: +p.fundingFee, closeType: p.type, mgnMode: p.mgnMode, openMaxPos: +p.openMaxPos }));
+    let funding = []; try { const bills = await okxGet(env, `/api/v5/account/bills?instType=SWAP&type=8&limit=100&begin=${after}`); funding = bills.map(b => ({ ts: +b.ts, inst: b.instId, amt: +b.pnl || +b.balChg, ccy: b.ccy })); } catch (e) { funding = { error: e.message }; }
+    send(res, 200, JSON.stringify({ ok: true, days, positions, funding, at: new Date().toISOString() }), 'application/json');
+  } catch (e) { send(res, 502, JSON.stringify({ error: e.message }), 'application/json'); } finally { okxBusy = false; }
+}
 function send(res, status, body, type) { res.writeHead(status, { ...CORS, 'Content-Type': type || 'text/plain' }); res.end(body); }
 
 /* v152 #242b: websocket bridge for Ourbit-only symbols —  wss://<relay>/ws?sym=BTC_USDT&tf=1H  → wss://futures.ourbit.com/edge sub.kline.
@@ -34,7 +55,8 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, '');
   if (req.method !== 'GET') return send(res, 405, 'GET only');
   const q = new URL(req.url, 'http://x');
-  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size }), 'application/json');
+  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, okx: !!okxEnv().OKX_KEY }), 'application/json');
+  if (q.pathname === '/okx/sync') return okxSync(q, res);
   let t; try { t = new URL(q.searchParams.get('u')); } catch (e) { return send(res, 400, 'bad u'); }
   if (t.protocol !== 'https:' || !ALLOW.includes(t.hostname) || /private|account|order|withdraw|asset\//i.test(t.pathname)) return send(res, 403, 'not allowed');
   const key = t.toString(), c = cache.get(key);

@@ -109,6 +109,16 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
+<ul>
+<li><b>#366 سنجش آماری بک‌تست</b> — <code>bt5y/significance.py</code>: Deflated Sharpe، احتمال overfit (CSCV/PBO)، هزینهٔ سر‌به‌سر، چک lookahead → <code>bt5y/SIGNIFICANCE.md</code>. نتیجهٔ اول: هیچ واریانتی (حتی ATOM 1D با +0.35R) بعد از کسر ۹۷ آزمون از DSR≥0.95 عبور نمی‌کند؛ PBO=0 ولی پنجره‌ها هم‌پوشان‌اند → holdout واقعی لازم است.</li>
+<li><b>#367 چک‌لیست اعتبارسنجی</b> — <code>bt5y/VARIANTS.md</code>: ثبت همهٔ واریانت‌های امتحان‌شده، holdout منجمد ۲۰۲۶-۰۶ تا ۲۰۲۶-۱۱، یادداشت survivorship و snapshot داده.</li>
+<li><b>#368 سیاست‌های خروج</b> — در موتور Lens و استودیوی بک‌تست: <b>توقف زمانی</b> (اگر تا N کندل به 1R نرسید ببند)، <b>توقف نوسانی</b> (کندل مخالف &gt; k×ATR)، <b>توقف با سیگنال مخالف</b>؛ در استودیو دو فیلد جدید، خروجی‌ها TS/VS در آمار «time/flip» حساب می‌شوند.</li>
+<li><b>#369 سقف همبستگی</b> (ربات): نمادهای یک خوشه (btc / eth / sol-meme / metal) در یک جهت یک بودجهٔ ریسک مشترک دارند: <code>clusterMaxR</code> = 2R باز؛ عبور → <code>ALERT_ONLY_CLUSTER</code>.</li>
+<li><b>#370 استیمیتورهای نوسان</b> (Sinclair): Parkinson / Garman-Klass / <b>Yang-Zhang</b> در <code>quant.js</code>؛ پکت Lens حالا <code>volatility.yz_percentile</code> دارد و رژیم HIGH_VOLATILITY با صدک ATR ≥85 <i>یا</i> صدک Yang-Zhang ≥90 فعال می‌شود.</li>
+<li><b>#371 فونت وزیر</b> — Vazirmatn (وزن متغیر) داخل <code>assets/</code> و در کش آفلاین؛ به دکمه‌ها/ورودی‌ها/جدول‌ها/تولتیپ چارت هم اعمال شد؛ اعداد با tabular figures.</li>
+<li><b>#372 همگام‌سازی OKX → ژورنال</b> — ریله مسیر <code>/okx/sync</code> با امضای OKX v5 (بدون وابستگی) دارد؛ کلیدها فقط در <code>/opt/ma-relay/okx.env</code> روی سرور. در ژورنال دکمهٔ «⬇️ همگام‌سازی با OKX»: پوزیشن‌های بستهٔ ۳۰ روز با PnL خالص (کارمزد+فاندینگ) وارد می‌شوند، R = PnL ÷ (موجودی × درصد ریسک).</li>
+</ul>
 <h3>🆕 v159.2 — تب صرافی</h3>
 <ul><li>در صفحهٔ 🏦 صرافی سه زیرتب: <b>صرافی مجازی</b> (قبلی)، <b>Ourbit</b> و <b>OKX</b>. صرافی‌ها اجازهٔ نمایش داخل iframe نمی‌دهند، پس دکمه‌ها صرافی را در یک پنجرهٔ ثابت (برای هر صرافی یکی) باز می‌کنند که با هر کلیک همان پنجره جلو می‌آید؛ نماد از چارت فعلی گرفته می‌شود و میان‌برهای فیوچرز/اسپات/دارایی‌ها/سفارش‌ها/کلید API دارد.</li></ul>
 <h3>🆕 v158 — #357–#362 (برداشت از بازبینی چارچوب‌های Claude/ChatGPT)</h3>
@@ -435,6 +445,16 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
+<ul>
+<li><b>#366 backtest significance</b> — <code>bt5y/significance.py</code>: Deflated Sharpe, CSCV probability of overfitting, breakeven cost, lookahead check → <code>bt5y/SIGNIFICANCE.md</code>. First result: no variant (not even ATOM 1D at +0.35R) clears DSR≥0.95 after a 97-trial haircut; PBO=0 but windows overlap → a real holdout is needed.</li>
+<li><b>#367 validation checklist</b> — <code>bt5y/VARIANTS.md</code>: every tried variant, frozen holdout 2026-06→2026-11, survivorship note, data snapshot.</li>
+<li><b>#368 exit policies</b> — Lens engine + Studio: <b>time-stop</b> (close if no 1R within N bars), <b>vol-stop</b> (adverse bar &gt; k×ATR), <b>reverse-signal stop</b>; two new Studio fields, TS/VS exits counted under "time/flip".</li>
+<li><b>#369 correlation cap</b> (bot): symbols of one cluster (btc / eth / sol-meme / metal) in one direction share a risk budget: <code>clusterMaxR</code> = 2R open; breach → <code>ALERT_ONLY_CLUSTER</code>.</li>
+<li><b>#370 volatility estimators</b> (Sinclair): Parkinson / Garman-Klass / <b>Yang-Zhang</b> in <code>quant.js</code>; the Lens packet carries <code>volatility.yz_percentile</code> and HIGH_VOLATILITY triggers at ATR pct ≥85 <i>or</i> Yang-Zhang pct ≥90.</li>
+<li><b>#371 Vazir font</b> — variable Vazirmatn self-hosted in <code>assets/</code>, in the offline cache, forced onto buttons/inputs/tables/chart tooltips; tabular figures for numbers.</li>
+<li><b>#372 OKX → journal sync</b> — relay route <code>/okx/sync</code> with dependency-free OKX v5 signing; keys only in <code>/opt/ma-relay/okx.env</code> on the server. Journal button "⬇️ Sync with OKX": closed positions of the last 30 days with net PnL (fees+funding), R = PnL ÷ (balance × risk %).</li>
+</ul>
 <h3>🆕 v159.2 — Exchange tab</h3>
 <ul><li>The 🏦 exchange page now has three sub-tabs: <b>Paper exchange</b> (as before), <b>Ourbit</b> and <b>OKX</b>. Exchanges refuse iframes, so the buttons open the exchange in a named window (one per exchange) that is re-used on every click; the symbol follows the current chart, with shortcuts for futures/spot/assets/orders/API keys.</li></ul>
 <h3>🆕 v158 — #357–#362 (take-aways from the Claude/ChatGPT framework review)</h3>
