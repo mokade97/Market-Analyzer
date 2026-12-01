@@ -1,11 +1,11 @@
 # TODO — Market Analyzer / Lens-Bot
-_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#357**._
+_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#360**._
 
 ## 0. Dashboard (read this first)
 Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
 Rule: every educational link → numbered item here (or `ext:` line) **and** ≤2-sentence rule in the AI skill playbook; push both repos in one go.
 
-### A. Ready to implement (🔧) — v156 SHIPPED all rows below except Part B (still collecting samples); #347–#350 closed in v157
+### A. Ready to implement (🔧) — v156 SHIPPED #339–#346; #347–#350 closed in v157; NEW 2026-12-01 (from Claude/ChatGPT framework review): #357–#359
 | # | Item | Where | Size | Depends on |
 |---|------|-------|------|-----------|
 | 341 | Act on 5-year Monte Carlo: 1H setups only as timing under 1D bias; up-weight 1D small/mid caps + gold; CRT T1 partial as the reliable concept; exclude LTC & intraday metals | lens-bot engine.js (signal gate), src/lens.js (scores), screener scoreRow | M | bt5y/REPORT_partA.md |
@@ -15,6 +15,9 @@ Rule: every educational link → numbered item here (or `ext:` line) **and** ≤
 | 345 | Rectangle-continuation detector (≥3 flat touches, close+retest, target = height) → screener preset `rect` + Lens event | src/screener.js PRESETS, lens.js | S | EQH/EQL (have) |
 | 346 | Session split of R (Asia/London/NY, trailing 4 w) in journal + bot stats; suggest dropping a session at n≥15 & avgR<−0.1 | journal2.js, botui.js, bot.js stats | S | journal timestamps (have) |
 | 339 | Per-concept confidence multiplier from multi-symbol robustness panel (ROBUST 1.0× / UNSTABLE 0.7× / NO_EDGE 0.5×) | bot.js | S | a week of v149 panel data (available now) |
+| 357 | Confidence calibration: reliability bins + Brier score of Lens score / setup grade vs realised outcome (ledger + shadow); show 'score X ≈ Y% hit' in botui stats; flag over-confident buckets | bot.js stats, botui.js, journal2.js | M | ≥~60 closed ledger/shadow trades |
+| 358 | Written strategy acceptance rule in tradedesk/skill + Backtest Studio badge: OOS PF>1.3, maxDD<20%, n≥150, avgR sign stable at ±20% params, cost ×1.5 still ≥0; else label RESEARCH | src/tradedesk, backtest.js, skill.txt | S | — |
+| 359 | Live-vs-backtest drift kill-switch: rolling 30-trade avgR < backtest mean − 2σ (or PF<0.8) → auto-pause bot signals for that concept/TF, require manual resume; log reason | bot.js, botui.js | M | #339 panel + ledger |
 | — | Part B of the AI-skill backtest: aggregator → bt5y/REPORT_partB.md (AI vs engine R, agreement, gate counterfactual) | bt5y/ | S | ≥~100 samples (23 so far; 20 req/day/model on free tier) |
 
 ### B. Waiting for live data (⏳) — review dates
