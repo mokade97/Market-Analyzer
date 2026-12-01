@@ -1,5 +1,5 @@
 # TODO — Market Analyzer / Lens-Bot
-_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#363**._
+_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#365**._
 
 ## 0. Dashboard (read this first)
 Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
@@ -471,4 +471,7 @@ Parked items from the previous list are now all applied; the list is empty.
 - ext: 2026-12-01 batch 2 — videos (MSS+FVG entry model ×2, CRT+TBS, gap types talk, EURUSD recap, promo) no text; ERL→IRL universal model & analysis<confirmation<execution went to the playbook only; TASI Volume Profile infographic (POC/VAH/VAL/HVN/LVN) already covered (v126 value-area rules); discipline quote and live-application chart not engine items.
 - [x] #355 (v156) (2026-12-01 X batch 3) Divergence type classifier (regular / hidden / exaggerated) for RSI, MACD and CVD in lens packet (`div.type`, `div.side`), feeding the playbook rule; chart marker label with type.
 - [x] #356 (v156) Setup grade A/B/C from the three-factor checklist (HTF sweep × session window × CISD) exposed as `setup.grade` in Lens + bot signal text; size multiplier A 1.0 / B 0.6 / C 0.4 (already the tradedesk convention).
+- [x] #364 (v158.1) (2026-12-01 X batch 4, mybookmojo) Rising/Falling Three Methods 5-bar continuation in screener candlePattern ('3-Methods▲/▼', strict: 5th close beyond first counter-candle open) + playbook rule.
+- [ ] #363 (2026-12-01 X batch 4, DeFiTracer) 'origin pullback vs post-break OB': tag in smc_zones which of the two candidate levels is still unfilled (last pullback swing before `last_bos` vs first OB after it) → `entry_level.preferred` in packet + chip; playbook rule already added. Size S; depends on smcZones (have).
+- ext: 2026-12-01 batch 4 — CRT_femme IRL/ERL video → covered (#344 draw-chain + ERL→IRL→ERL rule); AneesTrades XAU 1H CRT (4H 01:00 expansion / 1H FVG key level + 00:00 CR-low purge / 1m model #1 AMD) → covered by CRT timing + entry-object rules (#342); 'master time frame' video (BedaKakuru) — no text, generic; Arabic 'indicator before or after the event' → playbook rule (anti-repaint '~' already in app).
 - ext: 2026-12-01 batch 3 — FVG third-candle video (Liquidity_Thry) already covered by playbook rule (v150 era) incl. IFVG/breakaway; CRT 3-step (Arabic, SheirkoTrading) → playbook only; MMAacadmy 'CIC chapter 2' mentorship leak video — no text, not retrievable; NQ London 'A' setup recap → rule + #356.

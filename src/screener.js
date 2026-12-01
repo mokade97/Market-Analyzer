@@ -236,7 +236,12 @@ function candlePattern(k){const out=[];const a=k[k.length-2],b=k[k.length-1];con
   if(b.c<b.o&&a.c>a.o&&b.o>=a.c&&b.c<=a.o&&body(b)>body(a))out.push({l:'Engulfing▼',c:'s'});
   const lw=Math.min(b.o,b.c)-b.l,uw=b.h-Math.max(b.o,b.c);
   if(lw>2*body(b)&&uw<body(b))out.push({l:'Pin bar▲',c:'b'});if(uw>2*body(b)&&lw<body(b))out.push({l:'Pin bar▼',c:'s'});
-  if(body(b)<0.1*rng(b))out.push({l:'Doji',c:'n'});return out;}
+  if(body(b)<0.1*rng(b))out.push({l:'Doji',c:'n'});
+  /* v158.1 #364 Rising / Falling Three Methods (5 bars): big trend candle, 3 small counter-candles held inside its range, 5th candle closes beyond the FIRST counter-candle's open (the strict version) and beyond bar-1's close */
+  if(k.length>=5){const w=k.slice(-5);const [c1,c2,c3,c4,c5]=w;const mids=[c2,c3,c4];const smallIn=mids.every(x=>body(x)<0.6*body(c1)&&x.h<=c1.h+0.1*rng(c1)&&x.l>=c1.l-0.1*rng(c1));
+    if(smallIn&&c1.c>c1.o&&mids.every(x=>x.c<x.o)&&c5.c>c5.o&&c5.c>c2.o&&c5.c>c1.c)out.push({l:'3-Methods▲',c:'b'});
+    if(smallIn&&c1.c<c1.o&&mids.every(x=>x.c>x.o)&&c5.c<c5.o&&c5.c<c2.o&&c5.c<c1.c)out.push({l:'3-Methods▼',c:'s'});}
+  return out;}
 
 /* ---------- custom symbol (any coin on TradingView) ---------- */
 const TV_EXCH=['BINANCE','BYBIT','OKX','BITGET','MEXC','GATEIO','KUCOIN','HTX','BINGX','COINEX'];
