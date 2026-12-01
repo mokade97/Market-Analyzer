@@ -69,7 +69,7 @@ function wsUpgrade(req, sock) {
       → GET /funding/hist?sym=BTC_USDT&days=30 → {sym, rows:[[t,rate]...]}  (Ourbit has no public funding history; this builds our own).
    2) Cloud alerts (mkt-alerts pattern): the app pushes its price/funding rules; the relay checks the Ourbit ticker every 2 min and notifies via
       Telegram and/or ntfy.sh even while the app is closed. GET /alerts/set?token=&d=<base64url JSON {tg:{token,chat},ntfy,rules:[{id,sym,kind:above|below|fundAbove|fundBelow,v,note}]}>
-      GET /alerts/get?token= → {rules, fired, lastCheck}. v160.4: rules may also be {kind:'lens',sym,tf,v:minScore,side} → engine.js on the relay (see 2b). One-shot: a rule fires once, then is marked.
+      GET /alerts/get?token= → {rules, fired, lastCheck}. GET /listings/new → recent Ourbit listings (v160.5). v160.4: rules may also be {kind:'lens',sym,tf,v:minScore,side} → engine.js on the relay (see 2b). One-shot: a rule fires once, then is marked.
    3) Macro: GET /macro/cot → CFTC legacy COT (Socrata, no key) for gold/silver/oil/EUR/JPY/BTC/ES/NQ: net speculative position, weekly change, 52-week percentile. 6-hour cache. */
 const path = require('path');
 const DATA_DIR = process.env.RELAY_DATA || '/opt/ma-relay/data';
@@ -111,6 +111,15 @@ async function lensTick() { if (!LENS) return; const rules = AL.rules.filter(r =
       else if (!hit && r.active) r.active = false; await new Promise(ok => setTimeout(ok, 400)); } catch (e) { console.error('lens tick', r.sym, e.message); } }
   if (dirty) alSave(); }
 setInterval(lensTick, 5 * 60e3); setTimeout(lensTick, 12e3);
+/* --- 2c) v160.5 new-listing monitor (Crypto Pump Scanner idea): diff Ourbit's contract list every 10 min; new perps → notify + GET /listings/new --- */
+const LIST_FILE = path.join(DATA_DIR, 'listings.json'); let LIST = { known: [], seeded: false, recent: [], lastCheck: 0 };
+try { LIST = Object.assign(LIST, JSON.parse(fs.readFileSync(LIST_FILE, 'utf8'))); } catch (e) { }
+function listingsDiff(known, now) { /* pure: previous symbol list + current list → {added, removed} */ const K = new Set(known || []), N = new Set(now || []); return { added: [...N].filter(s => !K.has(s)), removed: [...K].filter(s => !N.has(s)) }; }
+async function listingsTick() { try { const j = await jget('https://futures.ourbit.com/api/v1/contract/detail'); const rows = ((j && j.data) || []).filter(x => x && x.symbol && /_USDT$/.test(x.symbol)); if (rows.length < 100) return; const now = rows.map(x => x.symbol); const t = Date.now();
+    if (!LIST.seeded) { LIST.known = now; LIST.seeded = true; LIST.lastCheck = t; fs.writeFileSync(LIST_FILE, JSON.stringify(LIST)); return; }
+    const d = listingsDiff(LIST.known, now); if (d.added.length && d.added.length <= 25) { const meta = {}; rows.forEach(x => { if (d.added.includes(x.symbol)) meta[x.symbol] = { lev: x.maxLeverage, base: x.baseCoin }; }); d.added.forEach(s => LIST.recent.unshift({ sym: s, t, lev: meta[s] && meta[s].lev })); LIST.recent = LIST.recent.slice(0, 50); try { await notify('🆕 Ourbit new listing: ' + d.added.map(s => s.replace('_USDT', '') + (meta[s] && meta[s].lev ? ' (' + meta[s].lev + 'x)' : '')).join(', ') + '\nDay-one perps: thin book, funding spikes, no history — observe, do not chase.'); } catch (e) { } }
+    LIST.known = now; LIST.lastCheck = t; fs.writeFileSync(LIST_FILE, JSON.stringify(LIST)); } catch (e) { console.error('listings tick', e.message); } }
+setInterval(listingsTick, 10 * 60e3); setTimeout(listingsTick, 20e3);
 /* --- 3) COT --- */
 const COT_MK = { GOLD: 'GOLD - COMMODITY EXCHANGE INC.', SILVER: 'SILVER - COMMODITY EXCHANGE INC.', WTI: 'WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE', EUR: 'EURO FX - CHICAGO MERCANTILE EXCHANGE', JPY: 'JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE', BTC: 'BITCOIN - CHICAGO MERCANTILE EXCHANGE', ES: 'E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE', NQ: 'NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE', DXY: 'USD INDEX - ICE FUTURES U.S.' };
 let cotCache = { t: 0, data: null };
@@ -146,6 +155,7 @@ setInterval(flowSave, 5 * 60e3); setTimeout(flowConnect, 3000);
 setInterval(fundingTick, 60e3); setInterval(alertsTick, 120e3); setTimeout(fundingTick, 5e3); setTimeout(alertsTick, 8e3);
 function v160Routes(q, res) {
   const json = o => send(res, 200, JSON.stringify(o), 'application/json');
+  if (q.pathname === '/listings/new') return json({ known: LIST.known.length, lastCheck: LIST.lastCheck, recent: LIST.recent.slice(0, +q.searchParams.get('n') || 20) });
   if (q.pathname === '/funding/hist') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/USDT$/, '_USDT').replace('__', '_'); const days = Math.min(90, +q.searchParams.get('days') || 30); return json({ sym, rows: fundingHist(sym, days) }); }
   if (q.pathname === '/flow/cvd') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/[-:]/g, '').replace(/_?USDT$/, '') + '_USDT'; const tf = [1, 5, 15, 60].includes(+q.searchParams.get('tf')) ? +q.searchParams.get('tf') : 5; const bars = Math.min(1440, +q.searchParams.get('bars') || 120); flowWatch(sym); return json({ sym, tf, ws: !!(FLOW.ws && FLOW.ws.readyState === 1), watching: Object.keys(FLOW.watch).length, stats: flowStats(sym), bars: flowAgg(sym, tf, bars) }); }
   if (q.pathname === '/ir/market') { irMarket().then(json).catch(e => send(res, 502, JSON.stringify({ error: e.message }), 'application/json')); return true; }
@@ -159,7 +169,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, '');
   if (req.method !== 'GET') return send(res, 405, 'GET only');
   const q = new URL(req.url, 'http://x');
-  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, v: 160.4, lens: !!LENS, flow: Object.keys(FLOW.mins).length, alerts: AL.rules.length, okx: !!okxEnv().OKX_KEY, ourbit: !!okxEnv().OURBIT_KEY }), 'application/json');
+  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, v: 160.5, lens: !!LENS, flow: Object.keys(FLOW.mins).length, alerts: AL.rules.length, okx: !!okxEnv().OKX_KEY, ourbit: !!okxEnv().OURBIT_KEY }), 'application/json');
   if (q.pathname === '/okx/sync') return okxSync(q, res);
   if (v160Routes(q, res) !== false) return;
   let t; try { t = new URL(q.searchParams.get('u')); } catch (e) { return send(res, 400, 'bad u'); }

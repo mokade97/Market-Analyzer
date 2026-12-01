@@ -383,7 +383,8 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
   </div>
 </div>
 <div class="page" id="page-tools">
-  <div class="card" id="flowLiveCard"></div>
+  <div class="card" id="newListCard" style="display:none"></div>
+<div class="card" id="flowLiveCard"></div>
   <div class="card" id="awCard">
     <h2 data-i="awTitle">📡 پایش خودکار واچ‌لیست + هشدار (بدون معامله‌ی خودکار)</h2>
     <div class="hint" data-i="awHint">هر چند دقیقه نمادهای واچ‌لیست (★ اسکرینر) و نمادهای دستی زیر با موتور Lens اسکن می‌شوند؛ اگر امتیاز لانگ/شورت به حد آستانه برسد، نوتیفیکیشن و رکورد در فهرست زیر ثبت می‌شود. فقط وقتی اپ باز (یا در پس‌زمینه‌ی مرورگر) باشد کار می‌کند.</div>
@@ -465,6 +466,7 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
       <div id="flowBody"></div>
     </details>
     <details class="op" id="irBox" style="margin:8px 0"><summary id="irTitle">🇮🇷 بازار داخلی (دلار · تتر · طلا · سکه · حباب)</summary><div class="btns" style="margin:6px 0"><button class="ghost" id="irBtn">⟳</button></div><div id="irBody"></div></details>
+    <details class="op" id="farbBox" style="margin:8px 0"><summary id="farbTitle">⚖️ فاندینگ بین صرافی‌ها (آربیتراژ)</summary><div class="btns" style="margin:6px 0;align-items:center;gap:6px"><input type="text" id="farbSym" placeholder="BTC" style="width:90px;direction:ltr" autocomplete="off"><button class="ghost" id="farbBtn">⟳</button></div><div id="farbBody"></div></details>
     <details class="op" id="cotBox" style="margin:8px 0"><summary id="cotTitle">🏛 موقعیت‌گیری COT (CFTC) + فاندینگ Ourbit</summary><div class="btns" style="margin:6px 0"><button class="ghost" id="cotBtn">⟳</button></div><div id="cotBody"></div></details>
     <div style="display:flex;gap:6px;margin:0 0 8px;align-items:stretch"><select id="mkQuick" style="flex:1;min-width:0;background:var(--card2);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:12px 9px;font-size:14px"><option value="" data-i="mkQsel">سؤال آماده…</option><option value="mkQ1">📊 وضعیت کلی بازار</option><option value="mkQ2">₿ دامیننس BTC/USDT</option><option value="mkQ3">🥇 طلا و نقره</option><option value="mkQ4">🏛 ماکرو و فد</option><option value="mkQ5">📰 اخبار مهم امروز</option></select><button class="primary" id="mkQuickGo" style="padding:0 16px;border:0;border-radius:10px;font-weight:700;font-family:inherit;align-self:stretch;min-height:44px">➤</button></div>
     <div id="mkLog" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px"></div>
@@ -1154,6 +1156,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 <script src="learn_data4.js"></script>
 <script src="learn_data5.js"></script>
 <script src="learn_data6.js"></script>
+<script src="learn_data7.js"></script>
 <script src="learn_full1.js"></script>
 <script src="learn_full2.js"></script>
 <script src="learn_full3.js"></script>
