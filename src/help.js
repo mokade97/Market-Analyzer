@@ -4,7 +4,7 @@ const H={fa:{},en:{}};
 const L=(a)=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const S=(t)=>'<h3>'+t+'</h3>';
 /* ---------------- FA ---------------- */
-H.fa.calc=`
+H.fa.calc=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: کارمزد، MMR/لیکوئید، چند حد سود و سقف ریسک روزانه به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('🧮 ماشین‌حساب پوزیشن چیست؟')}
 <p>اندازه‌ی پوزیشن، مارجین و اهرم را طوری محاسبه می‌کند که اگر حد ضرر بخورد، دقیقاً به اندازه‌ی «ضرر مجاز» شما از دست برود — نه بیشتر.</p>
 ${S('ورودی‌ها')}
@@ -33,7 +33,7 @@ ${L(['<b>🛡 چک ریسک قبل از ورود</b>: ۸ کنترل خودکار
 <p class="hint">ورودی‌ها به‌صورت خودکار ذخیره می‌شوند. از تب «تحلیل چارت»، «اسکرینر» و «ابزارها ← طرح معامله» می‌توان اعداد را مستقیم به این‌جا فرستاد.</p>
 <h3>🆕 v129 — کارت نیم‌کِلی</h3><p>اگر ≥۱۰ معاملهٔ بسته در ژورنال/لجر داشته باشید، زیر نتایج کارت «کِلی» می‌آید: کسر کِلی از توزیع R واقعی شما، نیم‌کِلی پیشنهادی و مقایسه با درصد ریسک فعلی (هشدار اگر بالاتر از نیم‌کِلی هستید). با نمونهٔ کم، عدد نویزی است — فقط به‌عنوان سقف نگاه کنید.</p>`;
 
-H.fa.chart=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
+H.fa.chart=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: گزینهٔ «تحلیل چندتایم‌فریمی» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p><p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
 
 ${S('🖼 تحلیل تصویر چارت با Gemini')}
 <p>یک اسکرین‌شات از چارت (TradingView، صرافی، هر جایی) بدهید تا تحلیل‌گر ارشد، تحلیل چندتایم‌فریمی عددی تحویل دهد.</p>
@@ -57,7 +57,7 @@ ${L(['<b>ارسال به ماشین‌حساب</b>: ورود/SL/TP پیشنها�
 '<b>وضعیت ستاپ</b> (زیر نتیجه): اپ قیمت لحظه‌ای را با ناحیه‌ی ورود مقایسه می‌کند: ✅ قابل ورود، ⚠️ دور شده، ⛔ از TP1 رد شده یا SL خورده.'])}
 <p class="hint">تحلیل تصویر، احتمال است نه قطعیت. همیشه با «چک ریسک» و Lens (تب ابزارها) تطبیق دهید.</p>`;
 
-H.fa.screener=`
+H.fa.screener=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: «منبع داده» و «آدرس ریله» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('🔎 اسکرینر روند (۱ روزه + ۴ ساعته)')}
 <p>بازار فیوچرز را از دیتای TradingView اسکن می‌کند و کوین‌هایی را که در هر دو تایم‌فریم روزانه و ۴ساعته هم‌جهت و پرقدرت هستند بالا می‌آورد.</p>
 ${S('گزینه‌ها')}
@@ -81,7 +81,7 @@ ${L(['<b>تایم‌فریم چارت</b> (پیش‌فرض 4H) و چارت کن�
 <p class="hint">اسکرینر «کاندید» می‌دهد نه سیگنال؛ هر کاندید را در تب چارت و با Lens بررسی کنید.</p>
 <h3>🆕 v129 — اسکن چندنمادی</h3><p><b>کف یونیورس</b>: «حداقل حجم دلاری (میانگین ۲۰)» و «حداقل ATR٪» نمادهای بی‌حرکت/کم‌عمق را قبل از اسکن حذف می‌کند. <b>🧭 همهٔ اسکن‌ها</b>: داشبورد کارتی — هر پریست یک هدر رنگی با تعداد نتیجه و ردیف نمادها با Δ٪.</p>`;
 
-H.fa.tv=`
+H.fa.tv=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: پس‌زمینهٔ چارت به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('📈 تب چارت (صفحه‌ی اصلی)')}
 ${L(['<b>نماد</b>: تایپ کنید (BTCUSDT یا فقط BTC) یا با دکمه‌ی <b>▾</b> فهرست کامل را باز کنید: جست‌وجو، ⭐ اخیر، 🥇 فلزات (طلا/نقره/پلاتین/PAXG)، 🪙 ۱۵۰ رمزارز برتر بر اساس حجم با تغییر ۲۴ساعته (فارکس فقط در ربات پایش می‌شود). <b>صرافی</b> و <b>تایم‌فریم</b> (15m تا 1W، پیش‌فرض 4H) را انتخاب و <b>نمایش</b> را بزنید.',
 '<b>⛶</b> (کنار نمایش): تمام‌صفحه‌ی افقی؛ با دکمه‌ی ✕ بالای چارت خارج شوید.',
@@ -109,6 +109,7 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.7 — تنظیمات هر تب پشت ⚙</h3><ul><li>هر تبی که تنظیم داخلی داشت (ماشین‌حساب، تحلیل تصویر، اسکرینر، چارت، ابزارها، بازار AI، ژورنال) حالا دکمهٔ ⚙ کنار «?» دارد و تنظیماتش داخل یک کشو جمع شده؛ شماره‌های TODO از عنوان‌های ربات/بک‌تست/ژورنال حذف شدند. یکپارچه‌سازی کامل تنظیمات در مرحلهٔ بعد.</li></ul>
 <h3>🆕 v159.6 — Ourbit منبع اصلی داده</h3>
 <ul><li>منبع دادهٔ پیش‌فرض = <b>Ourbit</b> (صرافی شما) و زنجیرهٔ پشتیبان OKX → Bitget → Gate → Bybit → Binance؛ همهٔ بخش‌ها (چارت، اسکرینر، Lens، هشدارها، صرافی مجازی، بازبینی) از همین زنجیره (klinesAny/metaAny) می‌خوانند. کندل‌های Ourbit حالا صفحه‌بندی می‌شوند (تا ۱۲۰۰۰ کندل) تا استودیو/Lens با تاریخچهٔ عمیق کار کند. کادر «آدرس ریله» لازم می‌ماند چون Ourbit هدر CORS نمی‌فرستد (مرورگر مستقیم نمی‌تواند بخواند)؛ پیش‌فرض ریلهٔ VPS شماست و نیازی به تغییر ندارد. استثناها: آمار OI/فاندینگ تاریخی (فقط OKX دارد) و بات/بک‌تست ۵ساله در Node که مستقیم OKX می‌خوانند.</li></ul>
 <h3>🆕 v159.5 — #374 ژورنال واقعی در برابر قواعد</h3>
@@ -213,7 +214,7 @@ ${S('خواندن پاسخ')}
 <li><b>AI روی چارت</b>: در «مشورت با هوش مصنوعی» مدل فهرست اندیکاتورهای فعلی و ورودی‌های قابل‌تنظیم را می‌بیند و می‌تواند با اقدام <code>{"indicator":"RSI","on":true,"params":{"len":9}}</code> اندیکاتور را روشن/خاموش و تنظیم کند — مثل قبل فقط بعد از تأیید شما در کارت پیش‌نمایش.</li></ul>
 <h3>🆕 v131 — LWC: چارت خودمان با دادهٔ زنده</h3><p>دکمهٔ <b>LWC</b> کنار TradingView همان موتور چارت بک‌تست/ری‌پلی را با دادهٔ زندهٔ صرافی (OKX/Bitget/Gate، هر ۲۰ ثانیه به‌روز) باز می‌کند: ابزارهای ترسیم (ذخیره به‌ازای نماد)، ۹۰+ اندیکاتور (ƒx)، تغییر تایم‌فریم داخل چارت. TheFreeChart/FreeCharting حذف شدند. دکمهٔ ↗ همان «باز کردن در مرورگر» است.</p>`;
 
-H.fa.market=`
+H.fa.market=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: انتخاب مدل (Gemini/ChatGPT) و جست‌وجوی وب به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('🌍 بازار AI — تحلیل‌گر ارشد ماکرو')}
 ${L(['<b>Gemini / ChatGPT</b>: مدل پاسخ‌گو. Gemini می‌تواند <b>جست‌وجوی وب</b> را روشن کند (تیک کنار ورودی) تا اخبار روز را ببیند — سهمیه‌ی رایگان را سریع‌تر مصرف می‌کند.',
 '<b>💬 گفتگوی آزاد / آموزش</b>: پرسش و پاسخ معمولی، مفاهیم، آموزش.',
@@ -234,7 +235,7 @@ ${L(['<b>فشار خرید/فروش</b>: حجم ۲۴ساعته × تغییر ق�
 '<b>⟳ به‌روزرسانی</b> هر پنل.'])}
 <p class="hint">نحوه خواندن پاسخ: ابتدا «فاز بازار» و «ریسک‌های هفته» را بخوانید، بعد سطوح عددی را روی چارت علامت بزنید. تحلیل ماکرو برای تایمینگ دقیق ورود نیست.</p>`;
 
-H.fa.tools=`
+H.fa.tools=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: همهٔ تنظیمات پایش خودکار (فعال، تایم‌فریم، حداقل امتیاز، هشدار SMC، بازهٔ اسکن، نمادهای اضافی) به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('📡 پایش خودکار واچ‌لیست')}
 ${L(['<b>تایم‌فریم</b> و <b>حداقل امتیاز</b> را تنظیم کنید؛ تیک «روشن» را بزنید.',
 'تا وقتی اپ باز است، هر چند دقیقه یک‌بار همه‌ی نمادهای واچ‌لیست (⭐ در اسکرینر) با Lens بررسی می‌شوند و اگر ستاپی با امتیاز کافی ظاهر شود، نوتیفیکیشن + ردیف در فهرست می‌آید. <b>معامله‌ی خودکار انجام نمی‌شود.</b>',
@@ -310,7 +311,7 @@ ${L(['<b>پروفایل</b>: محافظه‌کار (قواعد ربات فعلی
 'نکته: اهرم فقط مارجین درگیر و قیمت لیکوئید را تعیین می‌کند؛ اندازه‌ی پوزیشن از ریسک٪ و فاصله‌ی استاپ می‌آید. <b>خروجی JSON</b> برای بکاپ/تحلیل.'])}
 <p class="hint">این شبیه‌ساز برای دیدن «اجرای واقعی» قواعد است (لیکوئید، کارمزد، فاندینگ) — نه مشاوره‌ی سرمایه‌گذاری. پول واقعی درگیر نیست.</p>`;
 
-H.fa.journal=`
+H.fa.journal=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: آدرس ریله و توکن همگام‌سازی با صرافی (دیگر پنجرهٔ prompt باز نمی‌شود؛ تغییر هر کادر فوراً ذخیره می‌شود) به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p>
 ${S('📒 ژورنال معاملات')}
 ${L(['معاملات از ماشین‌حساب («ثبت در ژورنال») یا تحلیل‌ها به این‌جا می‌آیند.',
 '<b>باز / بسته / همه</b>: فیلتر. روی هر معامله بزنید تا نتیجه را ثبت کنید: TP / SL / بستن دستی با قیمت خروج → R واقعی محاسبه می‌شود؛ سپس «یادداشت» و «درس این معامله» (postmortem یک‌خطی) پرسیده می‌شود.',
@@ -345,7 +346,7 @@ ${S('📘 راهنما و فرمول‌ها')}
 <p>همین کارت پایین صفحه: فرمول‌های کامل ماشین‌حساب و مثال عددی.</p>`;
 
 /* ---------------- EN ---------------- */
-H.en.calc=`
+H.en.calc=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: fees, MMR/liquidation, multi-TP and the daily risk cap moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('🧮 What the position calculator does')}
 <p>Sizes the position, margin and leverage so that if your stop is hit you lose exactly your "max loss" — not more.</p>
 ${S('Inputs')}
@@ -373,7 +374,7 @@ ${L(['<b>🛡 Risk check before entry</b>: 8 automatic checks (risk vs. account,
 <p class="hint">Inputs are auto-saved. Chart analysis, Screener and Tools → Trade plan can push numbers straight into this tab.</p>
 <h3>🆕 v129 — half-Kelly card</h3><p>With ≥10 closed trades in journal/ledger a Kelly card appears under the results: Kelly fraction from your real R distribution, suggested half-Kelly, and a comparison with your current risk % (warning when above half-Kelly). Small samples are noisy — treat it as a ceiling.</p>`;
 
-H.en.chart=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
+H.en.chart=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: the "multi-timeframe analysis" toggle moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p><p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
 
 ${S('🖼 Chart image analysis with Gemini')}
 <p>Give a screenshot of any chart (TradingView, exchange…) and get a numeric multi-timeframe analysis from the senior analyst.</p>
@@ -397,7 +398,7 @@ ${L(['<b>Send to calculator</b>: suggested entry/SL/TP go to the calculator for 
 '<b>Setup status</b> (under the result): compares live price with the entry zone — ✅ enterable, ⚠️ moved away, ⛔ passed TP1 / stopped out.'])}
 <p class="hint">Image analysis is a probability, not a certainty. Cross-check with Risk Check and Lens (Tools tab).</p>`;
 
-H.en.screener=`
+H.en.screener=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: "data source" and "relay URL" moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('🔎 Trend screener (1D + 4H)')}
 <p>Scans the futures market via TradingView data and ranks coins that are aligned and strong on both the daily and the 4H.</p>
 ${S('Options')}
@@ -421,7 +422,7 @@ ${L(['<b>Chart timeframe</b> (default 4H) with an offline candlestick chart + EM
 <p class="hint">The screener gives candidates, not signals; verify each in the Chart tab and with Lens.</p>
 <h3>🆕 v129 — multi-symbol scan</h3><p><b>Universe floor</b>: min $volume (avg 20) and min ATR% drop dead/thin symbols before scanning. <b>🧭 All scans</b>: card dashboard — one coloured header per preset with hit count and symbol rows with Δ%.</p>`;
 
-H.en.tv=`
+H.en.tv=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: chart background moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('📈 Chart tab (home)')}
 ${L(['<b>Symbol</b>: type it (BTCUSDT or just BTC) or press <b>▾</b> for the full list: search, ⭐ recent, 🥇 metals (gold/silver/platinum/PAXG), 🪙 top-150 crypto by volume with 24h change (forex is bot-only). <b>Exchange</b>, <b>timeframe</b> (15m–1W, default 4H) → <b>Show</b>.',
 '<b>⛶</b> next to Show: landscape fullscreen; exit with ✕ on the chart.',
@@ -449,6 +450,7 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.7 — Per-tab settings behind ⚙</h3><ul><li>Every tab with inline settings (calculator, image analysis, screener, chart, tools, market AI, journal) now has a ⚙ button next to "?" and its settings live in a drawer; TODO numbers were removed from bot/backtest/journal titles. Full settings unification comes next.</li></ul>
 <h3>🆕 v159.6 — Ourbit as primary data source</h3>
 <ul><li>Default data source = <b>Ourbit</b> (your exchange) with the fallback chain OKX → Bitget → Gate → Bybit → Binance; every feature (chart, screener, Lens, alerts, paper exchange, review) reads through the same chain (klinesAny/metaAny). Ourbit candles are now paginated (up to 12,000 bars) so Studio/Lens deep history works. The relay URL box stays because Ourbit sends no CORS header (a browser cannot read it directly); the default is your VPS relay and needs no change. Exceptions: historical OI/funding stats (OKX only) and the Node bot / 5-year backtest, which read OKX directly.</li></ul>
 <h3>🆕 v159.5 — #374 Real journal vs. the rules</h3>
@@ -553,7 +555,7 @@ ${S('Reading the answer')}
 <li><b>AI on the chart</b>: in “chat about this chart” the model sees the current indicators and the tunable inputs and may emit <code>{"indicator":"RSI","on":true,"params":{"len":9}}</code> to switch/tune indicators — still only after you approve the preview card.</li></ul>
 <h3>🆕 v131 — LWC: our own chart with live data</h3><p><b>LWC</b> next to TradingView opens the Backtest/Replay chart engine on live exchange data (refreshes every 20 s): drawing tools (saved per symbol), 90+ indicators (ƒx), in-chart timeframe switch. TheFreeChart/FreeCharting were removed. ↗ = open in browser.</p>`;
 
-H.en.market=`
+H.en.market=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: model choice (Gemini/ChatGPT) and web search moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('🌍 Market AI — senior macro analyst')}
 ${L(['<b>Gemini / ChatGPT</b>. Gemini can enable <b>web search</b> (checkbox by the input) to see today\'s news — burns free quota faster.',
 '<b>💬 Free chat / learning</b>: normal Q&A and concepts.',
@@ -574,7 +576,7 @@ ${L(['<b>Buy/sell pressure</b>: 24h volume × 24h price change — a directional
 '<b>⟳ Refresh</b> per panel.'])}
 <p class="hint">Read "market phase" and "risks of the week" first, then mark the numeric levels on your chart. Macro analysis is not for precise entry timing.</p>`;
 
-H.en.tools=`
+H.en.tools=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: all auto-watch settings (on/off, timeframe, min score, SMC alert, interval, extra symbols) moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('📡 Auto-watch of the watchlist')}
 ${L(['Set <b>timeframe</b> and <b>min score</b>, tick "on".',
 'While the app is open, every few minutes all watchlist symbols (⭐ in Screener) are scored with Lens; a qualifying setup triggers a notification + a row in the list. <b>No auto-trading.</b>',
@@ -650,7 +652,7 @@ ${L(['<b>Profile</b>: Conservative (current bot rules), Balanced (6 open / 3 sam
 'Leverage only sets margin used and the liquidation price; position size comes from risk % and stop distance. <b>Export JSON</b> for backup/analysis.'])}
 <p class="hint">This simulator shows the rules under “real” execution (liquidation, fees, funding) — no real money is involved.</p>`;
 
-H.en.journal=`
+H.en.journal=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: relay URL and the exchange-sync token (no more prompt() dialogs; every field saves on change) moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p>
 ${S('📒 Trade journal')}
 ${L(['Trades arrive here from the calculator ("Save to journal") or from analyses.',
 '<b>Open / Closed / All</b> filter. Tap a trade to log its outcome: TP / SL / manual close with exit price → realised R; then a "note" and a "lesson" (one-line postmortem) are asked.',
@@ -687,6 +689,8 @@ ${S('📘 Help & formulas')}
 const css=document.createElement('style');css.textContent=`
 .page{position:relative}
 .page>.helpq+.card>*:first-child{padding-inline-end:30px}
+.gearq{inset-inline-end:42px;font-size:16px;line-height:26px}
+.tabset{display:none}.tabset.on{display:block}.tabset>.card{border-color:var(--acc,#3b82f6)}.tabset h2{font-size:14px;margin:0 0 6px}.tabset details>summary{list-style:none;pointer-events:none;font-weight:700;margin:4px 0}.tabset details>summary::-webkit-details-marker{display:none}
 .helpq{position:absolute;top:8px;inset-inline-end:8px;z-index:5;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--acc,#3b82f6);font-weight:800;font-size:15px;line-height:26px;text-align:center;cursor:pointer;padding:0;opacity:.9}
 .helpq:hover{opacity:1}
 #helpOv{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
@@ -712,5 +716,14 @@ window.showHelp=function(id){const lg=(typeof lang!=='undefined'&&lang)||localSt
 const close=()=>ov.classList.remove('on');
 document.getElementById('helpX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+/* v159.7: per-tab ⚙ settings drawer next to the "?" — every element marked data-tabset is moved into it */
+window.openTabSet=function(id,force){const pn=document.getElementById('tabset-'+id);if(!pn)return;const on=force==null?!pn.classList.contains('on'):!!force;pn.classList.toggle('on',on);const g=document.querySelector('#page-'+id+'>.gearq');if(g)g.style.opacity=on?'1':'.9';if(on)pn.scrollIntoView({block:'nearest'});};
+document.querySelectorAll('.page').forEach(p=>{const id=p.id.replace('page-','');const blocks=[...p.querySelectorAll('[data-tabset]')];if(!blocks.length)return;
+  const lg=(typeof lang!=='undefined'&&lang)||localStorage.getItem('fc_lang')||'fa';
+  const pn=document.createElement('div');pn.className='tabset';pn.id='tabset-'+id;const c=document.createElement('div');c.className='card';c.innerHTML='<h2>⚙️ <span data-i="tabSetT">'+(lg==='fa'?'تنظیمات این تب':'Tab settings')+'</span></h2>';pn.appendChild(c);
+  blocks.forEach(b=>{if(b.tagName==='DETAILS')b.open=true;b.style.gridColumn='';c.appendChild(b);});
+  const first=p.querySelector(':scope>.card>*:first-child, :scope>div>.card>*:first-child');if(first)first.style.paddingInlineEnd='66px';
+  const q=p.querySelector(':scope>.helpq');p.insertBefore(pn,q?q.nextSibling:p.firstChild);
+  const g=document.createElement('button');g.className='helpq gearq';g.type='button';g.textContent='⚙';g.title=g.ariaLabel='Settings';g.onclick=()=>openTabSet(id);p.insertBefore(g,p.firstChild);});
 document.querySelectorAll('.page').forEach(p=>{const id=p.id.replace('page-','');if(!H.fa[id])return;const b=document.createElement('button');b.className='helpq';b.type='button';b.textContent='?';b.title=b.ariaLabel='Help';b.dataset.help=id;b.onclick=()=>showHelp(id);p.insertBefore(b,p.firstChild);});
 })();
