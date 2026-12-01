@@ -1,5 +1,5 @@
 # TODO — Market Analyzer / Lens-Bot
-_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#366**._
+_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#372**._
 
 ## 0. Dashboard (read this first)
 Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
@@ -21,6 +21,12 @@ Rule: every educational link → numbered item here (or `ext:` line) **and** ≤
 | ~~360~~ ✅v158 | Mandatory counter-thesis in Lens packet (`counter_thesis`: rival explanation, confirming event, reaction) + COUNTER chip + skill rule (no TRADE verdict without it; STRONG → WAIT) | src/lens2.js, lensui.js, skill | S | — |
 | ~~361~~ ✅v158 | Human-override audit: taken/skip/flip buttons with reason on active bot signals (localStorage fc_override), outcome joined from bot ledger, your book vs system book after n≥30 | src/botui.js | S | bot ledger |
 | ~~362~~ ✅v158 | Execution delay in backtests: entry at next bar open (engine `opts.nextOpen`, Studio checkbox) + EV split by TP/SL/time exit. Measured on bt5y (8 syms): next-open+0.05% vs close entry — 1D −0.049 vs −0.063R, 4H −0.093 vs −0.074R, 1H −0.248 vs −0.211R (intraday loses ~0.03R to the fill) | src/lens.js, src/backtest.js | S | — |
+| 366 | Backtest significance (from TokIO / López de Prado): Deflated Sharpe Ratio + Probability of Backtest Overfitting (CSCV) + breakeven-cost + 1-bar lookahead self-check over the bt5y variant grid; report whether 1D GOLD/ATOM edges survive multiple-testing correction | tests/oracle.py, bt5y/REPORT | M | #362 results (have) |
+| 367 | Backtest-validation checklist (awesome-quant docs/choosing-backtesting.md): frozen 6-month holdout never used for tuning; log every tried variant to bt5y/VARIANTS.md; survivorship note for the symbol list; pinned data snapshot hash | tests/, bt5y/, TODO rule | S | — |
+| 368 | Exit-policy grid (from exitkit, 27 policies): add time-stop, volatility-stop (ATR-expansion), signal-reversal and trailing-chandelier exits to engine/backtest opts; compare EV per exit per TF | src/quant.js backtest opts, Studio | M | #362 |
+| 369 | Risk-rule cross-check vs riskkit: correlation limit (max open R in correlated cluster, ρ>0.7 trailing 60d), portfolio exposure cap by regime; fold into tradedesk heat rule | bot/desk.js, skill tradedesk | S | #346 |
+| 370 | Volatility estimators (Sinclair, volatility-trading): Parkinson / Garman-Klass / Yang-Zhang in quant.js; use Yang-Zhang instead of ATR% in driftGuard (#359) + regime classifier; A/B on bt5y | src/quant.js, engine | S | — |
+| 371 | UI: Persian font → Vazir everywhere (all tabs, modals, dialogs, chart tooltips, toasts, bot UI, journal, settings; also `button/input/select/textarea` which browsers do not inherit) — self-host Vazirmatn woff2 in assets/, @font-face with unicode-range, fallback Tahoma; verify numbers (Persian digits off) | src/index.template.html CSS, build.py asset copy, sw.js cache | S | — |
 | — | Part B of the AI-skill backtest: aggregator → bt5y/REPORT_partB.md (AI vs engine R, agreement, gate counterfactual) | bt5y/ | S | ≥~100 samples (23 so far; 20 req/day/model on free tier) |
 
 ### B. Waiting for live data (⏳) — review dates
