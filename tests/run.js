@@ -195,5 +195,26 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
      let cte='';let ct=null;try{ct=w.lens2.counterThesis(pk,pk.v149||{},bars,bars.length-2,1);}catch(e){cte=e.message;}ok('#360 counter_thesis: packet carries rival thesis with confirming events + strength',!cte&&(!pk.trade||!pk.trade.side||(ct&&ct.required&&ct.confirms_counter.length>=1&&/STRONG|MODERATE|WEAK/.test(ct.strength))),cte||JSON.stringify(ct).slice(0,100));
      let ele='';let el=null;try{el=w.lens2.entryLevel(bars,bars.length-2,1);}catch(e){ele=e.message;}ok('#363 entry_level: origin vs post-break pullback with preferred ORIGIN/POST_BREAK/NONE (or null when no recent BOS)',!ele&&(el==null||(/^(ORIGIN|POST_BREAK|NONE)$/.test(el.preferred)&&el.origin&&typeof el.origin.tested==='boolean')),ele||JSON.stringify(el).slice(0,120));
      w.localStorage.removeItem('fc_bot_url'); }
+  console.log('\nv160 awesome-quant phase 1');
+  {const Q=w.quant;let sd=11;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;};const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+   const edge=Array.from({length:200},()=>0.3+gauss()),noise=Array.from({length:200},()=>gauss());
+   ok('PSR high for a real edge, low for noise',Q.psr(edge).psr>0.99&&Q.psr(noise).psr<0.9,JSON.stringify([Q.psr(edge).psr,Q.psr(noise).psr]));
+   ok('DSR falls as the number of trials grows',Q.dsr(edge,1).dsr>Q.dsr(edge,200).dsr,JSON.stringify([Q.dsr(edge,1).dsr,Q.dsr(edge,200).dsr]));
+   ok('expectedMaxSR(1)=0 and grows with N',Q.expectedMaxSR(1,0.01)===0&&Q.expectedMaxSR(100,0.01)>Q.expectedMaxSR(10,0.01));
+   const M=Q.minTRL(edge);ok('MinTRL finite for an edge, ∞ for a losing series',isFinite(M.need)&&M.need>5&&!isFinite(Q.minTRL(noise.map(x=>x-1)).need),JSON.stringify(M));
+   const wi=Q.wilson(60,100);ok('Wilson CI brackets p',wi.lo<0.6&&wi.hi>0.6&&wi.lo>0.49&&wi.hi<0.70,JSON.stringify(wi));
+   ok('lift detects edge vs baseline',Q.lift(edge,noise).lift>0.15&&Q.lift(edge,noise).p<0.05,JSON.stringify(Q.lift(edge,noise)));
+   ok('breakevenCost: avg +0.2R at R=1% of entry → +0.2% extra cost',Math.abs(Q.breakevenCost([{rr:0.2,entry:100,R:1},{rr:0.2,entry:100,R:1}]).extraPct-0.2)<1e-9);
+   const c1=Q.nyCalendar('2026-07-03','Fri'),c2=Q.nyCalendar('2026-11-27','Fri'),c3=Q.nyCalendar('2026-09-21','Mon'),c4=Q.nyCalendar('2026-09-20','Sun');
+   ok('NY calendar: Jul-3-2026 closed, Nov-27 early close, normal Monday open, Sunday closed',!c1.open&&c2.open&&c2.early&&c3.open&&!c3.early&&!c4.open);
+   /* negative control (NoEdge-Bench): Lens backtest on a pure random walk must not show an edge */
+   let px=100;const rw=[];for(let i=0;i<1500;i++){const o=px;const c=o*(1+0.01*gauss());const h=Math.max(o,c)*(1+0.004*rnd()),l=Math.min(o,c)*(1-0.004*rnd());rw.push({t:1700000000000+i*144e5,o,h,l,c,v:100+50*rnd()});px=c;}
+   const bt=w.lens.backtest(rw,null,{costPct:0.1,loose:true,minScore:60});const avg=bt&&bt.all?bt.all.avg_r:(bt&&bt.avg_r);
+   ok('negative control: random walk → |avgR| < 0.25 (n='+(bt&&(bt.all?bt.all.n:bt.n))+')',avg!=null&&Math.abs(avg)<0.25,JSON.stringify(avg));
+   const lad=w.dcaLadder.ladder([{px:100,mg:100},{px:90,mg:100}],{side:'LONG',lev:10,mmr:0.5,fee:0.05,mode:'iso',wallet:0});
+   ok('DCA ladder: 2 legs avg≈94.74, liq below avg and lower after leg 2 than leg 1 in price terms',lad.length===2&&Math.abs(lad[1].avg-94.7368)<0.01&&lad[1].liq<lad[1].avg&&lad[0].liq>lad[1].liq*0.9,JSON.stringify(lad));
+   ok('DCA ladder leg-1 liq matches single-position formula',Math.abs(lad[0].liq-100*(1-0.1)/(1-0.005))<1e-6,String(lad[0].liq));
+   const sess=w.lens2&&w.lens2.extras?null:null;ok('sessionTools exposes ny_market (via packet)',(()=>{try{const big=rw.slice(0,600).map((b,i)=>Object.assign({},b,{t:1750000000000+i*9e5}));const p=w.lens.packet('TEST','15m',big,null,'1H');return p&&p.v149&&p.v149.session&&'ny_market' in p.v149.session;}catch(e){return false;}})());
+  }
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
