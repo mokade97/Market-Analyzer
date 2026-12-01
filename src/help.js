@@ -109,6 +109,13 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v158 — #357–#362 (برداشت از بازبینی چارچوب‌های Claude/ChatGPT)</h3>
+<ul><li><b>#357 کالیبراسیون امتیاز</b> (داشبورد ربات): امتیاز ۰–۱۰۰ به‌عنوان احتمال برد خوانده می‌شود؛ جدول پایایی (پیش‌بینی در برابر برد واقعی در هر بازه) + Brier skill. بازه‌های «بیش‌اعتماد» (۱۵ واحد کمتر از پیش‌بینی، n≥15) خودکار ×۰٫۷ سایز می‌گیرند؛ حکم NO SKILL یعنی امتیاز نباید سایز را تعیین کند.</li>
+<li><b>#358 قانون پذیرش استراتژی</b> (استودیوی بک‌تست + skill): روی نیمهٔ دوم (خارج از نمونه) PF>1.3، maxDD<20٪، n≥150، علامت avgR با ±۲۰٪ هر پارامتر ثابت بماند، با هزینهٔ ×۱٫۵ هنوز ≥0. هر پنج → ACCEPTED؛ وگرنه RESEARCH؛ زیر ۱۵۰ معامله «نمونهٔ ناکافی».</li>
+<li><b>#359 کلید قطع دریفت</b> (ربات): برای هر مفهوم (استراتژی|TF) میانگین R آخرین ۳۰ معامله با خط پایه (تاریخچهٔ خودش یا bt5y) مقایسه می‌شود؛ پایین‌تر از پایه − ۲ خطای معیار یا PF<0.8 → آن مفهوم خودکار فقط-سایه می‌شود (ALERT_ONLY_DRIFT) تا انسان با <code>CFG.driftResume</code> برگرداند.</li>
+<li><b>#360 فرضیهٔ رقیب اجباری</b> (Lens packet <code>counter_thesis</code> + چیپ COUNTER): برای هر ستاپ، توضیح مخالف، رویدادی که آن را تأیید می‌کند و واکنش (لغو و WAIT، نه برعکس‌کردن خودکار). قاعدهٔ skill: بدون نقل فرضیهٔ رقیب، حکم TRADE صادر نمی‌شود؛ STRONG → WAIT.</li>
+<li><b>#361 ممیزی override انسانی</b> (داشبورد ربات): روی هر سیگنال فعال «گرفتم / رد / برعکس» با دلیل ثبت کنید؛ نتیجه از دفتر ربات می‌آید و بعد از ۳۰ مورد، کتاب شما با کتاب سیستم مقایسه می‌شود. تصمیم شما برچسب حقیقت نیست.</li>
+<li><b>#362 تأخیر اجرا و تجزیهٔ EV</b> (بک‌تست): گزینهٔ «ورود در باز شدن کندل بعد» در استودیو و <code>opts.nextOpen</code> در موتور؛ EV به تفکیک TP / SL / خروج زمانی نمایش داده می‌شود (خروج زمانی منفی = هزینهٔ پنهان).</li></ul>
 <h3>🆕 v157 — #347–#350 بسته شد</h3>
 <ul><li><b>#349 نمای کارتی اسکرینر</b>: دکمهٔ ▦ کنار مرتب‌سازی — هر نماد یک کارت با اسپارک‌لاین ۳ ماههٔ روزانه + SMA20 + حجم، قیمت/۲۴h/Vol/RSI/ATR٪/3M/TT/Lens و امتیاز؛ اسپارک‌لاین‌ها تنبل و کش‌شده (۱۰ دقیقه).</li>
 <li><b>#348 RVGI</b> (Ehlers، ۱۰ دوره + سیگنال) در گروه مومنتوم اندیکاتورها.</li>
@@ -425,6 +432,13 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v158 — #357–#362 (take-aways from the Claude/ChatGPT framework review)</h3>
+<ul><li><b>#357 score calibration</b> (bot dashboard): the 0–100 score is read as p(win); reliability table (predicted vs realised hit per bin) + Brier skill. Over-confident bins (15 pts under prediction, n≥15) are auto-sized ×0.7; a NO SKILL verdict means the score must not drive size.</li>
+<li><b>#358 strategy acceptance rule</b> (Backtest Studio + skill): on the second half (out-of-sample) PF>1.3, maxDD<20%, n≥150, avgR keeps its sign at ±20% of every parameter, total R ≥ 0 at costs ×1.5. All five → ACCEPTED, else RESEARCH; under 150 trades "insufficient sample".</li>
+<li><b>#359 drift kill-switch</b> (bot): per concept (strategy|TF) the rolling 30-trade avgR is compared with its baseline (own history or bt5y); below baseline − 2 SE or PF<0.8 → the concept becomes shadow-only (ALERT_ONLY_DRIFT) until a human resumes it via <code>CFG.driftResume</code>.</li>
+<li><b>#360 mandatory counter-thesis</b> (Lens packet <code>counter_thesis</code> + COUNTER chip): rival explanation, the event that confirms it, and the reaction (cancel and WAIT, never an automatic flip). Skill rule: no TRADE verdict without quoting it; STRONG → WAIT.</li>
+<li><b>#361 human-override audit</b> (bot dashboard): mark each active signal taken / skip / flip with a reason; outcomes come from the bot ledger and after 30 cases your book is compared with the system book. Your decision is not ground truth.</li>
+<li><b>#362 execution delay & EV split</b> (backtest): "enter at next bar open" option in the Studio and <code>opts.nextOpen</code> in the engine; EV is shown split by TP / SL / time exit (a negative time exit is a hidden cost).</li></ul>
 <h3>🆕 v157 — #347–#350 closed</h3>
 <ul><li><b>#349 screener card view</b>: ▦ button next to sorting — one card per symbol with a 3-month daily sparkline + SMA20 + volume, price/24h/Vol/RSI/ATR%/3M/TT/Lens and score; sparklines lazy & cached (10 min).</li>
 <li><b>#348 RVGI</b> (Ehlers, 10 + signal) in the momentum group.</li>

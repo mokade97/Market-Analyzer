@@ -46,6 +46,7 @@ function ctxChips(p){const f=lang==='fa';const ch=[];const pill=(txt,c,title)=>c
     const dv=x.divergence;if(dv&&dv.divergences.length){const d0=dv.divergences[0];pill('DIV '+d0.type+' '+d0.oscillator,/BULLISH/.test(d0.bias)?G:Rd,dv.divergences.map(d=>`${d.oscillator} ${d.at}: ${d.type} → ${d.bias}`).join(' · '));}
     const ce=x.crt_entry;if(ce&&ce.entry)pill('CRT→'+ce.entry.type,ce.direction==='LONG'?G:Rd,`entry object ${ce.entry.low}–${ce.entry.high} (${ce.entry.dist_to_level_atr} ATR from level)`);
     const al=x.liq_ladder&&x.liq_ladder.alignment;if(al)pill('DRAW-CHAIN '+al.direction,al.aligned?G:Y,al.note);
+    /* v158 #360 */const ct=x.counter_thesis;if(ct)pill('COUNTER '+ct.strength,ct.strength==='STRONG'?Rd:ct.strength==='MODERATE'?Y:M,ct.counter+' — confirms: '+(ct.confirms_counter||[]).join(' | ')+(ct.already_weakening.length?' — already: '+ct.already_weakening.join('; '):''));
     const lm=x.liquidity_map;if(lm&&lm.draw)pill('DRAW '+lm.draw,Ac,`trust HOD ${lm.trust_hod} / LOD ${lm.trust_lod} · smooth above ${lm.nearest_smooth_above?lm.nearest_smooth_above.level:'—'} / below ${lm.nearest_smooth_below?lm.nearest_smooth_below.level:'—'}`);
     const ci=x.cisd;if(ci)pill('CISD '+ci.direction+(ci.triggered?' ✓':' …'),ci.triggered?(ci.direction==='LONG'?G:Rd):M,ci.note);
     const se=x.session;if(se&&se.session_open)pill('OPEN '+se.open_name,Y,se.note);if(se&&se.cycle_0830_0930&&se.cycle_0830_0930.distribution_expected)pill('09:30 DIST '+se.cycle_0830_0930.bias,Y,se.cycle_0830_0930.note);

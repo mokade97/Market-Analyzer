@@ -255,6 +255,19 @@ async function evidenceAcross(symbols,tf,opts={}){const KA=(typeof window!=='und
 async function fetchContext(sym,tf,k){const out={};try{const KA=(typeof window!=='undefined'&&window.klinesAny)||(typeof klinesAny==='function'?klinesAny:null);if(!KA||typeof fetch!=='function')return out;const base=String(sym).toUpperCase().replace(/[-_:]/g,'').replace(/USDT.*$/,'').replace(/\.P$/,'');const pair=base==='BTC'?'ETHUSDT':'BTCUSDT';try{const pk=await KA(pair,tf,Math.min(400,(k&&k.length)||320));if(pk&&pk.length){pk.sym=pair;out.pairK=pk;}}catch(e){}
   try{const per={'5m':'5m','15m':'15m','1H':'1H','4H':'4H','1D':'1D'}[tf];if(per&&k&&k.length){const u=`https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?instId=${base}-USDT-SWAP&period=${per}&limit=100`;let j=null;try{const r=await fetch(u);j=await r.json();}catch(e){/* rubik endpoints send no CORS headers -> use the owner's relay (allow-listed okx.com) */const px=((typeof localStorage!=='undefined'&&localStorage.getItem('fc_proxy'))||'https://192.3.36.26:8443').replace(/\/+$/,'');const r=await fetch(px+'/?u='+encodeURIComponent(u));j=await r.json();}if(j&&j.data&&j.data.length){const m=new Map(j.data.map(x=>[+x[0],+x[3]]));let hit=0;k.forEach(b=>{const v=m.get(b.t);if(v!=null){b.oi=v;hit++;}});out.oiBars=hit;}}}catch(e){}}catch(e){}return out;}
 
+/* v158 #360: mandatory counter-thesis — every trade object carries the rival explanation, what would confirm it and what it does to the plan. The skill may not issue a verdict without reading it. */
+function counterThesis(p,x,k,L,A){try{const tr=p.trade;const side=tr&&tr.side;if(!side)return null;const LG=side==='LONG';const lm=x.liquidity_map||{};const ls=lm.last_sweep;const rect=x.rectangle;const al=x.liq_ladder&&x.liq_ladder.alignment;const vc=x.vol_climax;const dv=x.divergence;const hb=p.daily_bias&&p.daily_bias.bias;
+  const thesis=(x.setup_stack&&x.setup_stack.summary)||(p.regime&&p.regime.stack?`${side} continuation in ${p.regime.stack} stack`:`${side} setup`);
+  const lvl=tr.stop;const confirms=[];const weak=[];
+  confirms.push(`${LG?'close below':'close above'} ${lvl} on the entry TF (stop level) — thesis dead, no re-entry on the same bar`);
+  if(ls)confirms.push(`a second sweep ${LG?'below':'above'} ${ls.level!=null?ls.level:'the last swept level'} that is NOT reclaimed within 2 bars = the first sweep was the trap, not the setup`);
+  if(rect&&rect.status)confirms.push(`re-entry into the box${rect.top!=null&&rect.bottom!=null?` (${rect.bottom}–${rect.top})`:''} and acceptance (2 closes) inside it`);
+  if(al&&!al.aligned)weak.push(`HTF draw conflicts (${al.direction}) — the counter-thesis is the HTF trade; LTF ${side} is a pullback at best`);
+  if(hb&&((LG&&/BEAR/i.test(hb))||(!LG&&/BULL/i.test(hb))))weak.push(`against daily bias ${hb}`);
+  if(vc&&vc.detected&&vc.kind&&((LG&&/sell|exhaust/i.test(vc.kind))||(!LG&&/buy/i.test(vc.kind))))weak.push(`volume climax ${vc.kind} on the entry side = late crowd`);
+  if(dv&&dv.type&&dv.type!=='none'&&((LG&&/bear/i.test(dv.type))||(!LG&&/bull/i.test(dv.type))))weak.push(`${dv.type} divergence against the entry`);
+  const counter=LG?'failed breakout / sweep of the entry low → rotation back to the opposite side of the range (shorts are the better trade)':'failed breakdown / sweep of the entry high → rotation back to the opposite side of the range (longs are the better trade)';
+  return {required:true,thesis,counter,confirms_counter:confirms.slice(0,4),already_weakening:weak,strength:weak.length>=2?'STRONG':weak.length?'MODERATE':'WEAK',on_counter:'cancel the '+side+' and WAIT; do not auto-flip — a flip needs its own setup, trigger and card',note:'skill rule v158: no TRADE verdict without quoting the counter-thesis and the event that would confirm it; if strength is STRONG the verdict is WAIT unless the user overrides with a written reason'};}catch(e){return null;}}
 function extras(p,k,L,A,S,ctx){const x={};const tfMs=ctx.tfMs||36e5;const lv=ctx.lv;const sx=p.structure_extras;
   x.vp_vwap_regime=vpVwapRegime(k,L,A,lv,sx);
   x.liquidity_map=liquidityMap(k,L,A,p.daily_bias);
@@ -281,7 +294,8 @@ function extras(p,k,L,A,S,ctx){const x={};const tfMs=ctx.tfMs||36e5;const lv=ctx
   if(x.liq_ladder&&x.liq_ladder.ltf&&x.liq_ladder.htf){const a=x.liq_ladder.ltf.direction,b=x.liq_ladder.htf.direction;x.liq_ladder.alignment={aligned:a===b,direction:a===b?a:'CONFLICT',note:a===b?'entry TF and HTF draw agree - trade only in '+a+' direction':'draws conflict - the HTF draw wins; LTF counter-move is a pullback'};}
   x.setup_grade=setupGrade(p,x,tfMs);
   x.setup_stack=setupStack(p,x);
+  x.counter_thesis=counterThesis(p,x,k,L,A);/* v158 #360 */
   x.evidence=evidenceTiers();
-  x.engine='lens2/v156';return x;}
-window.lens2={extras,rectangle,turtleSoup3,volClimax,divergenceTypes,htfComposition,crtEntryObj,setupGrade,smt,oiContext,evidence149,evidenceAcross,fetchContext,profile,crt,liquidityMap,zonesPlus,cisd,sessionTools,expectedMove,setupStack,breakoutConfirm,emaCross,chopBox,valueMigration,po3,tdfi,secondaryDelta,ladder,EVIDENCE};
+  x.engine='lens2/v158';return x;}
+window.lens2={extras,counterThesis,rectangle,turtleSoup3,volClimax,divergenceTypes,htfComposition,crtEntryObj,setupGrade,smt,oiContext,evidence149,evidenceAcross,fetchContext,profile,crt,liquidityMap,zonesPlus,cisd,sessionTools,expectedMove,setupStack,breakoutConfirm,emaCross,chopBox,valueMigration,po3,tdfi,secondaryDelta,ladder,EVIDENCE};
 })();
