@@ -109,6 +109,10 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v157 — #347–#350 بسته شد</h3>
+<ul><li><b>#349 نمای کارتی اسکرینر</b>: دکمهٔ ▦ کنار مرتب‌سازی — هر نماد یک کارت با اسپارک‌لاین ۳ ماههٔ روزانه + SMA20 + حجم، قیمت/۲۴h/Vol/RSI/ATR٪/3M/TT/Lens و امتیاز؛ اسپارک‌لاین‌ها تنبل و کش‌شده (۱۰ دقیقه).</li>
+<li><b>#348 RVGI</b> (Ehlers، ۱۰ دوره + سیگنال) در گروه مومنتوم اندیکاتورها.</li>
+<li><b>#347 مقیاس Log/٪</b> و <b>#350 اوراکل pandas-ta</b> (tests/oracle.py، ۵۰+ اندیکاتور) از قبل وجود داشتند — در ممیزی TODO اشتباه «باز» ثبت شده بودند؛ بسته شدند.</li></ul>
 <h3>🆕 v156 — اعمال TODO (#339، #341–#346، #351–#356)</h3>
 <ul>
 <li><b>موتور Lens (packet.v149)</b>: فیلدهای جدید <code>rectangle</code> (مستطیل ادامه‌دهنده با شکست/ری‌تست و پلن)، <code>turtle_soup</code> (سه‌سوئینگ + CISD)، <code>vol_climax</code> (جعبهٔ کندل حجم ≥۳×)، <code>divergence</code> (Regular/Hidden/Exaggerated روی RSI و MACD)، <code>htf_composition</code> (ترکیب کندل HTF از کندل‌های LTF: کجا ویک ساخته شد، سوئیپ شد یا نه)، <code>crt_entry</code> (اولین OB/بریکر/FVG بعد از سوئیپ CRT)، <code>smt_context</code> (موقعیت نسبت به true open + مرحلهٔ AMD)، <code>liq_ladder.alignment</code> (هم‌راستایی زنجیرهٔ IRL↔ERL در LTF/HTF)، <code>setup_grade</code> (A/B/C = سوئیپ × پنجرهٔ سشن × CISD با ضریب سایز ۱/۰٫۶/۰٫۴). همه به‌صورت چیپ در کارت Lens و در پرامپت AI.</li>
@@ -421,6 +425,10 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v157 — #347–#350 closed</h3>
+<ul><li><b>#349 screener card view</b>: ▦ button next to sorting — one card per symbol with a 3-month daily sparkline + SMA20 + volume, price/24h/Vol/RSI/ATR%/3M/TT/Lens and score; sparklines lazy & cached (10 min).</li>
+<li><b>#348 RVGI</b> (Ehlers, 10 + signal) in the momentum group.</li>
+<li><b>#347 log/% scale</b> and <b>#350 pandas-ta oracle</b> (tests/oracle.py, 50+ indicators) already existed — wrongly listed as open in the TODO audit; closed.</li></ul>
 <h3>🆕 v156 — TODO batch applied (#339, #341–#346, #351–#356)</h3>
 <ul>
 <li><b>Lens engine (packet.v149)</b>: new fields <code>rectangle</code>, <code>turtle_soup</code> (3-swing + CISD), <code>vol_climax</code> (≥3× volume bar box), <code>divergence</code> (regular/hidden/exaggerated on RSI & MACD), <code>htf_composition</code> (how the HTF candle was built from LTF bars), <code>crt_entry</code> (first OB/breaker/FVG after the CRT sweep), <code>smt_context</code> (true-open side + AMD stage), <code>liq_ladder.alignment</code>, <code>setup_grade</code> (A/B/C = sweep × session window × CISD, size 1/0.6/0.4). All shown as chips on the Lens card and passed to the AI.</li>

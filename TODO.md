@@ -5,7 +5,7 @@ _Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see hel
 Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
 Rule: every educational link → numbered item here (or `ext:` line) **and** ≤2-sentence rule in the AI skill playbook; push both repos in one go.
 
-### A. Ready to implement (🔧) — v156 SHIPPED all rows below except Part B (still collecting samples); #347–#350 remain open in section D
+### A. Ready to implement (🔧) — v156 SHIPPED all rows below except Part B (still collecting samples); #347–#350 closed in v157
 | # | Item | Where | Size | Depends on |
 |---|------|-------|------|-----------|
 | 341 | Act on 5-year Monte Carlo: 1H setups only as timing under 1D bias; up-weight 1D small/mid caps + gold; CRT T1 partial as the reliable concept; exclude LTC & intraday metals | lens-bot engine.js (signal gate), src/lens.js (scores), screener scoreRow | M | bt5y/REPORT_partA.md |
@@ -39,10 +39,10 @@ Rule: every educational link → numbered item here (or `ext:` line) **and** ≤
 ### D. Old "Backlog (user)" audit (2026-12-01) — what is actually left
 Verified present in src: ALMA, DEMA/TEMA, VWMA, Vortex, Fisher, Choppiness, Coppock, TSI, KAMA/KER, Adaptive Supertrend, Volume Exhaustion, Confluence Oscillator, Range Detector, EQH/EQL, VCP, MSB-OB, Pivot Points, Relative Volume, Trade Grader (journal2), Heikin Ashi/hollow/line/area, compare symbol, custom indicator editor (indeditor.js), NR7/NR4 + Qullamaggie + Stockbee presets.
 Still open from that list (not numbered before — numbered now):
-- [ ] #347 Log / percent price scale toggle on the chart (lwchart priceScale mode) — S
-- [ ] #348 RVGI indicator (only one missing from the Wickline/pandas-ta list) — S
-- [ ] #349 Screener snapshot-card view with 3M sparkline + key numbers (Finviz-style toggle) — M
-- [ ] #350 pandas-ta reference oracle for indicator tests (sandbox-only tooling) — S
+- [x] #347 Log / percent price scale — already existed (lwchart H.setScale, menu 'scale'); audit error, closed v157
+- [x] #348 (v157) RVGI indicator (ind2.js)
+- [x] #349 (v157) Screener snapshot-card view (▦ toggle, sparkline 3M + SMA20 + volume)
+- [x] #350 pandas-ta oracle — already existed (tests/oracle.py + oracle_dump.js, G34); audit error, closed v157
 - Dropped (closed by evidence / out of scope): Polymarket latency-arb, Vest PnL flex, mm-lab (removed v140), "Trend + Sharp-Reversal" regime (5y backtest negative), TradeUniv Pine transpiler (reference only).
 
 ### E. External / not engine (ext) — kept for the skill only
