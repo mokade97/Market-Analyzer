@@ -109,6 +109,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.2 — تب صرافی</h3>
+<ul><li>در صفحهٔ 🏦 صرافی سه زیرتب: <b>صرافی مجازی</b> (قبلی)، <b>Ourbit</b> و <b>OKX</b>. صرافی‌ها اجازهٔ نمایش داخل iframe نمی‌دهند، پس دکمه‌ها صرافی را در یک پنجرهٔ ثابت (برای هر صرافی یکی) باز می‌کنند که با هر کلیک همان پنجره جلو می‌آید؛ نماد از چارت فعلی گرفته می‌شود و میان‌برهای فیوچرز/اسپات/دارایی‌ها/سفارش‌ها/کلید API دارد.</li></ul>
 <h3>🆕 v158 — #357–#362 (برداشت از بازبینی چارچوب‌های Claude/ChatGPT)</h3>
 <ul><li><b>#357 کالیبراسیون امتیاز</b> (داشبورد ربات): امتیاز ۰–۱۰۰ به‌عنوان احتمال برد خوانده می‌شود؛ جدول پایایی (پیش‌بینی در برابر برد واقعی در هر بازه) + Brier skill. بازه‌های «بیش‌اعتماد» (۱۵ واحد کمتر از پیش‌بینی، n≥15) خودکار ×۰٫۷ سایز می‌گیرند؛ حکم NO SKILL یعنی امتیاز نباید سایز را تعیین کند.</li>
 <li><b>#358 قانون پذیرش استراتژی</b> (استودیوی بک‌تست + skill): روی نیمهٔ دوم (خارج از نمونه) PF>1.3، maxDD<20٪، n≥150، علامت avgR با ±۲۰٪ هر پارامتر ثابت بماند، با هزینهٔ ×۱٫۵ هنوز ≥0. هر پنج → ACCEPTED؛ وگرنه RESEARCH؛ زیر ۱۵۰ معامله «نمونهٔ ناکافی».</li>
@@ -433,6 +435,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.2 — Exchange tab</h3>
+<ul><li>The 🏦 exchange page now has three sub-tabs: <b>Paper exchange</b> (as before), <b>Ourbit</b> and <b>OKX</b>. Exchanges refuse iframes, so the buttons open the exchange in a named window (one per exchange) that is re-used on every click; the symbol follows the current chart, with shortcuts for futures/spot/assets/orders/API keys.</li></ul>
 <h3>🆕 v158 — #357–#362 (take-aways from the Claude/ChatGPT framework review)</h3>
 <ul><li><b>#357 score calibration</b> (bot dashboard): the 0–100 score is read as p(win); reliability table (predicted vs realised hit per bin) + Brier skill. Over-confident bins (15 pts under prediction, n≥15) are auto-sized ×0.7; a NO SKILL verdict means the score must not drive size.</li>
 <li><b>#358 strategy acceptance rule</b> (Backtest Studio + skill): on the second half (out-of-sample) PF>1.3, maxDD<20%, n≥150, avgR keeps its sign at ±20% of every parameter, total R ≥ 0 at costs ×1.5. All five → ACCEPTED, else RESEARCH; under 150 trades "insufficient sample".</li>
