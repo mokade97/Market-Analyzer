@@ -9,23 +9,34 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const cache = new Map(); // url -> {t, status, type, body}
 
 /* v159.3 #372 — read-only OKX account sync for the journal. Keys live ONLY in /opt/ma-relay/okx.env on the VPS
-   (OKX_KEY, OKX_SECRET, OKX_PASS, SYNC_TOKEN). Dependency-free OKX v5 signing (HMAC-SHA256 of ts+method+path, base64).
+   (OKX_KEY, OKX_SECRET, OKX_PASS and/or OURBIT_KEY, OURBIT_SECRET; SYNC_TOKEN). Dependency-free OKX v5 signing (HMAC-SHA256 of ts+method+path, base64).
    GET /okx/sync?token=<SYNC_TOKEN>&days=30 → { positions:[closed swap positions], funding:[bills type 8] }  — never writes, never exposes keys. */
 const fs = require('fs');
 function okxEnv() { try { const o = {}; fs.readFileSync(process.env.OKX_ENV || '/opt/ma-relay/okx.env', 'utf8').split(/\r?\n/).forEach(l => { const m = /^\s*([A-Z_]+)\s*=\s*(.*)\s*$/.exec(l); if (m) o[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); return o; } catch (e) { return {}; } }
 function okxGet(env, path) { return new Promise((ok, no) => { const ts = new Date().toISOString(); const sign = crypto.createHmac('sha256', env.OKX_SECRET).update(ts + 'GET' + path).digest('base64');
   const rq = https.request({ hostname: 'www.okx.com', path, method: 'GET', headers: { 'OK-ACCESS-KEY': env.OKX_KEY, 'OK-ACCESS-SIGN': sign, 'OK-ACCESS-TIMESTAMP': ts, 'OK-ACCESS-PASSPHRASE': env.OKX_PASS, 'Content-Type': 'application/json' }, timeout: 15000 }, r => { let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); j.code === '0' ? ok(j.data || []) : no(new Error('okx ' + j.code + ' ' + (j.msg || ''))); } catch (e) { no(new Error('okx bad json ' + r.statusCode)); } }); });
   rq.on('error', no); rq.on('timeout', () => rq.destroy(new Error('okx timeout'))); rq.end(); }); }
+/* Ourbit futures (MEXC-compatible private API on futures.ourbit.com; read-only key, no KYC needed): headers ApiKey, Request-Time (ms), Signature = HMAC-SHA256(secret, apiKey + time + sortedQuery). */
+function ourbitGet(env, path, params) { return new Promise((ok, no) => { const qs = Object.keys(params || {}).sort().map(k => k + '=' + params[k]).join('&'); const ts = String(Date.now()); const sign = crypto.createHmac('sha256', env.OURBIT_SECRET).update(env.OURBIT_KEY + ts + qs).digest('hex');
+  const rq = https.request({ hostname: 'futures.ourbit.com', path: path + (qs ? '?' + qs : ''), method: 'GET', headers: { 'ApiKey': env.OURBIT_KEY, 'Request-Time': ts, 'Signature': sign, 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 ma-relay' }, timeout: 15000 }, r => { let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); j.success ? ok(j.data) : no(new Error('ourbit ' + j.code + ' ' + (j.message || ''))); } catch (e) { no(new Error('ourbit bad json ' + r.statusCode)); } }); });
+  rq.on('error', no); rq.on('timeout', () => rq.destroy(new Error('ourbit timeout'))); rq.end(); }); }
+async function ourbitSync(env, days) { const after = Date.now() - days * 864e5; const pg = await ourbitGet(env, '/api/v1/private/position/list/history_positions', { page_num: 1, page_size: 100 }); const list = Array.isArray(pg) ? pg : (pg && pg.resultList) || [];
+  const positions = list.filter(p => +p.updateTime >= after && +p.state === 3).map(p => ({ id: 'ourbit-' + p.positionId + '-' + p.updateTime, inst: p.symbol, symbol: String(p.symbol).replace('_', ''), dir: +p.positionType === 1 ? 'LONG' : 'SHORT', openTs: +p.createTime, closeTs: +p.updateTime, entry: +p.openAvgPrice, exit: +p.closeAvgPrice, lev: +p.leverage, pnl: +p.realised, pnlRatio: null, fee: 0, funding: 0, closeType: p.closeType != null ? String(p.closeType) : '', mgnMode: +p.openType === 1 ? 'isolated' : 'cross', openMaxPos: +p.holdVol }));
+  let funding = []; try { const f = await ourbitGet(env, '/api/v1/private/position/funding_records', { page_num: 1, page_size: 100 }); funding = ((f && f.resultList) || []).filter(x => +x.settleTime >= after).map(x => ({ ts: +x.settleTime, inst: x.symbol, amt: +x.funding, ccy: 'USDT' })); } catch (e) { funding = { error: e.message }; }
+  return { positions, funding }; }
 let okxBusy = false;
 async function okxSync(q, res) {
-  const env = okxEnv(); if (!env.OKX_KEY || !env.OKX_SECRET || !env.OKX_PASS) return send(res, 503, JSON.stringify({ error: 'okx.env not configured on the relay' }), 'application/json');
+  const env = okxEnv(); const hasOkx = env.OKX_KEY && env.OKX_SECRET && env.OKX_PASS, hasOurbit = env.OURBIT_KEY && env.OURBIT_SECRET;
+  if (!hasOkx && !hasOurbit) return send(res, 503, JSON.stringify({ error: 'okx.env not configured on the relay (OKX_* or OURBIT_*)' }), 'application/json');
   if (!env.SYNC_TOKEN || q.searchParams.get('token') !== env.SYNC_TOKEN) return send(res, 401, JSON.stringify({ error: 'bad token' }), 'application/json');
   if (okxBusy) return send(res, 429, JSON.stringify({ error: 'busy' }), 'application/json'); okxBusy = true;
   try { const days = Math.min(90, Math.max(1, +q.searchParams.get('days') || 30)); const after = Date.now() - days * 864e5;
+    const want = q.searchParams.get('ex') || (hasOkx ? 'okx' : 'ourbit');
+    if (want === 'ourbit' || !hasOkx) { const r = await ourbitSync(env, days); return send(res, 200, JSON.stringify({ ok: true, ex: 'ourbit', days, positions: r.positions, funding: r.funding, at: new Date().toISOString() }), 'application/json'); }
     const pos = await okxGet(env, `/api/v5/account/positions-history?instType=SWAP&limit=100&begin=${after}`);
     const positions = pos.map(p => ({ id: 'okx-' + p.posId + '-' + p.uTime, inst: p.instId, symbol: String(p.instId).replace(/-SWAP$/, '').replace('-', ''), dir: p.direction === 'long' ? 'LONG' : p.direction === 'short' ? 'SHORT' : (+p.realizedPnl >= 0 ? 'LONG' : 'SHORT'), openTs: +p.cTime, closeTs: +p.uTime, entry: +p.openAvgPx, exit: +p.closeAvgPx, lev: +p.lever, pnl: +p.realizedPnl, pnlRatio: +p.pnlRatio, fee: +p.fee, funding: +p.fundingFee, closeType: p.type, mgnMode: p.mgnMode, openMaxPos: +p.openMaxPos }));
     let funding = []; try { const bills = await okxGet(env, `/api/v5/account/bills?instType=SWAP&type=8&limit=100&begin=${after}`); funding = bills.map(b => ({ ts: +b.ts, inst: b.instId, amt: +b.pnl || +b.balChg, ccy: b.ccy })); } catch (e) { funding = { error: e.message }; }
-    send(res, 200, JSON.stringify({ ok: true, days, positions, funding, at: new Date().toISOString() }), 'application/json');
+    send(res, 200, JSON.stringify({ ok: true, ex: 'okx', days, positions, funding, at: new Date().toISOString() }), 'application/json');
   } catch (e) { send(res, 502, JSON.stringify({ error: e.message }), 'application/json'); } finally { okxBusy = false; }
 }
 function send(res, status, body, type) { res.writeHead(status, { ...CORS, 'Content-Type': type || 'text/plain' }); res.end(body); }
@@ -55,7 +66,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, '');
   if (req.method !== 'GET') return send(res, 405, 'GET only');
   const q = new URL(req.url, 'http://x');
-  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, okx: !!okxEnv().OKX_KEY }), 'application/json');
+  if (q.pathname === '/health') return send(res, 200, JSON.stringify({ ok: true, cache: cache.size, okx: !!okxEnv().OKX_KEY, ourbit: !!okxEnv().OURBIT_KEY }), 'application/json');
   if (q.pathname === '/okx/sync') return okxSync(q, res);
   let t; try { t = new URL(q.searchParams.get('u')); } catch (e) { return send(res, 400, 'bad u'); }
   if (t.protocol !== 'https:' || !ALLOW.includes(t.hostname) || /private|account|order|withdraw|asset\//i.test(t.pathname)) return send(res, 403, 'not allowed');
