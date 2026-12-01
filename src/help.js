@@ -109,6 +109,12 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v155 — gemini-4 در اپ · سایهٔ AI · ستون Lens اسکرینر روی 1D</h3>
+<ul>
+<li><b>gemini-4-hydrogen / neon</b> در فهرست مدل‌ها؛ تنظیمات جدید «سطح تفکر» (پیش‌فرض low) و «حداکثر توکن خروجی» (پیش‌فرض ۲۰۴۸) در بخش API — به همهٔ فراخوانی‌های Gemini (Lens، چت، میزگرد، تصویر) اعمال می‌شود. بدون این‌ها مدل‌های ۴ روی پرامپت‌های طولانی timeout می‌کردند.</li>
+<li><b>سایهٔ AI</b>: «بدون ستاپ» یعنی مدل خودش NONE گفته (نه خطا). با آستانهٔ قبلی (score&lt;70 → NONE) تقریباً همه NONE می‌شد؛ حالا هر پاسخ با امتیاز ≥۵۰ ثبت و تسویه می‌شود و باند ≥۷۰ (قابل انتشار) جدا از &lt;۷۰ (فقط داده) نمایش داده می‌شود. اگر اجرا به‌خاطر کمبود سهمیهٔ LLM رد شود، دلیلش در کارت می‌آید.</li>
+<li><b>اسکرینر</b>: ستون 🎯 Lens به‌جای 4H روی <b>1D</b> محاسبه می‌شود (Monte Carlo پنج‌ساله روی ۲۰ نماد: قاعدهٔ Lens روی 1H به‌وضوح منفی، روی 1D برای آلت‌های کوچک/متوسط و طلا مثبت). تغییر: LS <code>fc_scan_lens_tf</code>.</li>
+</ul>
 <h3>🆕 v154 — برچسب معرفتی در پنل تصمیم (#340) · حذف دفتر سیگنال‌ها</h3>
 <ul>
 <li><b>برچسب‌ها</b>: هر ردیف پنل تصمیم Lens حالا یک برچسب دارد — <b>O</b> مشاهده‌شده در کندل‌های بسته (HTF، ساختار)، <b>C</b> محاسبه‌شدهٔ موتور قطعی (امتیاز، رژیم، پلن، سایز، هشدارها)، <b>J</b> قضاوت مدل (کارت حکم AI). همان قاعدهٔ «Audit layer» اسکیل: سطح و عدد هرگز قضاوت نیست.</li>
@@ -407,6 +413,12 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v155 — gemini-4 in the app · AI Shadow · screener Lens column on 1D</h3>
+<ul>
+<li><b>gemini-4-hydrogen / neon</b> in the model list; new "thinking level" (default low) and "max output tokens" (default 2048) settings in the API section — applied to every Gemini call (Lens, chat, roundtable, vision). Without them the 4-series timed out on long prompts.</li>
+<li><b>AI Shadow</b>: "no setup" means the model itself answered NONE (not an error). With the old threshold (score&lt;70 → NONE) almost everything was NONE; now every answer with score ≥50 is recorded and settled, and the ≥70 band (publishable) is shown separately from &lt;70 (data only). If a run is skipped for LLM budget, the reason is shown.</li>
+<li><b>Screener</b>: the 🎯 Lens column is computed on <b>1D</b> instead of 4H (5-year Monte Carlo on 20 symbols: the Lens rule is clearly negative on 1H, positive on 1D for small/mid caps and gold). Change via LS <code>fc_scan_lens_tf</code>.</li>
+</ul>
 <h3>🆕 v154 — epistemic tags in the decision panel (#340) · signal ledger removed</h3>
 <ul>
 <li><b>Tags</b>: every row of the Lens decision panel now carries a tag — <b>O</b> observed in closed candles (HTF, structure), <b>C</b> computed by the deterministic engine (score, regime, plan, size, warnings), <b>J</b> model judgment (the AI verdict card). Same "Audit layer" rule as the skill: levels and numbers are never judgment.</li>
