@@ -1,3 +1,54 @@
+# TODO — Market Analyzer / Lens-Bot
+_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#357**._
+
+## 0. Dashboard (read this first)
+Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
+Rule: every educational link → numbered item here (or `ext:` line) **and** ≤2-sentence rule in the AI skill playbook; push both repos in one go.
+
+### A. Ready to implement (🔧) — v156 SHIPPED all rows below except Part B (still collecting samples); #347–#350 remain open in section D
+| # | Item | Where | Size | Depends on |
+|---|------|-------|------|-----------|
+| 341 | Act on 5-year Monte Carlo: 1H setups only as timing under 1D bias; up-weight 1D small/mid caps + gold; CRT T1 partial as the reliable concept; exclude LTC & intraday metals | lens-bot engine.js (signal gate), src/lens.js (scores), screener scoreRow | M | bt5y/REPORT_partA.md |
+| 344 | IRL↔ERL draw-chain per TF (4H/1H/15m) + alignment flag | engine/lens packet | M | smcZones (have) |
+| 342 | CRT entry-object tagger (first OB / breaker / FVG after the sweep) → `crt.entryObj` | engine/lens packet | S | CRT detector (have) |
+| 343 | HTF-candle composition read (LTF sweep bar, rejection, close-through) | lens packet (needs 15m fetch) | M | klinesAny 15m |
+| 345 | Rectangle-continuation detector (≥3 flat touches, close+retest, target = height) → screener preset `rect` + Lens event | src/screener.js PRESETS, lens.js | S | EQH/EQL (have) |
+| 346 | Session split of R (Asia/London/NY, trailing 4 w) in journal + bot stats; suggest dropping a session at n≥15 & avgR<−0.1 | journal2.js, botui.js, bot.js stats | S | journal timestamps (have) |
+| 339 | Per-concept confidence multiplier from multi-symbol robustness panel (ROBUST 1.0× / UNSTABLE 0.7× / NO_EDGE 0.5×) | bot.js | S | a week of v149 panel data (available now) |
+| — | Part B of the AI-skill backtest: aggregator → bt5y/REPORT_partB.md (AI vs engine R, agreement, gate counterfactual) | bt5y/ | S | ≥~100 samples (23 so far; 20 req/day/model on free tier) |
+
+### B. Waiting for live data (⏳) — review dates
+| # | What to check | Earliest |
+|---|---------------|----------|
+| 275 | AI Shadow verdict (now records score≥50; judge ≥70 band): publish only if avgR>0.1, PF≥1.2, t≥1.5 over 25 settled | ≈2026-12-28 (restart counted from v155) |
+| 249 | `node tests/funnel_live.js state.json` — ACTIVE/week vs ≤6; altExits at n≥100 | 2026-12-20 |
+| 254 | funnel_live deepPicked live/shadow split; ICHI 4H no longer queued | now (1 week on v136 passed) — run with #249 |
+| 247 | CHASE gate re-check with filterReport; ICHI LONG only if shadow avgR>0 over ≥30 clusters | with #249 |
+| 233 | decide #230/#231 after ≥20 clusters / ≥40 trading days of shadow | 2026-12-20 |
+| 273 | MOM live evidence after 20 weekly rebalances (≈60 signals); drop if negative | ≈2027-03 |
+| 256 | `flow:` arms in weekly report (≥20 clusters per side) | 2027-01 |
+| 245 D1 | Live 1 % bridge: run live.enabled+dryRun ≥1 week, inspect LIVE log lines → then demo | when owner enables |
+| 245 D2 | Execution audit (#222) + weekly shadow→decision report (#223) — "inconclusive" until several weeks of liveFill | with D1 |
+| 259 | Chart actions in Market-AI tab + screenshot modal — after a week of chart-chat use | user feedback |
+
+### C. Owner actions (👤)
+- #270 Lens-Bot workflow: delete step 'Fetch mm-lab report' + `git add public/mm.json` (PAT lacks workflow scope — I cannot push .github/workflows).
+- Gemini key is free tier (20 req/day/model): enable billing or accept ~20 Part-B samples/day. AvalAI prices checked 2026-12-01: tutor → claude-sonnet-5 ($2/$10); bot/screener → deepseek-v4-flash ($0.22/$0.66) or gpt-5-mini ($0.25/$2); Lens/chat → gemini-4-hydrogen ($1.50/$7.50, thinking low).
+- Decide on `ccxt` real-order layer (old backlog): still gated on shadow ledger proving edge (N≥40 judge, ≥30 trades avgR>0) — not met.
+
+### D. Old "Backlog (user)" audit (2026-12-01) — what is actually left
+Verified present in src: ALMA, DEMA/TEMA, VWMA, Vortex, Fisher, Choppiness, Coppock, TSI, KAMA/KER, Adaptive Supertrend, Volume Exhaustion, Confluence Oscillator, Range Detector, EQH/EQL, VCP, MSB-OB, Pivot Points, Relative Volume, Trade Grader (journal2), Heikin Ashi/hollow/line/area, compare symbol, custom indicator editor (indeditor.js), NR7/NR4 + Qullamaggie + Stockbee presets.
+Still open from that list (not numbered before — numbered now):
+- [ ] #347 Log / percent price scale toggle on the chart (lwchart priceScale mode) — S
+- [ ] #348 RVGI indicator (only one missing from the Wickline/pandas-ta list) — S
+- [ ] #349 Screener snapshot-card view with 3M sparkline + key numbers (Finviz-style toggle) — M
+- [ ] #350 pandas-ta reference oracle for indicator tests (sandbox-only tooling) — S
+- Dropped (closed by evidence / out of scope): Polymarket latency-arb, Vest PnL flex, mm-lab (removed v140), "Trend + Sharp-Reversal" regime (5y backtest negative), TradeUniv Pine transpiler (reference only).
+
+### E. External / not engine (ext) — kept for the skill only
+See `ext:` lines at the end of each batch section; latest batch 2026-12-01 (29 X links → 8 playbook rules, #342–#346).
+
+---
 
 ## Parked (apply with next batch of changes)
 - Twelve Data (twelvedata.com) as SECOND source only, in the "AI market" tab:
@@ -393,11 +444,25 @@ Parked items from the previous list are now all applied; the list is empty.
 - [x] v151 #337 evidence149 across symbols: aggregate by_concept over the watchlist (mscan) to separate real edges from single-symbol data-mining; publish only concepts positive on ≥3 symbols and both halves.
 - [x] v151 #338 costs in evidence149 (apply fc_stfee/fc_stslip like backtest()) once the panel has been used for a week.
 - [x] v151 SHIPPED: evidence149 costs + halves (#338), lens2.evidenceAcross + Time Machine button (#337), live-chart WS source chain OKX→Bybit→Binance (#242), skill N, help v151.
-- [ ] #339 after a week with the multi-symbol panel: list which concepts came out ROBUST on 1H/4H and feed that list to the bot as a per-concept confidence multiplier (ROBUST 1.0×, UNSTABLE 0.7×, NO_EDGE 0.5×).
+- [x] #339 (v156) after a week with the multi-symbol panel: list which concepts came out ROBUST on 1H/4H and feed that list to the bot as a per-concept confidence multiplier (ROBUST 1.0×, UNSTABLE 0.7×, NO_EDGE 0.5×).
 - [x] v152 SHIPPED: relay.js websocket bridge (/ws?sym&tf → futures.ourbit.com/edge sub.kline) + chart source 'ourbit' for Ourbit-only symbols; deployed on VPS (ma-relay with --experimental-websocket).
 - [x] v152b skill: 'Audit layer' section (8 rules) merged from the user's external multi-market analyst prompt — header+missing list, 3 counter-arguments, [observed]/[computed]/[judgment] labels, scenario tree with trap check, positioning extremes = risk, correlated exposure as one unit, instrument-specific revenge flag + no averaging down, TRADE/WAIT/NO TRADE + flip condition. Already covered, not duplicated: structure-first, indicators secondary, ATR stops, RR≥2, 1 % risk (ours 0.5 %), event risk, time stop, no chase.
 - [x] v154 #340 UI: show [observed]/[computed]/[judgment] tags in the Lens decision panel (engine fields auto-tagged observed/computed; model text = judgment).
 - [x] v153 SHIPPED: chart fullscreen drawer (⇄ symbol switch with recent/watchlist chips, 💬 AI chat moved into the drawer, ~1/3 width, collapsible ⟩, ✕).
 - [x] v154 SHIPPED: epistemic tags O/C/J in the Lens decision panel + J on the AI verdict card (#340); signal ledger (ledger.js, ldCard, recording hooks) removed — redundant with the bot shadow ledger and analysis audit; data key fc_ledger left intact.
 - [x] v155 SHIPPED: gemini-4 models + thinking level/max tokens settings (gemTune), AI-shadow records score>=50 with >=70 band + skip reason, screener Lens column on 1D.
-- [ ] #341 Act on the 5-year Monte Carlo (bt5y/REPORT_partA.md): (a) 1H Lens setups → timing only under a 1D bias, never standalone (1H avgR −0.21, 18 % of windows positive); (b) raise 1D weight for small/mid caps and gold (1D/small +0.09R, GOLD 1D +0.36R); (c) CRT partial at T1 is the one concept stable across TFs (T1 70 %, T2 45 %, invalid 27 %); (d) LTC and intraday metals as exclusions.
+- [x] #341 (v156) Act on the 5-year Monte Carlo (bt5y/REPORT_partA.md): (a) 1H Lens setups → timing only under a 1D bias, never standalone (1H avgR −0.21, 18 % of windows positive); (b) raise 1D weight for small/mid caps and gold (1D/small +0.09R, GOLD 1D +0.36R); (c) CRT partial at T1 is the one concept stable across TFs (T1 70 %, T2 45 %, invalid 27 %); (d) LTC and intraday metals as exclusions.
+- [x] #342 (v156) (2026-12-01 X batch) CRT entry-method tagger: when a CRT sweep fires, tag the first LTF OB / breaker / FVG formed by the displacement and expose it as the entry zone in the Lens packet (crt.entryObj: type, zone, distance to level).
+- [x] #343 (v156) HTF-candle composition read: for the last closed 1H/4H candle, summarize its LTF (5m/15m) build — sweep bar index, rejection size, close-through yes/no — so the AI reads the sequence, not the pattern name (ties to #324 pin-bar logic).
+- [x] #344 (v156) IRL↔ERL draw-chain per TF (4H/1H/15m): compute whether price is between internal and external liquidity and in which direction the next draw is; alignment flag across the three TFs (playbook rule added).
+- [x] #345 (v156) Rectangle-continuation detector: ≥3 touches of flat highs/lows inside a trend, close beyond + retest, measured target = range height; add as screener preset 'rect' (1D/4H) and Lens event.
+- [x] #346 (v156) Session-performance split in the journal/bot stats: R by session (Asia/London/NY) over the trailing 4 weeks; auto-suggest dropping a session with n≥15 and avgR<−0.1.
+- ext: 2026-12-01 batch — videos (5 ICT entry models, CRT strategy, daily bias in 30 s, ICT price-action workshop, AMD lecture, candlestick strength) have no retrievable text; EMA 20/50/100 ribbon & 8/21 cross already covered (#196-era MA rules); Arabic TA roadmap, Turkish S/R primer, sector→stock→fundamentals screen (equities) and live NQ/XAU/BTC trade recaps are not engine items.
+- [x] #351 (v156) (2026-12-01 X batch 2) Three-swing Turtle Soup + CISD detector: range = 3 alternating swings, 3rd swing sweeps extreme, next candle body-closes back through the sweep candle → event TS_CISD with target = opposite range edge, invalidation beyond wick (4H/1H).
+- [x] #352 (v156) Volume-climax bar box: single bar vol ≥3× SMA20 → box high/low for N bars; break-out close beyond box = entry trigger, stop at opposite extreme, T1 = range projected; chart marker + Lens field (volClimax).
+- [x] #353 (v156) Bollinger setting by horizon: BB default per TF (1m–15m 10/1.5, 1H–4H 20/2, 1D 50/2.5, 1W 200/2.5) in indicator defaults + indhelp note; screener bbW preset should use the matching TF setting.
+- [x] #354 (v156) SSMT/SMT context tag: when an SMT divergence fires, attach position vs the session true open (above/below) and a coarse AMD stage (A/M/D by time-of-day + range) so the AI can label it reversal vs pullback (playbook rule added).
+- ext: 2026-12-01 batch 2 — videos (MSS+FVG entry model ×2, CRT+TBS, gap types talk, EURUSD recap, promo) no text; ERL→IRL universal model & analysis<confirmation<execution went to the playbook only; TASI Volume Profile infographic (POC/VAH/VAL/HVN/LVN) already covered (v126 value-area rules); discipline quote and live-application chart not engine items.
+- [x] #355 (v156) (2026-12-01 X batch 3) Divergence type classifier (regular / hidden / exaggerated) for RSI, MACD and CVD in lens packet (`div.type`, `div.side`), feeding the playbook rule; chart marker label with type.
+- [x] #356 (v156) Setup grade A/B/C from the three-factor checklist (HTF sweep × session window × CISD) exposed as `setup.grade` in Lens + bot signal text; size multiplier A 1.0 / B 0.6 / C 0.4 (already the tradedesk convention).
+- ext: 2026-12-01 batch 3 — FVG third-candle video (Liquidity_Thry) already covered by playbook rule (v150 era) incl. IFVG/breakaway; CRT 3-step (Arabic, SheirkoTrading) → playbook only; MMAacadmy 'CIC chapter 2' mentorship leak video — no text, not retrievable; NQ London 'A' setup recap → rule + #356.

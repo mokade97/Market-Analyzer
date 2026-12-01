@@ -109,6 +109,13 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v156 — اعمال TODO (#339، #341–#346، #351–#356)</h3>
+<ul>
+<li><b>موتور Lens (packet.v149)</b>: فیلدهای جدید <code>rectangle</code> (مستطیل ادامه‌دهنده با شکست/ری‌تست و پلن)، <code>turtle_soup</code> (سه‌سوئینگ + CISD)، <code>vol_climax</code> (جعبهٔ کندل حجم ≥۳×)، <code>divergence</code> (Regular/Hidden/Exaggerated روی RSI و MACD)، <code>htf_composition</code> (ترکیب کندل HTF از کندل‌های LTF: کجا ویک ساخته شد، سوئیپ شد یا نه)، <code>crt_entry</code> (اولین OB/بریکر/FVG بعد از سوئیپ CRT)، <code>smt_context</code> (موقعیت نسبت به true open + مرحلهٔ AMD)، <code>liq_ladder.alignment</code> (هم‌راستایی زنجیرهٔ IRL↔ERL در LTF/HTF)، <code>setup_grade</code> (A/B/C = سوئیپ × پنجرهٔ سشن × CISD با ضریب سایز ۱/۰٫۶/۰٫۴). همه به‌صورت چیپ در کارت Lens و در پرامپت AI.</li>
+<li><b>بات</b>: ضریب شواهد (<code>evidenceTilt</code>) از بک‌تست ۵ ساله روی سایز: آلت‌های کوچک/متوسط و طلا در 1D ×۱٫۲، لارج‌کپ 1D ×۰٫۸، 1H ×۰٫۵، LTC حذف؛ مفاهیم FOLKLORE (LENS/SWEEP) به ازای تایم‌فریم 1D ×۱ / 4H ×۰٫۷ / 1H ×۰٫۵. روی هر کارت با 📊 نمایش داده می‌شود. پنل جدید «بازده بر اساس سشن» (۲۸ روز) با پیشنهاد حذف سشن زیان‌ده.</li>
+<li><b>چارت</b>: بولینگر پارامتر «افق» گرفت — auto بر اساس تایم‌فریم (≤15m: 10/1.5σ، تا 4H: 20/2σ، 1D: 50/2.5σ، هفتگی: 200/2.5σ).</li>
+<li><b>اسکرینر</b>: پریست‌های «▭ شکست مستطیل ادامه‌دهنده / به پایین» (≥۴ تاچ جعبهٔ ۳۰ کندلی + کلوز بیرون + حجم نسبی ≥۱٫۳).</li>
+</ul>
 <h3>🆕 v155 — gemini-4 در اپ · سایهٔ AI · ستون Lens اسکرینر روی 1D</h3>
 <ul>
 <li><b>gemini-4-hydrogen / neon</b> در فهرست مدل‌ها؛ تنظیمات جدید «سطح تفکر» (پیش‌فرض low) و «حداکثر توکن خروجی» (پیش‌فرض ۲۰۴۸) در بخش API — به همهٔ فراخوانی‌های Gemini (Lens، چت، میزگرد، تصویر) اعمال می‌شود. بدون این‌ها مدل‌های ۴ روی پرامپت‌های طولانی timeout می‌کردند.</li>
@@ -414,6 +421,13 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v156 — TODO batch applied (#339, #341–#346, #351–#356)</h3>
+<ul>
+<li><b>Lens engine (packet.v149)</b>: new fields <code>rectangle</code>, <code>turtle_soup</code> (3-swing + CISD), <code>vol_climax</code> (≥3× volume bar box), <code>divergence</code> (regular/hidden/exaggerated on RSI & MACD), <code>htf_composition</code> (how the HTF candle was built from LTF bars), <code>crt_entry</code> (first OB/breaker/FVG after the CRT sweep), <code>smt_context</code> (true-open side + AMD stage), <code>liq_ladder.alignment</code>, <code>setup_grade</code> (A/B/C = sweep × session window × CISD, size 1/0.6/0.4). All shown as chips on the Lens card and passed to the AI.</li>
+<li><b>Bot</b>: <code>evidenceTilt</code> from the 5-year Monte Carlo on position size: small/mid-cap alts & gold on 1D ×1.2, large caps 1D ×0.8, 1H ×0.5, LTC excluded; FOLKLORE concepts (LENS/SWEEP) by TF 1D ×1 / 4H ×0.7 / 1H ×0.5 (📊 on each card). New "R by session" panel (28 d) with drop suggestion.</li>
+<li><b>Chart</b>: Bollinger got a "horizon" param — auto by timeframe (≤15m 10/1.5σ, ≤4H 20/2σ, 1D 50/2.5σ, weekly 200/2.5σ).</li>
+<li><b>Screener</b>: "▭ Rectangle continuation breakout / breakdown" presets (≥4 touches of a 30-bar box + close beyond + relVol ≥1.3).</li>
+</ul>
 <h3>🆕 v155 — gemini-4 in the app · AI Shadow · screener Lens column on 1D</h3>
 <ul>
 <li><b>gemini-4-hydrogen / neon</b> in the model list; new "thinking level" (default low) and "max output tokens" (default 2048) settings in the API section — applied to every Gemini call (Lens, chat, roundtable, vision). Without them the 4-series timed out on long prompts.</li>
