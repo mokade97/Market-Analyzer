@@ -8,7 +8,7 @@ function synth(path,noise=0.2){const k=[];let t=0;let seed=42;const rnd=()=>{see
 const mk=(o,h,l,c)=>({t:0,o,h,l,c,v:1});
 const d=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.fetch=async()=>({ok:false,status:500,json:async()=>({}),text:async()=>''});w.scrollTo=()=>{};w.matchMedia=()=>({matches:false,addEventListener(){}});w.confirm=()=>true;}});
 const errs=[];d.window.addEventListener('error',e=>errs.push(e.message));
-setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
+setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
   console.log('\nCalculator');
   const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};set('entry',60000);set('sl',58800);set('tp',63600);set('maxloss',50);
   const txt=w.document.getElementById('page-calc').textContent;ok('R:R 1:3 shown',/1:3/.test(txt),txt.slice(0,100));
@@ -229,9 +229,31 @@ setTimeout(()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    const bad=Object.entries(res).filter(([m,tr])=>Array.isArray(tr)&&tr.some(x=>x.rr<-1.01||x.rr>3.01));ok('no trade outside [-1R, +3R] in any mode',!bad.length,JSON.stringify(bad.map(b=>b[0])));
    ok('cloud module exposes rules/cotSummary',!!w.cloud&&typeof w.cloud.rules==='function'&&w.cloud.cotSummary()===null);
    ok('built-in chart is the default source (fc_chartsrc=lw) and TV seg lives in the tab ⚙',w.localStorage.getItem('fc_chartsrc')==='lw'&&$('srcSeg').hasAttribute('data-tabset'));
+   {w.localStorage.setItem('fc_cloud_lens',JSON.stringify([{sym:'XAU_USDT',tf:'4H',side:'LONG',min:75}]));const R=w.cloud.rules();const l=R.find(r=>r.kind==='lens');ok('cloud rules include Lens-watch rule {kind:lens,tf,side,v}',!!l&&l.tf==='4H'&&l.side==='LONG'&&l.v===75&&l.sym==='XAU_USDT');w.localStorage.removeItem('fc_cloud_lens');}
+   {const q=w.quant;const sat=Date.parse('2026-09-19T12:00Z'),tue=Date.parse('2026-09-22T14:00Z');ok('refMarket: SPX500 closed on Saturday, open+full Tue 10:00 NY, null for BTC',q.refMarket('SPX500USDT',sat).state==='CLOSED'&&q.refMarket('SPX500_USDT',tue).liquidity==='FULL'&&q.refMarket('BTCUSDT',tue)===null&&q.refMarket('AVAXUSDT',tue)===null);
+    ok('refMarket: NVDA after-hours closed, XAU Globex halt 17:30 NY, EUR weekend closed',q.refMarket('NVDAUSDT',Date.parse('2026-09-22T22:00Z')).state==='CLOSED'&&q.refMarket('XAU_USDT',Date.parse('2026-09-22T21:30Z')).state==='HALT'&&q.refMarket('EUR_USDT',sat).state==='CLOSED');
+    const K=[];let px=100;for(let i=0;i<400;i++){K.push({t:sat-400*9e5+i*9e5,o:px,h:px+1,l:px-1,c:px+(i%3?0.3:-0.2),v:1});px=K[i].c;}const p1=w.lens.packet('SPX500USDT','15m',K,null,'1D',{noExtras:true}),p2=w.lens.packet('BTCUSDT','15m',K,null,'1D',{noExtras:true});
+    ok('packet: closed reference market docks 15 points and carries reference_market; crypto untouched',p1.reference_market&&p1.reference_market.state==='CLOSED'&&p1.scores.reference_market_penalty===15&&p1.scores.long===Math.max(0,p2.scores.long-15)&&!p2.reference_market);
+    ok('refMkt chip element + cloud.refChip exposed',!!$('refMkt')&&typeof w.cloud.refChip==='function');}
+   {const J2=w.journal2;const K=[];let px=100;for(let i=0;i<400;i++){K.push({t:Date.now()-400*36e5+i*36e5,o:px,h:px+1,l:px-1,c:px+(i%3?0.3:-0.2),v:1});px=K[i].c;}const p=w.lens.packet('ETHUSDT','1H',K,null,'4H',{noExtras:true,flow:{d1h:{delta:120,imbalance_pct:30}}});const ev=J2.freeze(p,'LONG');
+    ok('journal2.freeze: compact evidence (<2KB) with scores/regime/flow/side',!!ev&&ev.side==='LONG'&&ev.score_long===p.scores.long&&ev.quad&&ev.flow_d1h===120&&JSON.stringify(ev).length<2000);
+    const closed=[{dir:'LONG',rMult:2,evidence:Object.assign({},ev,{stack:'BULLISH'})},{dir:'LONG',rMult:-1,evidence:Object.assign({},ev,{stack:'BEARISH'})},{dir:'SHORT',rMult:1,evidence:Object.assign({},ev,{side:'SHORT',stack:'BEARISH'})}];const er=J2.evidenceRules(closed);const st=er.rows.find(r=>r.id==='stack');
+    ok('journal2.evidenceRules: side-aware with/without split and lift',er.n===3&&st&&st.n_with===2&&st.n_without===1&&st.avg_with===1.5&&st.avg_without===-1&&st.lift===2.5);
+    w.lensLast={sym:'ETHUSDT',tf:'1H',p:Object.assign({},p,{time:new Date().toISOString()})};const J=[{id:999001,ts:Date.now(),symbol:'ETHUSDT',dir:'LONG',entry:1,sl:0.9,tp:1.3,status:'open'}];w.localStorage.setItem('fc_journal',JSON.stringify(J));if(w.renderJournal)w.renderJournal();const J3=JSON.parse(w.localStorage.getItem('fc_journal'));ok('new journal trade gets frozen evidence from the current Lens packet',!!(J3[0].evidence&&J3[0].evidence.sym==='ETHUSDT'&&J3[0].evidence.side==='LONG'));w.localStorage.removeItem('fc_journal');w.lensLast=null;}
    ok('flow card + renderFlow exposed',!!$('flowLiveCard')&&typeof w.cloud.renderFlow==='function');
    {const p=w.lens.packet('TEST','4H',(()=>{const K=[];let px=100;for(let i=0;i<400;i++){K.push({t:1700000000000+i*144e5,o:px,h:px+1,l:px-1,c:px+(i%3?0.3:-0.2),v:1});px=K[i].c;}return K;})(),null,'1D',{flow:{delta_1h:5}});ok('packet carries order_flow_live when context has flow',p&&p.order_flow_live&&p.order_flow_live.delta_1h===5);}
    ok('DCA/cloud/COT/IR DOM present',!!$('cotBox')&&!!$('dcaCard')&&!!$('irBox')&&typeof w.cloud.renderIr==='function');
   }
+  /* v160.4 PineTS: run the vendored browser bundle in Node against synthetic candles, convert with the app's fromPine() */
+  try{require('vm').runInThisContext(fs.readFileSync(path.join(__dirname,'..','assets','pinets.min.browser.js'),'utf8').replace(/\/\/# sourceMappingURL.*$/,''));const PT=globalThis.PineTSLib;const c=[];let px=100;for(let i=0;i<200;i++){const cl=px+Math.sin(i/9)*3+(i%7?0.4:-0.9);c.push({open:px,high:Math.max(px,cl)+1,low:Math.min(px,cl)-1,close:cl,volume:1,openTime:1700000000000+i*36e5});px=cl;}
+    const r=await new PT.PineTS(c).run(`//@version=5
+indicator("t", overlay=false)
+f = ta.ema(close, 9)
+plot(f, "f", color.blue)
+plot(ta.rsi(close, 14), "rsi")
+plotshape(ta.crossover(close, f), "up", style=shape.triangleup, location=location.belowbar)`);
+    const o=w.indEditor.fromPine(r);ok('PineTS runs in-sandbox bundle + fromPine → series/markers/sub-pane',Object.keys(o.series).length===2&&o.series.f.length===200&&typeof o.series.f[199]==='number'&&o.pane==='sub'&&o.markers.length>0&&o.markers.every(m=>m.side==='up'&&m.t>0)&&o.colors.f);
+    ok('indEditor exposes runPine/fromPine; user indicators accept lang=pine',typeof w.indEditor.runPine==='function'&&(()=>{const id=w.indEditor.add({name:'p',lang:'pine',code:'//@version=5\nindicator("x")\nplot(close)'});const L=JSON.parse(w.localStorage.getItem('fc_user_ind'));const okk=L[L.length-1].lang==='pine'&&!!w.LWChart.IND[id]&&/🌲/.test(w.LWChart.IND[id].label);w.localStorage.removeItem('fc_user_ind');w.indEditor.register();return okk;})());
+  }catch(e){ok('PineTS bundle runs',false,String(e&&e.message||e));}
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
