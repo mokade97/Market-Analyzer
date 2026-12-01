@@ -6,7 +6,7 @@ const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){ret
 /* ---------------- Journal ---------------- */
 let jf='open';
 const journal=()=>LS('fc_journal',[]);
-function renderJournal(){const J=journal();const closed=J.filter(x=>x.status==='closed'&&x.pnl!=null);const t_=t();
+function renderJournal(){try{if(window.rulesAudit)setTimeout(rulesAudit,0);}catch(e){}const J=journal();const closed=J.filter(x=>x.status==='closed'&&x.pnl!=null);const t_=t();
   const wins=closed.filter(x=>x.pnl>0),losses=closed.filter(x=>x.pnl<=0);const pnl=closed.reduce((a,x)=>a+x.pnl,0);
   const rs=closed.map(x=>x.rMult).filter(x=>x!=null);const avgR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null;
   const gp=wins.reduce((a,x)=>a+x.pnl,0),gl=Math.abs(losses.reduce((a,x)=>a+x.pnl,0));const pf=gl?gp/gl:(gp?Infinity:null);

@@ -109,6 +109,8 @@ ${S('خواندن پاسخ')}
 <li><b>WOLFE</b> اکنون TP3 (رأس گوه)، اهداف Broadening (W×۰٫۶۱۸/۱/۱٫۶۱۸) و هشدار «R:R ضعیف» دارد؛ <b>FVG</b> شکاف‌های بازشدن (OG) را هم می‌کشد.</li>
 <li><b>ضد-repaint</b>: هر مارکر اندیکاتور روی کندلِ در حال شکل‌گیری با پیشوند «~» (موقت) نشان داده می‌شود؛ با بسته شدن کندل قطعی می‌شود.</li>
 <li><b>هشدار SMC</b> (تب دیده‌بان، گزینه‌ی 🔔): اردربلاک جدید / ورود قیمت به FVG باز روی کندل بسته.</li></ul>
+<h3>🆕 v159.5 — #374 ژورنال واقعی در برابر قواعد</h3>
+<ul><li>کارت «⚖️» در ژورنال: هر معاملهٔ بسته (وارد‌شده از Ourbit/OKX یا دستی) با قواعد tradedesk سنجیده می‌شود — اهرم > ۵×، ورود بعد از ۳ باخت متوالی روز، روز ≤ −2R، هم‌زمانی ≥۲ پوزیشن هم‌جهت در یک خوشه، نگهداری ≥۸ ساعت با اهرم ≥۲۰×، ≥۵ معاملهٔ پیاپی یک‌جهتهٔ بازنده. خلاصه: درصد نقض، PnL معاملات با/بدون نقض، پرتکرارترین نقض‌ها، و فهرست معاملات. نکته: معاملات وارد‌شده زیر فیلتر «بسته» هستند، نه «باز».</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
 <ul>
 <li><b>#366 سنجش آماری بک‌تست</b> — <code>bt5y/significance.py</code>: Deflated Sharpe، احتمال overfit (CSCV/PBO)، هزینهٔ سر‌به‌سر، چک lookahead → <code>bt5y/SIGNIFICANCE.md</code>. نتیجهٔ اول: هیچ واریانتی (حتی ATOM 1D با +0.35R) بعد از کسر ۹۷ آزمون از DSR≥0.95 عبور نمی‌کند؛ PBO=0 ولی پنجره‌ها هم‌پوشان‌اند → holdout واقعی لازم است.</li>
@@ -445,6 +447,8 @@ ${S('Reading the answer')}
 <li><b>WOLFE</b> adds TP3 (apex), broadening targets (W×0.618/1/1.618) and a weak-R:R warning; <b>FVG</b> also draws opening gaps (OG).</li>
 <li><b>Anti-repaint</b>: any indicator marker on the forming candle is shown with a "~" prefix until the candle closes.</li>
 <li><b>SMC alerts</b> (Auto-watch tab, 🔔 option): new order block / price entering an open FVG on closed candles.</li></ul>
+<h3>🆕 v159.5 — #374 Real journal vs. the rules</h3>
+<ul><li>"⚖️" card in the journal: every closed trade (imported from Ourbit/OKX or manual) is checked against the tradedesk rules — leverage > 5×, entry after 3 straight losses that day, day ≤ −2R, ≥2 concurrent same-direction positions in one cluster, ≥8 h holds at ≥20×, ≥5 consecutive one-sided losers. Summary: violation share, PnL with/without violations, top violations, trade list. Note: imported trades live under the "Closed" filter, not "Open".</li></ul>
 <h3>🆕 v159.3 — #366–#372 (awesome-quant take-aways)</h3>
 <ul>
 <li><b>#366 backtest significance</b> — <code>bt5y/significance.py</code>: Deflated Sharpe, CSCV probability of overfitting, breakeven cost, lookahead check → <code>bt5y/SIGNIFICANCE.md</code>. First result: no variant (not even ATOM 1D at +0.35R) clears DSR≥0.95 after a 97-trial haircut; PBO=0 but windows overlap → a real holdout is needed.</li>
