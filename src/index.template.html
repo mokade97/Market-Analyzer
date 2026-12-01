@@ -721,9 +721,10 @@ $('loadModels').onclick=async()=>{localStorage.setItem('fc_gemini_base',$('gemin
 $('showKey').onchange=()=>$('apiKey').type=$('showKey').checked?'text':'password';
 $('saveKey').onclick=()=>{if($('tdKey'))localStorage.setItem('fc_td_key',$('tdKey').value.trim());localStorage.setItem('fc_gemini_base',$('geminiBase').value.trim());localStorage.setItem('fc_gemini_key',$('apiKey').value.trim());localStorage.setItem('fc_gemini_model',$('model').value);localStorage.setItem('fc_gemini_custom',$('customModel').value.trim());localStorage.setItem('fc_gemini_think',$('gemThink').value);localStorage.setItem('fc_gemini_maxtok',$('gemMaxTok').value.trim());toast(T[lang].saved);$('noKey').style.display=getKey()?'none':'';};
 $('testKey').onclick=async()=>{localStorage.setItem('fc_gemini_base',$('geminiBase').value.trim());const t=T[lang];const key=$('apiKey').value.trim();$('keyStatus').textContent=t.testing;localStorage.setItem('fc_gemini_model',$('model').value);localStorage.setItem('fc_gemini_custom',$('customModel').value.trim());
-  try{const r=await fetch(`${gemBase()}/v1beta/models/${getModel()}:generateContent${gemKeyQ(key)}`,{method:'POST',headers:{'Content-Type':'application/json',...gemKeyH(key)},body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})});
-    const j=await r.json(); if(!r.ok) throw new Error(j.error?.message||r.status); $('keyStatus').textContent=t.testOk;}
-  catch(e){$('keyStatus').textContent=t.testFail+e.message;}};
+  /* v155.1: test goes through the same retry/fallback chain as real calls, so a transient 503 ("high demand") on the chosen model shows which fallback would serve instead of a bare error. */
+  try{const res=await geminiWithRetry(key,getModel(),{contents:[{parts:[{text:'ping'}]}]},msg=>{$('keyStatus').textContent=msg;});
+    $('keyStatus').textContent=t.testOk+(res.fallback?(lang==='fa'?` — ⚠️ ${getModel()} الان شلوغ است (503)، پاسخ از ${res.model} آمد؛ درخواست‌های واقعی هم خودکار همین‌طور می‌افتند روی مدل جایگزین`:` — ⚠️ ${getModel()} is busy (503); answered by ${res.model}; real calls fall back the same way`):'');}
+  catch(e){$('keyStatus').textContent=t.testFail+e.message+(isBusy(e.status,e.message)?(lang==='fa'?' · (سمت گوگل است، نه کلید شما — چند دقیقه بعد یا مدل دیگر)':' · (Google-side capacity, not your key — retry later or pick another model)'):'');}};
 /* ================= CHART ANALYSIS ================= */
 let imgB64=null, imgMime='image/jpeg', aiData=null;
 $('drop').onclick=()=>$('file').click();

@@ -51,7 +51,9 @@ async function checkOnce(manual){if(running)return;const G=groups();const keys=O
     await new Promise(r=>setTimeout(r,300));}
   save();render();if(st)st.textContent=`${t.done} ${checked} · ${hits} 🔔 · ${Math.round((Date.now()-started)/1000)}s · ${new Date().toLocaleTimeString()}`;localStorage.setItem('fc_na_last',String(Date.now()));running=false;}
 /* ---- UI ---- */
-function botAlerts(){try{const d=JSON.parse(LS('fc_bot_cache')||'null');const a=d&&d.noteAlerts&&Array.isArray(d.noteAlerts.log)?d.noteAlerts.log:[];return a.map(e=>Object.assign({},e,{src:'bot',ack:!!ackSet()[e.id]}));}catch(e){return [];}}
+/* v155.1: 'clear list' used to wipe only the local log — bot-synced alerts came straight back from fc_bot_cache. Remember the clear time and hide anything older. */
+const clearedAt=()=>+(LS('fc_na_cleared')||0);
+function botAlerts(){try{const d=JSON.parse(LS('fc_bot_cache')||'null');const a=(d&&d.noteAlerts&&Array.isArray(d.noteAlerts.log)?d.noteAlerts.log:[]).filter(e=>(e.ts||0)>clearedAt());return a.map(e=>Object.assign({},e,{src:'bot',ack:!!ackSet()[e.id]}));}catch(e){return [];}}
 const ackSet=()=>{try{return JSON.parse(LS('fc_na_ack')||'{}');}catch(e){return {};}};
 function allAlerts(){const ids=new Set(log.map(e=>e.id));const m=log.slice();botAlerts().forEach(e=>{if(!ids.has(e.id))m.push(e);});return m.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,150);}
 function unread(){return allAlerts().filter(e=>!e.ack).length;}
@@ -92,7 +94,7 @@ function init(){const host=$('naHost');if(!host||$('naCard'))return;const t=T();
 
   $('naOn').onchange=()=>{localStorage.setItem('fc_na_on',$('naOn').checked?'1':'0');if($('naOn').checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission();schedule();};
   [['naEvery','fc_na_every'],['naConf','fc_na_conf'],['naCool','fc_na_cool'],['naTok','fc_tg_token'],['naChat','fc_tg_chat']].forEach(([id,k])=>{$(id).onchange=()=>{localStorage.setItem(k,$(id).value.trim());if(id==='naEvery')schedule();};});
-  $('naCheck').onclick=()=>checkOnce(true);$('naClear').onclick=()=>{log=[];save();render();};$('naAck').onclick=()=>{const a=ackSet();allAlerts().forEach(e=>{a[e.id]=1;});log.forEach(e=>e.ack=true);localStorage.setItem('fc_na_ack',JSON.stringify(a));save();render();};
+  $('naCheck').onclick=()=>checkOnce(true);$('naClear').onclick=()=>{log=[];save();try{localStorage.setItem('fc_na_cleared',String(Date.now()));}catch(e){}render();};$('naAck').onclick=()=>{const a=ackSet();allAlerts().forEach(e=>{a[e.id]=1;});log.forEach(e=>e.ack=true);localStorage.setItem('fc_na_ack',JSON.stringify(a));save();render();};
   $('naTgTest').onclick=async()=>{const b=$('naTgTest');b.disabled=true;try{localStorage.setItem('fc_tg_token',$('naTok').value.trim());localStorage.setItem('fc_tg_chat',$('naChat').value.trim());await tg('✅ Market Analyzer: notebook alerts connected.');toast(T().sent);}catch(e){toast(T().tgFail+': '+e.message);}b.disabled=false;};
   document.addEventListener('fc-notes-changed',render);render();schedule();setInterval(render,60000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else setTimeout(init,0);

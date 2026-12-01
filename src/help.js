@@ -113,6 +113,7 @@ ${S('خواندن پاسخ')}
 <ul>
 <li><b>gemini-4-hydrogen / neon</b> در فهرست مدل‌ها؛ تنظیمات جدید «سطح تفکر» (پیش‌فرض low) و «حداکثر توکن خروجی» (پیش‌فرض ۲۰۴۸) در بخش API — به همهٔ فراخوانی‌های Gemini (Lens، چت، میزگرد، تصویر) اعمال می‌شود. بدون این‌ها مدل‌های ۴ روی پرامپت‌های طولانی timeout می‌کردند.</li>
 <li><b>سایهٔ AI</b>: «بدون ستاپ» یعنی مدل خودش NONE گفته (نه خطا). با آستانهٔ قبلی (score&lt;70 → NONE) تقریباً همه NONE می‌شد؛ حالا هر پاسخ با امتیاز ≥۵۰ ثبت و تسویه می‌شود و باند ≥۷۰ (قابل انتشار) جدا از &lt;۷۰ (فقط داده) نمایش داده می‌شود. اگر اجرا به‌خاطر کمبود سهمیهٔ LLM رد شود، دلیلش در کارت می‌آید.</li>
+<li><b>هشدارهای دفترچه</b>: «پاک کردن فهرست» حالا هشدارهای همگام‌شده از ربات را هم پنهان می‌کند (قبلاً بعد از هر همگام‌سازی برمی‌گشتند). «تست اتصال» از همان زنجیرهٔ retry/fallback فراخوانی‌های واقعی می‌گذرد؛ خطای «high demand/503» سمت گوگل است نه کلید شما.</li>
 <li><b>اسکرینر</b>: ستون 🎯 Lens به‌جای 4H روی <b>1D</b> محاسبه می‌شود (Monte Carlo پنج‌ساله روی ۲۰ نماد: قاعدهٔ Lens روی 1H به‌وضوح منفی، روی 1D برای آلت‌های کوچک/متوسط و طلا مثبت). تغییر: LS <code>fc_scan_lens_tf</code>.</li>
 </ul>
 <h3>🆕 v154 — برچسب معرفتی در پنل تصمیم (#340) · حذف دفتر سیگنال‌ها</h3>
@@ -417,6 +418,7 @@ ${S('Reading the answer')}
 <ul>
 <li><b>gemini-4-hydrogen / neon</b> in the model list; new "thinking level" (default low) and "max output tokens" (default 2048) settings in the API section — applied to every Gemini call (Lens, chat, roundtable, vision). Without them the 4-series timed out on long prompts.</li>
 <li><b>AI Shadow</b>: "no setup" means the model itself answered NONE (not an error). With the old threshold (score&lt;70 → NONE) almost everything was NONE; now every answer with score ≥50 is recorded and settled, and the ≥70 band (publishable) is shown separately from &lt;70 (data only). If a run is skipped for LLM budget, the reason is shown.</li>
+<li><b>Notebook alerts</b>: "clear list" now also hides bot-synced alerts (they used to reappear after every sync). "Test connection" uses the same retry/fallback chain as real calls; a "high demand/503" error is Google-side capacity, not your key.</li>
 <li><b>Screener</b>: the 🎯 Lens column is computed on <b>1D</b> instead of 4H (5-year Monte Carlo on 20 symbols: the Lens rule is clearly negative on 1H, positive on 1D for small/mid caps and gold). Change via LS <code>fc_scan_lens_tf</code>.</li>
 </ul>
 <h3>🆕 v154 — epistemic tags in the decision panel (#340) · signal ledger removed</h3>
