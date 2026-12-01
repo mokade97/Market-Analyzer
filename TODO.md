@@ -1,5 +1,5 @@
 # TODO — Market Analyzer / Lens-Bot
-_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#372**._
+_Last full audit: 2026-12-01 (v156: section A + #351–#356 implemented; see help v156). Next new item: **#374**._
 
 ## 0. Dashboard (read this first)
 Legend: 🔧 engine work (do when user says "go", one version at a time) · ⏳ waiting for live data (date = earliest review) · 👤 owner action · ✅ shipped.
@@ -27,6 +27,8 @@ Rule: every educational link → numbered item here (or `ext:` line) **and** ≤
 | 369 | Risk-rule cross-check vs riskkit: correlation limit (max open R in correlated cluster, ρ>0.7 trailing 60d), portfolio exposure cap by regime; fold into tradedesk heat rule | bot/desk.js, skill tradedesk | S | #346 |
 | 370 | Volatility estimators (Sinclair, volatility-trading): Parkinson / Garman-Klass / Yang-Zhang in quant.js; use Yang-Zhang instead of ATR% in driftGuard (#359) + regime classifier; A/B on bt5y | src/quant.js, engine | S | — |
 | 371 | UI: Persian font → Vazir everywhere (all tabs, modals, dialogs, chart tooltips, toasts, bot UI, journal, settings; also `button/input/select/textarea` which browsers do not inherit) — self-host Vazirmatn woff2 in assets/, @font-face with unicode-range, fallback Tahoma; verify numbers (Persian digits off) | src/index.template.html CSS, build.py asset copy, sw.js cache | S | — |
+| 372 | ccxt in bot/VPS relay: import real trades with a read-only OKX key (`fetchMyTrades`, `fetchPositionsHistory`, `fetchFundingHistory`) → journal entries + calibration (#357) + override audit (#361); key stays on VPS, relay exposes a token-protected `/journal/sync` | lens-bot (npm ccxt), /opt/ma-relay, journal2.js | M | user's OKX read-only API key |
+| 373 | ccxt market specs + live liquidations: `fetchMarkets` (contract size, tick, min lot, leverage tiers) feeding the position calculator; VPS relay collects `watchLiquidationsForSymbols` (OKX/Binance/Bybit, 24 h ring buffer) → Lens packet `liq_clusters` + `fetchMarkOHLCV` option for backtests (#362) | relay.js, src/index.template.html calc, lens packet, quant.js | M | #372 relay plumbing |
 | — | Part B of the AI-skill backtest: aggregator → bt5y/REPORT_partB.md (AI vs engine R, agreement, gate counterfactual) | bt5y/ | S | ≥~100 samples (23 so far; 20 req/day/model on free tier) |
 
 ### B. Waiting for live data (⏳) — review dates
