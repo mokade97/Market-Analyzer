@@ -5,12 +5,12 @@ const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.g
 const L=()=>lang==='fa'?'Persian (Farsi)':'English';
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function llmOnce(prompt,{json=true,web=false,temp=0.3}={}){const useGem=(window.chatModelNow?chatModelNow():'gem')==='gem';const sig=AbortSignal.timeout?AbortSignal.timeout(75000):undefined;
-  if(useGem){const key=localStorage.getItem('fc_gemini_key')||'';if(!key)throw new Error(t().chatNoKey);const model=localStorage.getItem('fc_gemini_model')||'gemini-3.6-flash';
+  if(useGem){const key=localStorage.getItem('fc_gemini_key')||'';if(!key)throw new Error(t().chatNoKey);const model=typeof getModel==='function'?getModel():(localStorage.getItem('fc_gemini_model')||'gemini-3.6-flash');
     const body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:temp,...(json&&!web?{responseMimeType:'application/json'}:{})},...(web?{tools:[{google_search:{}}]}:{})};
     const r=await fetch(`${gemBase()}/v1beta/models/${model}:generateContent${gemKeyQ(key)}`,{method:'POST',headers:{'Content-Type':'application/json',...gemKeyH(key)},body:JSON.stringify(body),signal:sig});const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error?.message||('HTTP '+r.status));e.status=r.status;throw e;}return j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';}
   const key=localStorage.getItem('fc_openai_key')||'';if(!key)throw new Error(t().chatNoKey);const model=localStorage.getItem('fc_openai_model')||'gpt-4o-mini';
-  const r=await fetch(oaiBase()+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,temperature:temp,...(json?{response_format:{type:'json_object'}}:{}),messages:[{role:'user',content:prompt}]}),signal:sig});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error?.message||('HTTP '+r.status));e.status=r.status;throw e;}return j.choices?.[0]?.message?.content||'';}
+  const r=await fetch(oaiChatUrl(),{method:'POST',headers:oaiHeaders(key),body:JSON.stringify({model,temperature:temp,...(json?{response_format:{type:'json_object'}}:{}),messages:[{role:'user',content:prompt}]}),signal:sig});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error?.message||('HTTP '+r.status));e.status=r.status;throw e;}return j.choices?.[0]?.message?.content||'';}
 async function llm(prompt,opt={}){let last;for(let i=0;i<3;i++){try{return await llmOnce(prompt,opt);}catch(e){last=e;const busy=e.status===429||e.status===503||/overloaded|quota|rate/i.test(e.message||'');if(e.name==='TimeoutError'||e.name==='AbortError'){last=new Error(t().rtTimeout);}
     if(busy&&i<2){await sleepMs(8000*(i+1));continue;}if(opt.web&&i===0){opt={...opt,web:false};continue;}if(!busy)throw last;}}throw last;}
 const parseJ=s=>window.safeJSON(s);
