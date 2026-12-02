@@ -6,10 +6,12 @@ let pass=0,fail=0;const ok=(name,cond,info='')=>{if(cond){pass++;console.log('  
 [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m,i)=>{try{new Function(m[1]);ok('script block '+i+' parses',true);}catch(e){ok('script block '+i+' parses',false,e.message);}});
 function synth(path,noise=0.2){const k=[];let t=0;let seed=42;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};path.forEach(([from,to,n])=>{for(let i=0;i<n;i++){const c=from+(to-from)*(i+1)/n;const o=from+(to-from)*i/n;const h=Math.max(o,c)+noise*rnd(),l=Math.min(o,c)-noise*rnd();k.push({t:t++,o,h,l,c,v:100});}});return k;}
 const mk=(o,h,l,c)=>({t:0,o,h,l,c,v:1});
-const d=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.fetch=async()=>({ok:false,status:500,json:async()=>({}),text:async()=>''});w.scrollTo=()=>{};w.matchMedia=()=>({matches:false,addEventListener(){}});w.confirm=()=>true;}});
+const d=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.localStorage.setItem('fc_proxy','https://192.3.36.26:8443');w.fetch=async()=>({ok:false,status:500,json:async()=>({}),text:async()=>''});w.scrollTo=()=>{};w.matchMedia=()=>({matches:false,addEventListener(){}});w.confirm=()=>true;}});
 const errs=[];d.window.addEventListener('error',e=>errs.push(e.message));
 setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
   console.log('\nCalculator');
+  ok('existing raw-VPS relay setting migrates to Cloudflare hostname',w.localStorage.getItem('fc_proxy')==='https://d.mokada.ir:8443',w.localStorage.getItem('fc_proxy'));
+  ok('release: app label and service-worker cache are v161', $('appVer')?.textContent==='v161'&&/const CACHE = 'fcalc-v161-[0-9a-f]{8}'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')));
   const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};set('entry',60000);set('sl',58800);set('tp',63600);set('maxloss',50);
   const txt=w.document.getElementById('page-calc').textContent;ok('R:R 1:3 shown',/1:3/.test(txt),txt.slice(0,100));
   console.log('\nChart patterns');const cp=w.lens.chartPatterns;const A=1;
