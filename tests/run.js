@@ -92,6 +92,15 @@ setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
      ok('chart lab: numeric chart description for the AI',/SYMBOL .* TF .*ATR14/.test(w.chartLab.describe(ks)));
      ok('chart tab: LWC source + loadLw',!!w.document.getElementById('srcLw')&&typeof w.loadLw==='function');
      ok('learn: chart exercises present + lab button',/type:'chart'/.test(html)&&typeof w.learnMd==='function'); }
+   {const V=w.learnVisuals;const expected=['m0l1','m0l2','m0l3','m0l4','m1l1','m1l2','m1l3','m1l4','m2l1','m2l2','m2l3','m2l4','m3l1','m3l2','m3l3','m3l4','m4l1','m4l2','m4l3','m5l1','m5l2','m5l3','m6l1','m6l2','m6l4','m6l5','m7l1','m7l2','m7l3','m8l1','m8l3','m9l3','m9l5','m10l1','m10l2','m10l3','m10l4','m10l5','m10l6','m11l1','m11l2','m12l1','m12l2','m12l3'];
+     const malformed=V?V.ids.filter(id=>{const h=V.render(id),s=(h.match(/<svg\b[\s\S]*?<\/svg>/)||[])[0];if(!s||!/<svg\b[^>]*viewBox=/.test(s)||!/<title>/.test(s)||!/تصویر شماتیک|Schematic/.test(h))return true;return new w.DOMParser().parseFromString(s,'image/svg+xml').getElementsByTagName('parsererror').length>0;}):[];
+     ok('academy catalog has 40+ offline, labeled SVG explainers',!!V&&expected.every(id=>V.ids.includes(id))&&V.ids.length>=40&&malformed.length===0,JSON.stringify({count:V&&V.ids.length,malformed}));
+     const prevLang=w.localStorage.getItem('fc_lang');w.learnUI.open();const lesson=w.document.querySelector('#learnRoot button.ghost[data-ln="m0l1"]');ok('home lesson list marks lessons with a visual',!!lesson&&lesson.querySelector('.hint').textContent.includes('🧩'));if(lesson)lesson.click();const root=$('learnRoot');
+     ok('lesson renders its topic-matched visual before the lesson text',!!root.querySelector('.lrn-visual svg')&&root.querySelector('.lrn-visual').nextElementSibling.classList.contains('note'));
+     ok('expanded lesson text starts collapsed to reduce density',!!root.querySelector('details.card')&&!root.querySelector('details.card').open);
+     w.localStorage.setItem('fc_lang','en');w.document.dispatchEvent(new w.CustomEvent('fc:lang',{detail:'en'}));
+     ok('visual explainers follow the selected language',/Spot, futures/.test(V.render('m0l1'))&&/CRT: C1 range/.test(V.render('m10l3')));
+     $('lnBack')?.click();if(prevLang==null)w.localStorage.removeItem('fc_lang');else w.localStorage.setItem('fc_lang',prevLang);w.document.dispatchEvent(new w.CustomEvent('fc:lang',{detail:prevLang||'fa'})); }
    { const px=w.paperX;const st=px.state();const keep=JSON.parse(JSON.stringify(st));const T0=Date.UTC(2026,0,7,12);st.startBal=100;st.closed=[{pnl:-1,closedT:T0-3*36e5},{pnl:-1,closedT:T0-2*36e5},{pnl:-1,closedT:T0-1*36e5}];
      const b1=px._test.breaker(T0),b2=px._test.breaker(T0+30*36e5);st.closed=[{pnl:-4,closedT:T0-36e5}];const b3=px._test.breaker(T0);st.closed=[{pnl:1,closedT:T0-36e5}];const b4=px._test.breaker(T0);px._test.setState(keep);
      ok('paper: circuit breaker (streak 24h / daily loss / clear)',b1&&b1.kind==='streak'&&!b2&&b3&&b3.kind==='daily'&&!b4,JSON.stringify([b1&&b1.kind,!!b2,b3&&b3.kind,!!b4])); }
