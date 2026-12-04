@@ -1,7 +1,16 @@
 /* Offline unit tests for the Market Analyzer engine. Run: cd tests && npm i && npm test  (no network needed) */
-const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
+const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');const newsRelay=require('../proxy/news.js');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 let pass=0,fail=0;const ok=(name,cond,info='')=>{if(cond){pass++;console.log('  ✓',name);}else{fail++;console.log('  ✗',name,info);}};
+// News relay input validation is pure/offline: no upstream requests are made by these checks.
+{const rss=newsRelay.normalizeInput('https://feeds.example.org/market.xml'),home=newsRelay.normalizeInput('https://news.example.org/markets/'),tg=newsRelay.normalizeInput('https://t.me/s/markets_channel');
+ ok('news relay accepts HTTPS RSS, site homepage discovery, and public Telegram pages',rss.kind==='rss'&&home.kind==='website'&&tg.kind==='telegram');
+ let rejected=0;for(const u of ['http://feeds.example.org/feed.xml','https://127.0.0.1/feed.xml','https://feeds.example.org:9443/rss.xml','https://news.example.org/']){try{newsRelay.normalizeInput(u);}catch(_){rejected++;}}
+ ok('news relay rejects non-HTTPS, literal private IP, and custom port',rejected===3);
+ ok('news relay blocks private/reserved IPv4 and accepts public IPv4',!newsRelay.isPublicIPv4('10.0.0.2')&&!newsRelay.isPublicIPv4('127.0.0.1')&&!newsRelay.isPublicIPv4('169.254.1.4')&&!newsRelay.isPublicIPv4('192.168.1.1')&&newsRelay.isPublicIPv4('1.1.1.1'));
+ const found=newsRelay.discoverFeed('<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml?x=1&amp;y=2"></head></html>','https://news.example.org/');
+ ok('news relay discovers a site RSS link safely',found==='https://news.example.org/feed.xml?x=1&y=2',found);
+}
 // 1. every inline script parses
 [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m,i)=>{try{new Function(m[1]);ok('script block '+i+' parses',true);}catch(e){ok('script block '+i+' parses',false,e.message);}});
 function synth(path,noise=0.2){const k=[];let t=0;let seed=42;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};path.forEach(([from,to,n])=>{for(let i=0;i<n;i++){const c=from+(to-from)*(i+1)/n;const o=from+(to-from)*i/n;const h=Math.max(o,c)+noise*rnd(),l=Math.min(o,c)-noise*rnd();k.push({t:t++,o,h,l,c,v:100});}});return k;}
@@ -12,6 +21,28 @@ setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
   console.log('\nCalculator');
   ok('existing raw-VPS relay setting migrates to Cloudflare hostname',w.localStorage.getItem('fc_proxy')==='https://d.mokada.ir:8443',w.localStorage.getItem('fc_proxy'));
   ok('release: app label and service-worker cache are v162', $('appVer')?.textContent==='v162'&&/const CACHE = 'fcalc-v162-[0-9a-f]{8}'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')));
+  console.log('\nFundamental news');
+  {const fn=w.fundNews;ok('market AI adds news pane without removing its existing conversation',!!fn&&!!$('mkLog')&&!!$('mkIn')&&!!$('mkChatPane')&&!!$('fnNewsPane')&&!!$('fundNewsSettings'));
+   $('fnSiteUrl').value='https://news.example.com/';$('fnAddSite').click();const site=fn.sources().find(x=>x.url==='https://news.example.com/');
+   const feed=fn.addWebsite('https://feed.example.net/rss.xml');$('fnTgUrl').value='@markets_channel';$('fnAddTg').click();const tg=fn.sources().find(x=>x.type==='telegram');
+   ok('settings buttons add a website homepage, direct RSS feed, and public Telegram channel',!!site&&feed.ok&&!!tg&&fn.sources().length===3&&$('fnSourceStatus').textContent.length>0);
+   ok('news source settings are included in JSON settings backup',/'fc_fn_sources'/.test(fs.readFileSync(path.join(__dirname,'..','src','features.js'),'utf8')));
+   ok('news settings reject non-HTTPS websites and private Telegram invite links',!fn.addWebsite('http://news.example.com/rss.xml').ok&&!fn.addTelegram('https://t.me/+privateInvite').ok);
+   const cls=fn.classify('Bitcoin spot ETF inflows hit a record','BTC fund flows rose 5%');ok('news relevance filter keeps market-moving crypto items and rejects unrelated items',cls.relevant&&cls.categories.includes('crypto')&&!fn.classify('Celebrity opens a restaurant','A new restaurant announced').relevant);
+   const feedXml='<?xml version="1.0"?><rss version="2.0"><channel><item><title>Bitcoin ETF inflows reach a record</title><link>https://news.example.com/bitcoin-etf</link><description><![CDATA[Spot Bitcoin ETF inflows rise 5% as BTC demand grows.]]></description><pubDate>Sat, 19 Sep 2026 10:00:00 GMT</pubDate><guid>bitcoin-etf-1</guid></item></channel></rss>';
+   const parsed=fn.parseRSS(feedXml,{id:'test',url:'https://news.example.com/rss.xml',type:'rss'});ok('RSS parser extracts article title, source link, and publication date',parsed.length===1&&parsed[0].title.includes('Bitcoin ETF')&&parsed[0].link.includes('/bitcoin-etf')&&parsed[0].ts>0);
+   const telegramHtml='<div class="tgme_widget_message" data-post="markets_channel/42"><div class="tgme_widget_message_text">Federal Reserve rate outlook shifts; gold jumps as yields fall.</div><a class="tgme_widget_message_date" href="https://t.me/markets_channel/42"><time datetime="2026-09-20T12:00:00Z"></time></a></div>';
+   ok('Telegram public-page parser extracts posts without executing markup',fn.parseTelegram(telegramHtml,{id:'tg',url:'https://t.me/s/markets_channel',type:'telegram'}).length===1);
+   ok('browser fallback discovers a site RSS link',fn.discoverFeedClient('<link rel="alternate" type="application/rss+xml" href="/feed.xml">','https://news.example.com/')==='https://news.example.com/feed.xml');
+   const homeHtml='<html><head><link rel="alternate" type="application/rss+xml" href="/feed.xml"></head></html>';
+   const prevFetch=w.fetch;w.fetch=async url=>{const u=new URL(String(url)),source=u.searchParams.get('u')||'';const isTg=source.startsWith('https://t.me/'),isHome=source==='https://news.example.com/';return {ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>({ok:true,url:source,kind:isTg?'telegram':isHome?'website':'rss',contentType:isTg?'text/html':isHome?'text/html':'application/rss+xml',body:isTg?telegramHtml:isHome?homeHtml:feedXml})};};
+   await fn.refresh();w.fetch=prevFetch;
+   ok('news refresh collects relevant RSS and Telegram items from the configured relay',fn.items().length===3&&$('fnCards')?.textContent.includes('Bitcoin ETF'));
+   const newest=fn.filterItems(fn.items(),{sort:'newest'}),oldest=fn.filterItems(fn.items(),{sort:'oldest'});ok('news sort orders items chronologically and each card shows its source',newest[0].ts>oldest[0].ts&&$('fnCards').textContent.includes('منبع'));
+   fn.selectSubtab(true);$('fnAssetSearch').value='gold';$('fnAssetSearch').dispatchEvent(new w.Event('input',{bubbles:true}));ok('asset-name search filters the fetched news (gold)',$('fnCards').textContent.includes('gold jumps'));
+   $('fnAssetSearch').value='';$('fnAssetSearch').dispatchEvent(new w.Event('input',{bubbles:true}));$('fnSearch').value='bitcoin';$('fnSearch').dispatchEvent(new w.Event('input',{bubbles:true}));ok('free-text search works independently of the asset filter',$('fnCards').textContent.includes('Bitcoin ETF')&&!$('fnCards').textContent.includes('Federal Reserve'));
+   fn.selectSubtab(false);ok('market AI conversation remains accessible after switching subtabs',$('mkChatPane').style.display!== 'none'&&$('mkLog')&&$('mkIn'));
+  }
   {const B=w.beginnerBook,box=w.document.createElement('div');box.id='bookTest';w.document.body.appendChild(box);if(B)B.renderStandalone(box);ok('beginner book: 9 self-contained chapters and 9 inline SVG charts',!!B&&B.chapters.length===9&&box.querySelectorAll('.bookPage[id^=chapter-]').length===9&&box.querySelectorAll('svg').length===9);ok('beginner book: every chapter has a worked example and a local quiz',!!B&&box.querySelectorAll('.bookExample').length===9&&box.querySelectorAll('.bookQuiz').length===9);const ans=box.querySelector('[data-book-q=1][data-book-opt=1]');if(ans)ans.click();ok('beginner book: quiz feedback works without AI',!!ans&&/✅/.test(box.querySelector('[data-book-out="1"]').textContent));}
   {w.learnUI.open();const start=$('lnBeginnerBook');ok('academy home leads with the beginner-first illustrated book',!!start&&/beginner book|کتاب تصویری/i.test(start.textContent));if(start)start.click();ok('in-app beginner book opens chapter 1 with an inline diagram',!!$('learnRoot').querySelector('.bookWrap')&&$('learnRoot').querySelectorAll('.bookFigure svg').length===1);$('bookBack')?.click();ok('book can return to the academy home',!!$('lnBeginnerBook'));}
   const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new w.Event('input',{bubbles:true}));};set('entry',60000);set('sl',58800);set('tp',63600);set('maxloss',50);

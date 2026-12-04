@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* Market-Analyzer data relay (v152) — plain Node, no dependencies. Runs on the user's VPS behind Caddy (HTTPS).
    GET /?u=<encoded https URL>   (also /u?u=…)   → forwards to an allow-list of public market-data hosts, adds CORS, 10 s cache.
+   GET /news/fetch?u=<encoded https URL> → bounded RSS/Atom or public t.me/s channel fetch (proxy/news.js).
    Why: Ourbit's API has no CORS header and its WAF blocks Cloudflare Workers; a plain server is not blocked. GET only, no keys, no private paths. */
 const http = require('http'), https = require('https'), crypto = require('crypto');
+const { fetchNewsFeed } = require('./news');
 const PORT = +process.env.RELAY_PORT || 8788;
 const ALLOW = ['futures.ourbit.com', 'api.ourbit.com', 'www.okx.com', 'api.bybit.com', 'api.bitget.com', 'api.gateio.ws', 'fapi.binance.com'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
@@ -155,6 +157,11 @@ setInterval(flowSave, 5 * 60e3); setTimeout(flowConnect, 3000);
 setInterval(fundingTick, 60e3); setInterval(alertsTick, 120e3); setTimeout(fundingTick, 5e3); setTimeout(alertsTick, 8e3);
 function v160Routes(q, res) {
   const json = o => send(res, 200, JSON.stringify(o), 'application/json');
+  if (q.pathname === '/news/fetch') {
+    const sourceUrl = q.searchParams.get('u') || '';
+    fetchNewsFeed(sourceUrl).then(data => json({ ok: true, ...data })).catch(e => send(res, e.status || 502, JSON.stringify({ error: e.message || 'news fetch failed' }), 'application/json'));
+    return true;
+  }
   if (q.pathname === '/listings/new') return json({ known: LIST.known.length, lastCheck: LIST.lastCheck, recent: LIST.recent.slice(0, +q.searchParams.get('n') || 20) });
   if (q.pathname === '/funding/hist') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/USDT$/, '_USDT').replace('__', '_'); const days = Math.min(90, +q.searchParams.get('days') || 30); return json({ sym, rows: fundingHist(sym, days) }); }
   if (q.pathname === '/flow/cvd') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/[-:]/g, '').replace(/_?USDT$/, '') + '_USDT'; const tf = [1, 5, 15, 60].includes(+q.searchParams.get('tf')) ? +q.searchParams.get('tf') : 5; const bars = Math.min(1440, +q.searchParams.get('bars') || 120); flowWatch(sym); return json({ sym, tf, ws: !!(FLOW.ws && FLOW.ws.readyState === 1), watching: Object.keys(FLOW.watch).length, stats: flowStats(sym), bars: flowAgg(sym, tf, bars) }); }

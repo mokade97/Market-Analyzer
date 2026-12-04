@@ -15,7 +15,7 @@ if ! command -v caddy >/dev/null; then
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
   apt-get update && apt-get install -y caddy
 fi
-mkdir -p /opt/ma-relay && cp "$(dirname "$0")/relay.js" /opt/ma-relay/relay.js
+mkdir -p /opt/ma-relay && cp "$(dirname "$0")/relay.js" /opt/ma-relay/relay.js && cp "$(dirname "$0")/news.js" /opt/ma-relay/news.js
 cat >/etc/systemd/system/ma-relay.service <<UNIT
 [Unit]
 Description=Market-Analyzer data relay
