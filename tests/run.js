@@ -227,6 +227,11 @@ setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
      let me='';try{const r=I.MACRO.calc(bars);me=r._shapes.some(s=>s.k==='vband')?'':'no vband';}catch(e){me=e.message;}ok('MACRO: 15m bars → vbands',!me,me);
      let mo='';try{const r=I.MONDAY.calc(bars);mo=r._shapes.some(s=>/Mon H/.test(s.text||''))?'':'no monday line';}catch(e){mo=e.message;}ok('MONDAY: monday high/low lines',!mo,mo);
      let ce='';try{const r=I.CVD.calc(bars);ce=r.d.length===bars.length&&r.m.length===bars.length?'':'len';}catch(e){ce=e.message;}ok('CVD: series lengths',!ce,ce);
+     const LW=w.LWChart,P0=LW.paramsOf('PACF'),Pc=LW.paramsOf('PACF',{PACF:{params:{series:999,forecast:0}}});ok('PACF registered with the requested 7-bar pattern / 10-candle default and adjustable inputs',!!I.PACF&&P0.series===7&&P0.forecast===10&&Pc.series===30&&Pc.forecast===1&&/7\/10/.test(LW.labelOf('PACF')));
+     const fk=[];let fpx=100,ft=Date.UTC(2026,0,1);const putDir=d=>{const o=fpx,c=o+(d>0?0.65:d<0?-0.65:0),h=Math.max(o,c)+0.25,l=Math.min(o,c)-0.25;fk.push({t:ft,o,h,l,c,v:100});fpx=c;ft+=9e5;};const pat=[1,1,-1,1,-1,-1,-1];for(let i=0;i<30;i++)putDir(1);pat.forEach(putDir);[1,-1,1].forEach(putDir);for(let i=0;i<20;i++)putDir(1);pat.forEach(putDir);
+     let pfc=null,pfe='';try{pfc=I.PACF.calc(fk,{series:7,forecast:3});}catch(e){pfe=e.message;}const fshape=pfc&&pfc._shapes.find(x=>x.k==='forecast');ok('PACF finds a non-overlapping historical colour match and draws normalized future candles',!pfe&&!!fshape&&fshape.exact===1&&fshape.bars.length===3&&fshape.matchedEnds.every(e=>e+3<fk.length-7)&&fshape.bars.every(b=>isFinite(b.o)&&b.h>=Math.max(b.o,b.c)&&b.l<=Math.min(b.o,b.c))&&pfc._scale.hi.length===fk.length+3,pfe||JSON.stringify(fshape&&{samples:fshape.samples,exact:fshape.exact,bars:fshape.bars.length}));
+     const fkNear=fk.slice(),last=fkNear[fkNear.length-2];fkNear[fkNear.length-2]={...last,o:last.c,c:last.o};const near=I.PACF.calc(fkNear,{series:7,forecast:3})._shapes.find(x=>x.k==='forecast');ok('PACF supplements scarce exact samples with a one-colour-off historical match',!!near&&near.exact===0&&near.nearMatches>0,JSON.stringify(near&&{exact:near.exact,near:near.nearMatches}));
+     ok('PACF help explains the historical/statistical nature in both languages',!!w.indHelp.data.PACF&&/not a buy\/sell signal/.test(w.indHelp.data.PACF[3])&&/سیگنال خرید/.test(w.indHelp.data.PACF[1]));
      const html=w.lensUI&&w.lensUI._decisionPanel?w.lensUI._decisionPanel(pk):null;ok('lens UI: decision panel renders Context row (BIAS/VP chips) without error',!!html&&!/^ERR/.test(html)&&/BIAS |VP /.test(html),html?html.slice(0,120):'no hook');
      const tm=w.lensUI._tmCard(bt);ok('lens UI: Time Machine card shows IS/OOS label pill',/IS\/OOS|OVERFIT|OOS<0/.test(tm));
      const st=w.chartActions.stateText();ok('AI coach: DRAWN_PATTERNS appended when PAT is on and has patterns',!dp.length||/DRAWN_PATTERNS/.test(st));delete w.__tvLw;
@@ -337,5 +342,73 @@ plotshape(ta.crossover(close, f), "up", style=shape.triangleup, location=locatio
     const older=await w.klinesBefore('BTCUSDT','1H',end,600),okxReq=calls.find(x=>x[0].startsWith('https://www.okx.com/api/v5/market/history-candles')),anchor=okxReq&&+new URL(okxReq[0]).searchParams.get('after');
     ok('older OKX history request is anchored before chart cursor',!!okxReq&&Math.abs(anchor-(end-1))<5);ok('Ourbit wins timestamp overlap; OKX fills older gap',older.length===3&&older.find(x=>x.t===end-tfm).c===21&&older.some(x=>x.t===end-3*tfm)&&w.dataSrc==='ourbit+okx');w.fetch=originalFetch;
   }catch(e){ok('AI provider + historical-candle integration checks',false,e&&e.stack||e);}
+  console.log('\n1m / 5m chart + backtest timeframe regression checks');
+  try{
+    ok('main chart selector and LWC mount expose 1m',Array.from($('tvInt').options).some(o=>o.value==='1')&&w.tfName['1']==='1m'&&String(w.loadLw).includes("periods:['1m','5m'"));
+    ok('fullscreen chart selector also exposes 1m',Array.from($('fsdInt').options).some(o=>o.value==='1'));
+    w.btStudio.render();const btTfs=Array.from($('btTf').options).map(o=>o.value);
+    ok('backtest selector exposes both 1m and 5m',btTfs.includes('1m')&&btTfs.includes('5m'),btTfs.join(','));
+    w.__rp.renderToolbar();const rpTfs=w.__rp.periods,rpStrats=Array.from($('rpStrat').options).map(o=>o.value),btIds=Object.keys(w.btStudio.STR).map(id=>'bt:'+id);
+    ok('Replay chart timeframe menu exposes 1m and 5m',rpTfs.includes('1m')&&rpTfs.includes('5m'),rpTfs.join(','));
+    ok('Replay strategy menu includes every Backtest strategy',btIds.every(id=>rpStrats.includes(id)),{missing:btIds.filter(id=>!rpStrats.includes(id)),count:btIds.length});
+    const fund1=w.btStudio.fundingPerBar('1m',1),fund5=w.btStudio.fundingPerBar('5m',1);
+    ok('flat funding is prorated correctly for 1m / 5m bars',Math.abs(fund1-(0.01/60/8))<1e-12&&Math.abs(fund5-(0.01*5/60/8))<1e-12,{fund1,fund5});
+    const btBars=synth([[100,118,60],[118,88,60],[88,125,60],[125,96,60],[96,132,60]],0.25),btSavedK=w.btStudio.K,btSavedTf=w.btStudio.TF,emaParams=w.btStudio.paramsOf('EMAX'),btSignals=w.btStudio.signalSeries(btBars,'BTCUSDT','1m','EMAX',emaParams),btReplay=w.btStudio.runOnData(btBars,'BTCUSDT','1m','EMAX',emaParams,{side:'BOTH',slMode:'atr',slAtr:1.5,swN:10,tp:2,mgmt:'none',t1:0,trail:0,maxBars:20,flip:0,fee:0,slip:0,fund:0.01,fundPit:false,risk:1,timeStop:0,volStop:0,nextOpen:0});
+    ok('Replay reuses Backtest signals and run without replacing the Backtest data',btSignals.length===btBars.length&&btSignals.every(s=>s==null||s==='LONG'||s==='SHORT')&&Array.isArray(btReplay.trades)&&btReplay.stats.n===btReplay.trades.length&&w.btStudio.K===btSavedK&&w.btStudio.TF===btSavedTf,{signals:btSignals.length,trades:btReplay.stats.n});
+    const priorFetch=w.fetch,requests=[],ts=1700000000000;
+    const row=[String(ts),'100','101','99','100.5','7'];
+    w.localStorage.setItem('fc_proxy','https://relay.test');
+    w.fetch=async raw=>{
+      const rawUrl=String(raw),target=rawUrl.startsWith('https://relay.test/')?new URL(rawUrl).searchParams.get('u'):rawUrl;
+      requests.push({raw:rawUrl,target});
+      const reply=j=>({ok:true,status:200,json:async()=>j});
+      if(target.includes('fapi.binance.com/fapi/v1/klines'))return reply([[ts,'100','101','99','100.5','7',0,0,0,3]]);
+      if(target.includes('api.bybit.com/v5/market/kline'))return reply({result:{list:[row]}});
+      if(target.includes('api.bitget.com/api/v2/mix/market/history-candles'))return reply({data:[row]});
+      if(target.includes('api.bitget.com/api/v2/mix/market/candles'))return reply({data:[row]});
+      if(target.includes('api.gateio.ws/api/v4/futures/usdt/candlesticks'))return reply([{t:Math.floor(ts/1000),o:'100',h:'101',l:'99',c:'100.5',v:'7'}]);
+      if(target.includes('futures.ourbit.com/api/v1/contract/kline/'))return reply({code:0,data:{time:[Math.floor(ts/1000)],open:['100'],high:['101'],low:['99'],close:['100.5'],vol:['7']}});
+      if(target.includes('www.okx.com/api/v5/market/history-candles'))return reply({data:[row]});
+      if(target.includes('www.okx.com/api/v5/market/candles'))return reply({data:[row]});
+      return {ok:false,status:404,json:async()=>({})};
+    };
+    const providers=[
+      {name:'OKX',ex:w.EX.okx,sym:'BTC-USDT-SWAP',param:'bar',encode:tf=>tf},
+      {name:'Binance',ex:w.EX.binance,sym:'BTCUSDT',param:'interval',encode:tf=>tf},
+      {name:'Bybit',ex:w.EX.bybit,sym:'BTCUSDT',param:'interval',encode:tf=>tf==='1m'?'1':'5'},
+      {name:'Bitget',ex:w.EX.bitget,sym:'BTCUSDT',param:'granularity',encode:tf=>tf},
+      {name:'Gate',ex:w.EX.gate,sym:'BTCUSDT',param:'interval',encode:tf=>tf},
+      {name:'Ourbit',ex:w.EX.ourbit,sym:'BTC_USDT',param:'interval',encode:tf=>tf==='1m'?'Min1':'Min5'}
+    ];
+    for(const tf of ['1m','5m'])for(const provider of providers){
+      requests.length=0;let bars=[],err='';try{bars=await provider.ex.klines(provider.sym,tf,1);}catch(e){err=e.message;}
+      const req=requests[0],u=req&&new URL(req.target),actual=u&&u.searchParams.get(provider.param);
+      ok(`${provider.name} REST ${tf} mapping`,bars.length===1&&actual===provider.encode(tf),{actual,expected:provider.encode(tf),err});
+    }
+    $('exchange').value='ourbit';requests.length=0;const older=await w.klinesBefore('BTCUSDT','1m',Date.now(),1);
+    const historyReq=requests.find(x=>x.target.includes('futures.ourbit.com/api/v1/contract/kline/'));
+    ok('1m chart history paging uses the matching Ourbit interval',older.length===1&&!!historyReq&&new URL(historyReq.target).searchParams.get('interval')==='Min1');
+
+    const jsonReply=j=>({ok:true,status:200,json:async()=>j});
+    const bybitReqs=[],bybitStep=60000,bybitBase=Math.floor(1700000000000/bybitStep)*bybitStep;
+    w.fetch=async raw=>{const u=new URL(String(raw));bybitReqs.push(u);const count=+u.searchParams.get('limit'),end=u.searchParams.get('end'),newest=end==null?1500:Math.floor((+end-bybitBase)/bybitStep),oldest=Math.max(0,newest-count+1),list=[];for(let i=newest;i>=oldest;i--)list.push([String(bybitBase+i*bybitStep),'100','101','99','100.5','7']);return jsonReply({retCode:0,result:{list}});};
+    const bybitDeep=await w.EX.bybit.klines('BTCUSDT','1m',1501);
+    ok('Bybit history respects the 1,000-row cap and pages backward',bybitDeep.length===1501&&bybitReqs.length===2&&bybitReqs.every(u=>+u.searchParams.get('limit')<=1000)&&+bybitReqs[1].searchParams.get('end')===bybitBase+501*bybitStep-1&&bybitDeep[0].t===bybitBase&&bybitDeep.at(-1).t===bybitBase+1500*bybitStep,{bars:bybitDeep.length,requests:bybitReqs.map(u=>Object.fromEntries(u.searchParams)),first:bybitDeep[0]?.t,last:bybitDeep.at(-1)?.t,err:w.lastKErr});
+
+    const gateReqs=[],gateStep=60,gateBase=Math.floor(1700000000/gateStep)*gateStep;
+    w.fetch=async raw=>{const u=new URL(String(raw));gateReqs.push(u);let lo,hi;if(u.searchParams.has('limit')){hi=4999;lo=Math.max(0,hi-(+u.searchParams.get('limit'))+1);}else{lo=Math.max(0,Math.ceil((+u.searchParams.get('from')-gateBase)/gateStep));hi=Math.min(4999,Math.floor((+u.searchParams.get('to')-gateBase)/gateStep));}const data=[];for(let i=lo;i<=hi;i++)data.push({t:gateBase+i*gateStep,o:'100',h:'101',l:'99',c:'100.5',v:'7'});return jsonReply(data);};
+    const gateDeep=await w.EX.gate.klines('BTCUSDT','1m',5000);
+    ok('Gate 1m history pages beyond the 2,000-row API cap',gateDeep.length===5000&&gateReqs.length===3&&+gateReqs[0].searchParams.get('limit')===2000&&gateReqs.slice(1).every(u=>!u.searchParams.has('limit')&&u.searchParams.has('from')&&u.searchParams.has('to'))&&gateDeep[0].t===gateBase*1000&&gateDeep.at(-1).t===(gateBase+4999*gateStep)*1000,{bars:gateDeep.length,requests:gateReqs.map(u=>Object.fromEntries(u.searchParams)),first:gateDeep[0]?.t,last:gateDeep.at(-1)?.t});
+
+    const bitgetReqs=[],bitgetStep=300000,bitgetBase=Math.floor(1700000000000/bitgetStep)*bitgetStep;
+    w.fetch=async raw=>{const u=new URL(String(raw));bitgetReqs.push(u);let lo,hi;if(u.pathname.endsWith('/history-candles')){const endIndex=Math.floor((+u.searchParams.get('endTime')-bitgetBase)/bitgetStep);hi=Math.min(4999,endIndex-1);lo=Math.max(0,hi-199);}else{hi=4999;lo=Math.max(0,hi-(+u.searchParams.get('limit'))+1);}const data=[];for(let i=lo;i<=hi;i++)data.push([String(bitgetBase+i*bitgetStep),'100','101','99','100.5','7']);return jsonReply({code:'00000',data});};
+    const bitgetDeep=await w.EX.bitget.klines('BTCUSDT','5m',5000),bitgetHistory=bitgetReqs.filter(u=>u.pathname.endsWith('/history-candles'));
+    ok('Bitget 5m history paginates 200-row pages through the 5,000-bar request',bitgetDeep.length===5000&&bitgetReqs.length===21&&+bitgetReqs[0].searchParams.get('limit')===1000&&bitgetHistory.length===20&&bitgetHistory.every(u=>+u.searchParams.get('limit')===200)&&bitgetDeep[0].t===bitgetBase&&bitgetDeep.at(-1).t===bitgetBase+4999*bitgetStep,{bars:bitgetDeep.length,requests:bitgetReqs.length,history:bitgetHistory.length,first:bitgetDeep[0]?.t,last:bitgetDeep.at(-1)?.t,historyLimits:bitgetHistory.map(u=>u.searchParams.get('limit'))});
+
+    $('exchange').value='gate';const gateHistory=[];w.fetch=async raw=>{const u=new URL(String(raw));gateHistory.push(u);return jsonReply([{t:+u.searchParams.get('to'),o:'100',h:'101',l:'99',c:'100.5',v:'7'}]);};
+    let gateOlderOk=true;for(const tf of ['1m','5m']){const bars=await w.klinesBefore('BTCUSDT',tf,Date.now(),1),req=gateHistory[gateHistory.length-1];gateOlderOk=gateOlderOk&&bars.length===1&&req.searchParams.get('interval')===tf&&req.searchParams.get('contract')==='BTC_USDT'&&req.searchParams.has('from')&&req.searchParams.has('to')&&!req.searchParams.has('limit');}
+    ok('Gate chart history uses bounded from/to pages for 1m and 5m',gateOlderOk,gateHistory.map(u=>Object.fromEntries(u.searchParams)));
+    w.fetch=priorFetch;
+  }catch(e){ok('1m / 5m timeframe regression checks',false,e&&e.stack||e);}
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);

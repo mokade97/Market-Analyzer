@@ -14,6 +14,8 @@ const PH={len:['تعداد کندل‌هایی که در محاسبه وارد �
  os:['سطح اشباع فروش — پایین‌تر از آن، فروش‌ها کشیده شده‌اند.','Oversold level — below it selling is stretched.'],
  src:['قیمت پایه‌ی محاسبه: hlc3 = (H+L+C)/3 استاندارد TradingView.','Price source: hlc3 = (H+L+C)/3 is the TradingView default.'],
  off:['تعداد کندل جلو/عقب‌بردن (ابر ایچیموکو = ۲۶).','Bars of displacement (Ichimoku cloud = 26).'],
+ series:['تعداد کندل‌های اخیر که دنبالهٔ رنگ/جهت آن‌ها با تاریخچه مقایسه می‌شود.','Number of most-recent candles whose colour/direction sequence is matched against history.'],
+ forecast:['تعداد کندل‌های فرضیِ ترسیمی در افق سناریوی تاریخی؛ مقدار کمتر، چارت خلوت‌تری می‌دهد.','Number of projected candles in the historical scenario; a smaller value keeps the chart cleaner.'],
  step:['گام افزایش ضریب شتاب در هر سقف/کف جدید.','Acceleration-factor increment on each new extreme.'],
  max:['سقف ضریب شتاب؛ بزرگ‌تر = SAR سریع‌تر به قیمت می‌چسبد.','Cap of the acceleration factor; larger = SAR hugs price sooner.'],
  lvl:['آستانه‌ای که بالای آن بازار «روند‌دار» تلقی می‌شود.','Threshold above which the market counts as trending.']};

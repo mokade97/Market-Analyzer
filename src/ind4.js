@@ -108,4 +108,26 @@ add('MONDAY',{group:'smc',label:'Monday range + previous-week H/L (weekly AMD)',
 
 /* ---------- CVD ---------- */
 add('CVD',{group:'vol',label:'Cumulative Volume Delta (taker volume / proxy) + EMA 20',fa:'دلتای تجمعی حجم (حجم تیکر بایننس / تقریب) + EMA 20',pane:'sub',calc:k=>{if(!window.lens||!lens.cvdSeries)return {d:nul(k.length)};const {cvd,source}=lens.cvdSeries(k);const m=emaA(cvd,20);const n=k.length;const sh=[{k:'txt',t:k[n-1].t,p:cvd[n-1],text:source==='taker_volume'?'CVD (taker)':'CVD (proxy)',color:W,above:true}];return {d:cvd,m,_shapes:sh};},colors:{d:'#38bdf8',m:'#f59e0b'},levels:[]});
+/* ---------- Price Action Color Forecast (Expo): native, ATR-normalized historical scenario ----------
+   Matches the latest candle-colour sequence against up to 1,000 earlier bars. Exact matches are preferred;
+   if fewer than three exist, nearest one-colour-off sequences can supplement the sample. Their subsequent
+   OHLC paths are ATR-normalized and averaged. This is a statistical scenario, not a directional signal. */
+const PACF_LOOKBACK=1000,PACF_MAX_MATCHES=8;
+add('PACF',{group:'sig',label:'Price Action Color Forecast (Expo)',fa:'پیش‌بینی رنگ پرایس‌اکشن (نسخهٔ بومی)',pane:'main',
+ params:{series:{d:7,min:3,max:30,step:1,fa:'Candle Series · طول الگوی رنگ',en:'Candle Series · colour-pattern length'},forecast:{d:10,min:1,max:30,step:1,fa:'Forecast Candles · افق پیش‌بینی',en:'Forecast Candles · projection horizon'}},
+ calc:(k,P)=>{const n=k&&k.length||0;P=P||{};const Lb=Math.max(3,Math.min(30,Math.round(+P.series||7))),h=Math.max(1,Math.min(30,Math.round(+P.forecast||10)));const scale={hi:new Array(n+h).fill(null),lo:new Array(n+h).fill(null)};if(!n)return {_shapes:[],_scale:scale};
+  const note=txt=>({_shapes:[{k:'txt',t:k[n-1].t,p:k[n-1].h,text:txt,color:W,above:true}],_scale:scale});if(n<Lb)return note(fa()?'کندل کافی برای الگو نیست':'Not enough bars for the pattern');
+  const patternStart=n-Lb,lastStart=patternStart-Lb-h;if(lastStart<0)return note(fa()?'برای پیش‌بینی، تاریخچهٔ بیشتری لازم است':'More history is needed for a forecast');
+  const color=i=>k[i].c>k[i].o?1:k[i].c<k[i].o?-1:0;const target=[];for(let i=patternStart;i<n;i++)target.push(color(i));
+  const firstStart=Math.max(0,lastStart-PACF_LOOKBACK+1),found=[];for(let st=firstStart;st<=lastStart;st++){let miss=0;for(let j=0;j<Lb;j++){if(color(st+j)!==target[j]&&++miss>1)break;}if(miss<=1)found.push({start:st,end:st+Lb-1,miss});}
+  found.sort((a,b)=>a.miss-b.miss||b.end-a.end);const exact=found.filter(x=>x.miss===0),near=found.filter(x=>x.miss===1),chosen=[];const addSpaced=x=>{if(chosen.length<PACF_MAX_MATCHES&&chosen.every(y=>Math.abs(y.start-x.start)>=Lb+h))chosen.push(x);};exact.forEach(addSpaced);if(chosen.length<3)near.forEach(addSpaced);
+  if(!chosen.length)return note(fa()?'نمونهٔ تاریخی مشابه پیدا نشد':'No similar historical sample found');
+  const atr=atrA(k,14),avgRange=(a,b)=>{let z=0,q=0;for(let i=a;i<=b;i++){const v=k[i].h-k[i].l;if(isFinite(v)&&v>0){z+=v;q++;}}return q?z/q:1;};
+  const currentVol=atr[n-1]||avgRange(patternStart,n-1),step=tfOf(k),baseNow=k[n-1].c,paths=chosen.map(m=>{const sampleVol=atr[m.end]||avgRange(m.start,m.end);const factor=Math.max(0.25,Math.min(4,currentVol/(sampleVol||currentVol||1)));let histPrev=k[m.end].c,predPrev=baseNow;const path=[];
+   for(let q=1;q<=h;q++){const b=k[m.end+q],o=predPrev+(b.o-histPrev)*factor,c=predPrev+(b.c-histPrev)*factor,hh=predPrev+(b.h-histPrev)*factor,ll=predPrev+(b.l-histPrev)*factor;path.push({o,h:Math.max(o,c,hh,ll),l:Math.min(o,c,hh,ll),c});histPrev=b.c;predPrev=c;}
+   const age=Math.max(0,patternStart-m.end);return {m,path,w:(m.miss===0?1:0.55)*Math.exp(-age/(PACF_LOOKBACK*0.85))};});
+  const weight=paths.reduce((a,x)=>a+x.w,0)||1,bars=[];for(let q=0;q<h;q++){let o=0,hh=0,ll=0,c=0;paths.forEach(x=>{o+=x.path[q].o*x.w;hh+=x.path[q].h*x.w;ll+=x.path[q].l*x.w;c+=x.path[q].c*x.w;});o/=weight;hh/=weight;ll/=weight;c/=weight;const b={t:k[n-1].t+(q+1)*step,o,h:Math.max(o,c,hh,ll),l:Math.min(o,c,hh,ll),c};bars.push(b);scale.hi[n+q]=b.h;scale.lo[n+q]=b.l;}
+  const exactCount=chosen.filter(x=>x.miss===0).length,nearCount=chosen.filter(x=>x.miss===1).length,label=fa()?`برآورد آماری · ${chosen.length} نمونه (${exactCount} دقیق)`:`PA forecast · ${chosen.length} samples (${exactCount} exact)`;
+  return {_shapes:[{k:'forecast',bars,label,samples:chosen.length,exact:exactCount,nearMatches:nearCount,matchedEnds:chosen.map(x=>x.end),origin:k[n-1].t,base:baseNow}],_scale:scale};},colors:{}});
+
 })();
