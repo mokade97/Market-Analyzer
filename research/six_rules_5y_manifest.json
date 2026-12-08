@@ -1,0 +1,348 @@
+{
+  "venue": "Binance USDⓈ-M perpetual futures",
+  "source": "Binance Vision monthly UM 4h klines + historical fundingRate; audited archive holes supplemented from checksum-verified daily UM 1h klines",
+  "ranking_source": "CoinMarketCap historical snapshot 2026-09-20",
+  "ranking_source_url": "https://coinmarketcap.com/historical/20260920/",
+  "rules_source_url": "https://x.com/evanmori/status/2130351504074662064",
+  "data_docs_url": "https://github.com/binance/binance-public-data",
+  "window_start_utc": "2021-09-20T00:00:00+00:00",
+  "window_end_exclusive_utc": "2026-09-20T00:00:00+00:00",
+  "warmup_start_utc": "2021-03-01T00:00:00+00:00",
+  "evaluation_1d_bars": 1826,
+  "evaluation_4h_bars_per_symbol": 10956,
+  "fee_slippage_roundtrip_pct": 0.13,
+  "funding": "Historical funding rates applied at source settlement timestamps; settlement notional estimated with previous 4h close (mark-price series not downloaded).",
+  "daily_resample_validation": {
+    "BTC": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 2.1944114382352182e-16,
+      "status": "PASS"
+    },
+    "ETH": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 1.346478059922221e-16,
+      "status": "PASS"
+    },
+    "BNB": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 1.735266664233064e-16,
+      "status": "PASS"
+    },
+    "XRP": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 1.5908323194365533e-16,
+      "status": "PASS"
+    },
+    "SOL": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 0.0,
+      "status": "PASS"
+    },
+    "DOGE": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 0.0,
+      "status": "PASS"
+    },
+    "XMR": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 2.0039571123918156e-16,
+      "status": "PASS"
+    },
+    "LINK": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 1.7173800636583382e-16,
+      "status": "PASS"
+    },
+    "ADA": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 0.0,
+      "status": "PASS"
+    },
+    "XLM": {
+      "month": "2025-01",
+      "days_compared": 31,
+      "max_relative_error": 0.0,
+      "status": "PASS"
+    }
+  },
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "ticker": "BTC",
+      "group": "large",
+      "rank": 1
+    },
+    {
+      "symbol": "ETHUSDT",
+      "ticker": "ETH",
+      "group": "large",
+      "rank": 2
+    },
+    {
+      "symbol": "BNBUSDT",
+      "ticker": "BNB",
+      "group": "large",
+      "rank": 4
+    },
+    {
+      "symbol": "XRPUSDT",
+      "ticker": "XRP",
+      "group": "large",
+      "rank": 5
+    },
+    {
+      "symbol": "SOLUSDT",
+      "ticker": "SOL",
+      "group": "large",
+      "rank": 7
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "ticker": "DOGE",
+      "group": "mid",
+      "rank": 11
+    },
+    {
+      "symbol": "XMRUSDT",
+      "ticker": "XMR",
+      "group": "mid",
+      "rank": 12
+    },
+    {
+      "symbol": "LINKUSDT",
+      "ticker": "LINK",
+      "group": "mid",
+      "rank": 13
+    },
+    {
+      "symbol": "ADAUSDT",
+      "ticker": "ADA",
+      "group": "mid",
+      "rank": 14
+    },
+    {
+      "symbol": "XLMUSDT",
+      "ticker": "XLM",
+      "group": "mid",
+      "rank": 16
+    }
+  ],
+  "quality": {
+    "BTCUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "c1d53ed75c15da1ad01bdfb97f4f79d03e2c9d76f72f225a09da85072eeea743"
+    },
+    "ETHUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "f579c75d819b72c44d8945dbbb3bc11944e0e7e66881d575cf732cea7c3fb12b"
+    },
+    "BNBUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "949c352d7cf078174c19cee2c593c2b8205ce5d3d54df337630eb935931d4e2d"
+    },
+    "XRPUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 30,
+      "daily_1h_supplements": [
+        {
+          "day_utc": "2022-02-26",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "d419516ba374ab4200f4d4817748545c4ce7e49aac657086bebd1220abbf12c8",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-27",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "b09dbb334e5951ed1fed51ceb65cdbb6a061b2d6212b9f67e4a957f9e683a433",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-28",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "0e6587a0fd2c66e5716d7d6457cbb10ab8ce4e2b9bd52497e33c9cd49f6de351",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-01",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "df4d9cca7b11d850ce0fa8d6dcd43dbf29a354c2a15446d80e1fa4dd4a4a59dd",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-02",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "98e3150b8510696a1d26fc948e9ad4d80b427ebcd791bf11263ac302cd66aa36",
+          "checksum_verified": true
+        }
+      ],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "10e96752d665d8c660627069f9b95fa7af479f596443a18df04093ca44d05917"
+    },
+    "SOLUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 30,
+      "daily_1h_supplements": [
+        {
+          "day_utc": "2022-02-26",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "24fbcb67b854564ee8f0d14028b277c272083c59ad2fd8bcbc8d496712fb57dc",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-27",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "4a3f57259893da63acf2978799f3fb28bc8130ca95f23fe08ed11eaaff1840b1",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-28",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "ea4f7d6d0dbca651066ef3e361e5457b1eba91ac077a942f48344a174abee40e",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-01",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "186d8581e36ce03557fc0e517c2923a0c7cb6f8e5ecb47b9e7086f6bcefd7971",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-02",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "9fe6fc49767488828f44db95d52412dcefd2b2b28924a92ab5461590fa80844c",
+          "checksum_verified": true
+        }
+      ],
+      "funding_events": 5553,
+      "archive_fingerprint_sha256": "8c837c8c355eca701b59e34d3add7e03b1d240362d0d531490f4f4cd9cfc7cd3"
+    },
+    "DOGEUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "25d8b26d88609ead63cfe9961a41bcc56ba4833c656f0c64b824da3c19a48b68"
+    },
+    "XMRUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "73c5a2dae9980ca80ed105f0877f66ce8095669eccde6924469b40b6e49954e1"
+    },
+    "LINKUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "f98554767e85f150bfe622d49548322d4bf90e2f0c6d56cb24f56c5c634ca32e"
+    },
+    "ADAUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 0,
+      "daily_1h_supplements": [],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "b874507efd079cfaf38daf758fc5d26c90b962e40c95abecca9b029be4e6131b"
+    },
+    "XLMUSDT": {
+      "4h_eval_bars": 10956,
+      "expected_4h_eval_bars": 10956,
+      "missing_4h_eval_bars_after_supplement": 0,
+      "supplemented_4h_bars": 30,
+      "daily_1h_supplements": [
+        {
+          "day_utc": "2022-02-26",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "552e33a295e9172111d0274ce15200a00bd996639786ee8a0a7ad0df09676b7f",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-27",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "49da94c0177b003cd3323b13919a81f25f87e4db4db80f191274181f2f9dcc16",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-02-28",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "91db09fc5a56905e5edc269b9557719cef8ae7a0723fd0584b5003e790d2fc09",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-01",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "113cd9cbaa3f8e0dbc30c7feb1df4c189249f0d4af2aeb4f13558535be0504a7",
+          "checksum_verified": true
+        },
+        {
+          "day_utc": "2022-04-02",
+          "hourly_rows": 24,
+          "reconstructed_4h_bars": 6,
+          "zip_sha256": "cf7e9c3eb7f5af0ded3b741088aef033da0aaaa264278bb4c8b0b1c22b949c6e",
+          "checksum_verified": true
+        }
+      ],
+      "funding_events": 5478,
+      "archive_fingerprint_sha256": "6b336b76eaf66308177120cb5c2d339f19176b5dc7ae783c9ec23fdef4e2033f"
+    },
+    "all_sources_sha256": "036718de63cc5a8093602f0947869ca84aea79fe8b1a3440c7f45b0e059ce1fc"
+  },
+  "all_sources_fingerprint_sha256": "036718de63cc5a8093602f0947869ca84aea79fe8b1a3440c7f45b0e059ce1fc",
+  "limitations": [
+    "Universe is selected by the endpoint CMC rank snapshot, creating survivorship/selection bias in a historical test.",
+    "1x notional with no compounding; liquidation, maintenance margin, and account-level cross-symbol capital conflicts are not modeled.",
+    "0.13% is a fixed round-trip fee+slippage assumption, not the user's actual fee tier or order-specific slippage.",
+    "Limit-order fills use OHLC touch logic; a limit that gaps through receives the better open; only the next bar is valid.",
+    "The trend stop updates its trailing watermark at bar close; new extremes affect the stop from the next bar to avoid intrabar look-ahead."
+  ]
+}
