@@ -228,7 +228,7 @@ function packet(sym,tf,k,htfK,htfName,opts){
     momentum:{rsi:r2(q.rs,1),macd_hist:r2(q.mh,6),macd_hist_rising:q.mh>q.mhp},strength:{adx:r2(q.adx,1),di_plus:r2(q.dip,1),di_minus:r2(q.din,1)},
     volatility:{atr:r2(A,6),atr_percentile:atrPct,yz_sigma_pct:yzBar!=null?+(100*yzBar).toFixed(3):null,yz_percentile:yzPct},volume:{relative:r2(q.relVol)},
     structure:{bias:q.sw.sh!=null&&q.sw.sl!=null?(c[L]>q.sw.sh?'BULLISH':c[L]<q.sw.sl?'BEARISH':'NEUTRAL'):'NEUTRAL',event:q.brkUp?'BREAK_UP':q.brkDn?'BREAK_DOWN':'NONE',last_swing_high:q.sw.sh,last_swing_low:q.sw.sl},
-    levels:{prev_day_high:lv.pdh,prev_day_low:lv.pdl,vwap:r2(lv.vwap,6)},volume_profile:vp,champion_setup:ch,smc_zones:smc,chart_patterns:cp,structure_extras:sx,daily_bias:dbias,vp_skew:vps,macro_window:macro,weekly_amd:amd,order_flow:of,
+    levels:{prev_day_high:lv.pdh,prev_day_low:lv.pdl,vwap:r2(lv.vwap,6)},volume_profile:vp,volume_profile_analysis:window.VPAI&&window.VPAI.analyze?window.VPAI.analyze(k,{endIndex:L,timeframe:tf,symbol:sym,lookback:300}):null,champion_setup:ch,smc_zones:smc,chart_patterns:cp,structure_extras:sx,daily_bias:dbias,vp_skew:vps,macro_window:macro,weekly_amd:amd,order_flow:of,
     scores:{long:q.ls,short:q.ss,threshold:THR,long_factors:q.lf,short_factors:q.sf},
     trade:{side,status:q.event.endsWith('SETUP')?'SETUP':'IDEA',entry:r2(entry,8),stop:r2(stop,8),target_1:r2(side==='LONG'?entry+1.5*R:entry-1.5*R,8),target_2:r2(side==='LONG'?entry+3*R:entry-3*R,8),atr_multiple_stop:1.5}};
   /* v149: engine extensions (lens2.js, TODO #302-#332) appended under packet.v149 */
