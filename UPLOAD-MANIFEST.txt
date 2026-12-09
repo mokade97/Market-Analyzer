@@ -1,32 +1,37 @@
-Market Analyzer v163 — upload manifest
+Market Analyzer v164 — GitHub update overlay
+Base: v162 repository; includes v163 worktree changes and v164 chart migration.
+This package deletes no files. Keep the existing research/ directory and other local files.
 
-Files: 29 (including this manifest)
-
-APPLY.md
-build.py
-index.html
-sw.js
-bot/engine.js
-bot/skill.txt
-src/backtest.js
-src/chartact.js
-src/features.js
-src/help.js
-src/ind2.js
-src/ind4.js
-src/indcfg.js
-src/index.template.html
-src/indhelp.js
-src/lens.js
-src/lwchart.js
-src/replay.js
-src/screener.js
-src/lspro.js
-src/obre.js
-src/svp.js
-src/vpai.js
-tests/run.js
-tests/package.json
-GITHUB_UPDATE_README_FA.txt
-README-GitHub-Upload.fa.md
-DELETE-FROM-GITHUB.txt
+Files in this ZIP:
+  APPLY.md
+  LICENSE-Lightweight-Charts-5.4.0.txt
+  THIRD_PARTY.md
+  bot/engine.js
+  bot/skill.txt
+  build.py
+  index.html
+  src/backtest.js
+  src/btchart.js
+  src/chartact.js
+  src/features.js
+  src/help.js
+  src/ind2.js
+  src/ind4.js
+  src/indcfg.js
+  src/index.template.html
+  src/indhelp.js
+  src/lens.js
+  src/lspro.js
+  src/lwc.js
+  src/lwchart.js
+  src/obre.js
+  src/replay.js
+  src/screener.js
+  src/svp.js
+  src/vpai.js
+  sw.js
+  tests/browser/lwc-v5-smoke.js
+  tests/package-lock.json
+  tests/package.json
+  tests/run.js
+  UPLOAD-MANIFEST.txt

@@ -20,7 +20,12 @@ const errs=[];d.window.addEventListener('error',e=>errs.push(e.message));
 setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
   console.log('\nCalculator');
   ok('existing raw-VPS relay setting migrates to Cloudflare hostname',w.localStorage.getItem('fc_proxy')==='https://d.mokada.ir:8443',w.localStorage.getItem('fc_proxy'));
-  ok('release: app label and service-worker cache are v163', $('appVer')?.textContent==='v163'&&/const CACHE = 'fcalc-v163-[0-9a-f]{8}'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')));
+  ok('release: app label and service-worker cache are v164', $('appVer')?.textContent==='v164'&&/const CACHE = 'fcalc-v164-[0-9a-f]{8}'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')));
+  {const L=w.LightweightCharts;ok('Lightweight Charts 5.4.0 exposes v5 series definitions and marker plugin',!!L&&L.version()==='5.4.0'&&!!L.LineSeries&&!!L.AreaSeries&&!!L.CandlestickSeries&&typeof L.createSeriesMarkers==='function');
+   const mainSrc=fs.readFileSync(path.join(__dirname,'..','src','lwchart.js'),'utf8'),btSrc=fs.readFileSync(path.join(__dirname,'..','src','btchart.js'),'utf8'),legacy=/\.add(?:Line|Area|Candlestick|Histogram)Series\s*\(/;
+   ok('chart and backtest wrappers migrate v4 series/markers to v5 APIs',!legacy.test(mainSrc+btSrc)&&mainSrc.includes('createSeriesMarkers')&&btSrc.includes('createSeriesMarkers')&&!mainSrc.includes('candles.setMarkers')&&!btSrc.includes('H.candles.setMarkers'));
+   ok('Session VP is a visible, separate chart type with toolbar toggle/settings and Replay guidance',mainSrc.includes("svpQuick.dataset.chartType='svp'")&&mainSrc.includes('Session Volume Profile chart type')&&mainSrc.includes("['svp',fa?'Session VP · پروفایل سشن':'Session Volume Profile']")&&mainSrc.includes('its settings are shared with Replay'));
+  }
   console.log('\nSession Volume Profile');
   {const SVP=w.SessionVP;ok('Session VP module loads before the chart renderer and uses 24 default rows',!!SVP&&SVP.defaults.rows===24&&typeof SVP.build==='function');
    ok('Session VP auto mode resolves crypto to UTC day and US listings to New York day',SVP.resolve({session:'auto',exchange:'BINANCE',sym:'BTCUSDT'}).zone==='UTC'&&SVP.resolve({session:'auto',exchange:'NASDAQ',sym:'AAPL'}).zone==='America/New_York'&&SVP.resolve({session:'auto',exchange:'BINANCE',sym:'AAPL'}).zone==='America/New_York');
