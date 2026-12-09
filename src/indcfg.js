@@ -10,6 +10,13 @@ const loadL=()=>{try{const a=JSON.parse(localStorage.getItem(LKEY)||'[]');return
 /* generic parameter help (shown under each input) */
 const PH={len:['تعداد کندل‌هایی که در محاسبه وارد می‌شوند. عدد کوچک‌تر = واکنش سریع‌تر و نویز بیشتر؛ بزرگ‌تر = هموارتر و کندتر.','Number of bars in the calculation. Smaller = faster but noisier; larger = smoother but laggier.'],
  mult:['ضریب پهنای باند/کانال. بزرگ‌تر = باند پهن‌تر و سیگنال کمتر.','Band/channel width multiplier. Larger = wider bands, fewer signals.'],
+ period:['پنجرهٔ محاسبه برحسب کندل. برای KAMA این طول، دورهٔ محاسبهٔ Efficiency Ratio است.','Calculation window in bars. For KAMA, this is the Efficiency Ratio lookback.'],
+ fast:['دورهٔ EMA سریع؛ در KAMA ضریب واکنش سریع را تعیین می‌کند. معمولاً از دورهٔ کند کوتاه‌تر باشد.','Fast EMA period; sets KAMA’s faster smoothing constant. Usually shorter than the slow period.'],
+ slow:['دورهٔ EMA کند؛ در KAMA ضریب هموارسازی پایه را تعیین می‌کند.','Slow EMA period; sets KAMA’s baseline smoothing constant.'],
+ signal:['طول EMA خط سیگنال که روی نوسانگر محاسبه می‌شود.','EMA length for the signal line calculated from the oscillator.'],
+ rsi:['تعداد تغییرات قیمت در میانگین‌گیری Wilder برای مؤلفهٔ RSI قیمت.','Number of price changes in Wilder RSI for the price-RSI component.'],
+ streak:['دورهٔ RSI روی طول رگهٔ متوالیِ کلوزهای صعودی/نزولی.','RSI period applied to consecutive up/down closing-streak lengths.'],
+ rank:['تعداد بازده‌های یک‌کندلیِ قبلی برای رتبه‌بندی درصدی؛ به‌علاوه بازده فعلی مقایسه می‌شود.','Number of prior one-bar returns used for percent rank; the current return is ranked against them.'],
  ob:['سطح اشباع خرید — بالاتر از آن، خریدها کشیده شده‌اند (در روند قوی معتبر نیست).','Overbought level — above it the move is stretched (unreliable in strong trends).'],
  os:['سطح اشباع فروش — پایین‌تر از آن، فروش‌ها کشیده شده‌اند.','Oversold level — below it selling is stretched.'],
  src:['قیمت پایه‌ی محاسبه: hlc3 = (H+L+C)/3 استاندارد TradingView.','Price source: hlc3 = (H+L+C)/3 is the TradingView default.'],

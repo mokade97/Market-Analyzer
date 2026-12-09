@@ -135,6 +135,17 @@ setTimeout(async()=>{const w=d.window;const $=id=>w.document.getElementById(id);
    const r14=LW.IND.RSI.calc(ks),r5=LW.IND.RSI.calc(ks,{len:5,ob:70,os:30});ok('calc(k) without P uses defaults',r14.r.filter(v=>v!=null).length===ks.length-14,String(r14.r.filter(v=>v!=null).length));
    ok('calc(k,P) honours length',r5.r.filter(v=>v!=null).length===ks.length-5&&Math.abs(r5.r[ks.length-1]-r14.r[ks.length-1])>1e-9);
    const e=LW.IND.EMA.calc(ks,{a:5,b:10,c:20});ok('EMA params change output',Math.abs(e.e200[ks.length-1]-LW.IND.EMA.calc(ks).e200[ks.length-1])>1e-9);
+   {const ids=['CRSI','ULCER','KAMA','PPO'];ok('CRSI, Ulcer Index, KAMA, and PPO are registered with bilingual help and configurable defaults',ids.every(id=>LW.IND[id]&&LW.IND[id].calc&&w.indHelp.data[id])&&JSON.stringify(LW.paramsOf('CRSI'))==='{"rsi":3,"streak":2,"rank":100}'&&JSON.stringify(LW.paramsOf('ULCER'))==='{"len":14}'&&JSON.stringify(LW.paramsOf('KAMA'))==='{"period":10,"fast":2,"slow":30}'&&JSON.stringify(LW.paramsOf('PPO'))==='{"fast":12,"slow":26,"signal":9}');
+    const closes=[100,101,99,100,98,99,102],small=closes.map((c,i)=>({t:i,o:c,h:c,l:c,c,v:1})),cr=LW.IND.CRSI.calc(small,{rsi:2,streak:2,rank:3}).cr;
+    ok('CRSI: SMA-seeded price/streak RSI, strict prior-return rank, warm-up and candle alignment',cr.length===small.length&&cr.slice(0,4).every(v=>v==null)&&Math.abs(cr[4]-(23.076923076923077+25)/3)<1e-9);
+    const longBars=synth([[100,130,150]],0),crDefault=LW.IND.CRSI.calc(longBars).cr,uiDefault=LW.IND.ULCER.calc(longBars).u;
+    ok('CRSI default warm-up ends at index 101; Ulcer Index 14 first value is index 26',crDefault.findIndex(v=>v!=null)===101&&uiDefault.findIndex(v=>v!=null)===26&&crDefault.slice(101).every(v=>isFinite(v)&&v>=0&&v<=100));
+    const uiBars=[10,10,5,10,10,10].map((c,i)=>({t:i,o:c,h:c,l:c,c,v:1})),ui=LW.IND.ULCER.calc(uiBars,{len:2}).u;
+    ok('Ulcer Index: rolling close-high drawdown RMS and aligned warm-up values',ui.length===uiBars.length&&ui[0]==null&&ui[1]==null&&Math.abs(ui[2]-Math.sqrt(1250))<1e-9&&Math.abs(ui[3]-Math.sqrt(1250))<1e-9&&ui[4]===0);
+    const kb=[10,11,12,11].map((c,i)=>({t:i,o:c,h:c,l:c,c,v:1})),kam=LW.IND.KAMA.calc(kb,{period:2,fast:2,slow:30}).k,firstKama=11+4/9,slowSC=(2/31)**2,expectedKama3=firstKama+slowSC*(11-firstKama),flat=LW.IND.KAMA.calc([5,5,5,5].map((c,i)=>({t:i,o:c,h:c,l:c,c,v:1})),{period:2,fast:2,slow:30}).k;
+    ok('KAMA: first period copies input, squared efficiency smoothing and zero-volatility ER=0',kam.length===kb.length&&kam[0]===10&&kam[1]===11&&Math.abs(kam[2]-firstKama)<1e-12&&Math.abs(kam[3]-expectedKama3)<1e-12&&flat.every(v=>v===5));
+    const pb=[10,11,10,12,11].map((c,i)=>({t:i,o:c,h:c,l:c,c,v:1})),ppo=LW.IND.PPO.calc(pb,{fast:2,slow:3,signal:2}),wantPpo1=(((10+2/3)-(10+0.5))/(10+0.5))*100;
+    ok('PPO: first-price EMA seed, percent denominator, signal EMA, histogram and aligned series',ppo.p.length===pb.length&&ppo.s.length===pb.length&&ppo.h.length===pb.length&&ppo.p[0]===0&&Math.abs(ppo.p[1]-wantPpo1)<1e-12&&Math.abs(ppo.s[1]-wantPpo1*2/3)<1e-12&&ppo.h.every((v,i)=>Math.abs(v-(ppo.p[i]-ppo.s[i]))<1e-12));}
    ok('indCfg UI + chart-actions params exported',typeof w.indCfg.open==='function'&&typeof w.indCfg.layouts==='function'&&/params/.test(w.chartActions.promptAddendum()));
    ok('AI chart-actions prompt knows VP levels and keeps every draw approval-gated',/nearest useful HVN\/LVN/.test(w.chartActions.promptAddendum())&&/previews and approves before anything is applied/.test(w.chartActions.promptAddendum()));
    ok('≥25 indicators declare params',Object.keys(LW.IND).filter(id=>LW.IND[id].params).length>=25);}
@@ -478,6 +489,16 @@ plotshape(ta.crossover(close, f), "up", style=shape.triangleup, location=locatio
     const bybitDeep=await w.EX.bybit.klines('BTCUSDT','1m',1501);
     ok('Bybit history respects the 1,000-row cap and pages backward',bybitDeep.length===1501&&bybitReqs.length===2&&bybitReqs.every(u=>+u.searchParams.get('limit')<=1000)&&+bybitReqs[1].searchParams.get('end')===bybitBase+501*bybitStep-1&&bybitDeep[0].t===bybitBase&&bybitDeep.at(-1).t===bybitBase+1500*bybitStep,{bars:bybitDeep.length,requests:bybitReqs.map(u=>Object.fromEntries(u.searchParams)),first:bybitDeep[0]?.t,last:bybitDeep.at(-1)?.t,err:w.lastKErr});
 
+    const binanceDeepReqs=[],binanceStep=60000,binanceBase=Math.floor(1700000000000/binanceStep)*binanceStep;
+    w.fetch=async raw=>{const u=new URL(String(raw));binanceDeepReqs.push(u);const n=+u.searchParams.get('limit'),hi=Math.min(11999,u.searchParams.has('endTime')?Math.floor((+u.searchParams.get('endTime')-binanceBase)/binanceStep):11999),lo=Math.max(0,hi-n+1),data=[];for(let i=lo;i<=hi;i++)data.push([binanceBase+i*binanceStep,'100','101','99','100.5','7']);return jsonReply(data);};
+    const binanceDeep=await w.EX.binance.klines('BTCUSDT','1m',12000);
+    ok('Binance history pages through the 1,500-row cap for Replay’s 12,000-bar window',binanceDeep.length===12000&&binanceDeepReqs.length===8&&binanceDeepReqs.every(u=>+u.searchParams.get('limit')<=1500)&&binanceDeep[0].t===binanceBase&&binanceDeep.at(-1).t===binanceBase+11999*binanceStep,{bars:binanceDeep.length,requests:binanceDeepReqs.length,first:binanceDeep[0]?.t,last:binanceDeep.at(-1)?.t});
+
+    const bitgetLongReqs=[],bitgetLongStep=36e5,bitgetLongBase=Math.floor(1700000000000/bitgetLongStep)*bitgetLongStep;
+    w.fetch=async raw=>{const u=new URL(String(raw));bitgetLongReqs.push(u);let lo,hi;if(u.pathname.endsWith('/history-candles')){const endIndex=Math.floor((+u.searchParams.get('endTime')-bitgetLongBase)/bitgetLongStep);hi=Math.min(11999,endIndex-1);lo=Math.max(0,hi-199);}else{hi=11999;lo=hi-(+u.searchParams.get('limit'))+1;}const data=[];for(let i=lo;i<=hi;i++)data.push([String(bitgetLongBase+i*bitgetLongStep),'100','101','99','100.5','7']);return jsonReply({code:'00000',data});};
+    const bitgetLong=await w.EX.bitget.klines('BTCUSDT','1H',12000),bitgetLongHistory=bitgetLongReqs.filter(u=>u.pathname.endsWith('/history-candles'));
+    ok('Bitget history expands past 5,000 bars to cover Replay’s 12,000-bar window',bitgetLong.length===12000&&bitgetLongReqs.length===56&&bitgetLongHistory.length===55&&bitgetLong[0].t===bitgetLongBase&&bitgetLong.at(-1).t===bitgetLongBase+11999*bitgetLongStep,{bars:bitgetLong.length,requests:bitgetLongReqs.length,history:bitgetLongHistory.length,first:bitgetLong[0]?.t,last:bitgetLong.at(-1)?.t});
+
     const gateReqs=[],gateStep=60,gateBase=Math.floor(1700000000/gateStep)*gateStep;
     w.fetch=async raw=>{const u=new URL(String(raw));gateReqs.push(u);let lo,hi;if(u.searchParams.has('limit')){hi=4999;lo=Math.max(0,hi-(+u.searchParams.get('limit'))+1);}else{lo=Math.max(0,Math.ceil((+u.searchParams.get('from')-gateBase)/gateStep));hi=Math.min(4999,Math.floor((+u.searchParams.get('to')-gateBase)/gateStep));}const data=[];for(let i=lo;i<=hi;i++)data.push({t:gateBase+i*gateStep,o:'100',h:'101',l:'99',c:'100.5',v:'7'});return jsonReply(data);};
     const gateDeep=await w.EX.gate.klines('BTCUSDT','1m',5000);
@@ -493,5 +514,27 @@ plotshape(ta.crossover(close, f), "up", style=shape.triangleup, location=locatio
     ok('Gate chart history uses bounded from/to pages for 1m and 5m',gateOlderOk,gateHistory.map(u=>Object.fromEntries(u.searchParams)));
     w.fetch=priorFetch;
   }catch(e){ok('1m / 5m timeframe regression checks',false,e&&e.stack||e);}
+  console.log('\nReplay timeframe anchor regression');
+  try{
+    const rp=w.__rp,oneHour=36e5,day=864e5,now=Math.floor(Date.now()/oneHour)*oneHour;
+    const map=rp.indexAtTime([{t:1000},{t:2000},{t:3000}],2500),before=rp.indexAtTime([{t:1000},{t:2000}],500);
+    ok('Replay maps a market timestamp to the last candle at/before it and flags an unavailable range',map.index===1&&!map.outside&&before.index===0&&before.outside);
+    const oldKlines=w.klinesAny,oldBefore=w.klinesBefore,oldMount=w.LWChart.mount,oldSeries=w.lens.series,oldLab=w.lens.labSeries,oldPacket=w.lens.packet,requests=[];let mountOptions=null;
+    const bars=(tf,limit)=>{const step=tf==='1D'?day:tf==='4H'?4*oneHour:oneHour,count=Math.min(limit,12000);return Array.from({length:count},(_,i)=>{const c=100+i/100;return {t:now-(count-1-i)*step,o:c,h:c+1,l:c-1,c,v:10};});};
+    w.klinesAny=async(_sym,tf,limit)=>{requests.push({tf,limit});return bars(tf,limit);};w.klinesBefore=async(_sym,tf,endTime,limit)=>{requests.push({tf,limit,endTime,before:true});return bars(tf,limit);};
+    w.lens.series=()=>({});w.lens.labSeries=()=>({});w.lens.packet=()=>null;
+    w.LWChart.mount=opts=>{mountOptions=opts;return {chart:{resize(){},scrollToRealTime(){}},destroy(){},setMarks(){},setLines(){},fit(){},integrateBar(){},push(){}};};
+    $('btTf').value='1D';const loaded=await rp.load();$('rpBack').value='400';$('rpBack').onchange();const selected=rp.K[rp.cur]&&rp.K[rp.cur].t;
+    const switched=mountOptions&&await mountOptions.onPeriod('1H'),hourReq=requests.find(x=>x.tf==='1H'),mapped=rp.K[rp.cur]&&rp.K[rp.cur].t;
+    ok('switching from 400 daily bars back requests enough hourly history and preserves the same market timestamp',loaded===true&&selected===now-400*day&&hourReq&&hourReq.limit>1000&&hourReq.limit<=12000&&switched&&switched.at(-1)?.t===selected&&mapped===selected&&rp.cur>59&&rp.start===rp.cur,{selected,mapped,limit:hourReq&&hourReq.limit,index:rp.cur});
+    const target=Date.parse('2025-01-01T00:00:00Z'),stepMs={'1m':60000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000},historyRequests=[];
+    w.klinesAny=async(_sym,tf,limit)=>{const step=stepMs[tf],end=Math.floor(Date.now()/step)*step;return Array.from({length:limit},(_,i)=>{const c=100+i/100;return {t:end-(limit-1-i)*step,o:c,h:c+1,l:c-1,c,v:10};});};
+    w.klinesBefore=async(_sym,tf,endTime,limit)=>{historyRequests.push({tf,endTime,limit});const step=stepMs[tf];return Array.from({length:limit},(_,i)=>{const c=100+i/100;return {t:endTime-limit*step+i*step,o:c,h:c+1,l:c-1,c,v:10};});};
+    $('btTf').value='1m';const recent=await rp.load();$('rpDate').value='2025-01-01';const dateJump=await $('rpGoDate').onclick();const atMinute=rp.K[rp.cur]&&rp.K[rp.cur].t,minuteReq=historyRequests.find(x=>x.tf==='1m');
+    ok('Replay date picker fetches a bounded 1m history window around 2025 instead of rejecting the date as out of range',recent===true&&dateJump===true&&minuteReq&&minuteReq.limit===1000&&atMinute===target&&rp.start===rp.cur&&rp.cur===240,{request:minuteReq,selected:atMinute,index:rp.cur,first:rp.K[0]?.t,last:rp.K.at(-1)?.t});
+    const dateMount=mountOptions,switchedOld=await dateMount.onPeriod('5m'),atFive=rp.K[rp.cur]&&rp.K[rp.cur].t,fiveReq=historyRequests.find(x=>x.tf==='5m');
+    ok('switching timeframe keeps the 2025 Replay anchor when the full low-timeframe history exceeds 12,000 bars',switchedOld&&switchedOld.at(-1)?.t===target&&atFive===target&&fiveReq&&fiveReq.endTime===target+760*stepMs['5m']&&rp.start===rp.cur,{request:fiveReq,selected:atFive,returned:switchedOld&&switchedOld.at(-1)?.t});
+    try{rp.TVC&&rp.TVC.destroy();}catch(_){}w.klinesAny=oldKlines;w.klinesBefore=oldBefore;w.LWChart.mount=oldMount;w.lens.series=oldSeries;w.lens.labSeries=oldLab;w.lens.packet=oldPacket;
+  }catch(e){ok('Replay timeframe anchor regression',false,e&&e.stack||e);}
   ok('no runtime errors',errs.filter(e=>!/createObjectURL/.test(e)).length===0,errs.join(' | '));
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);},900);
