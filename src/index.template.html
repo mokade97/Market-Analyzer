@@ -420,7 +420,6 @@ document.addEventListener('keydown',function(ev){if(!document.body.contains(box)
   </div>
 </div>
 <div class="page" id="page-backtest">
-<div class="card" id="baselinePack"></div>
 <div class="card" style="padding:8px 10px"><div class="seg" id="btSeg" style="margin:0"><button class="on" data-pane="bt" data-i="segBt">📊 بک‌تست</button><button data-pane="rp" data-i="segRp">🎬 بازپخش</button></div></div>
 <div id="btPane"><div class="card" id="bktBox"></div></div>
 <div id="rpPane" style="display:none"><div class="card" id="rpTop">
@@ -1181,6 +1180,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 <script src="lwchart.js"></script>
 <script src="multichart.js"></script>
 <script src="ind2.js"></script>
+<script src="lspro.js"></script>
+<script src="obre.js"></script>
 <script src="ind3.js"></script>
 <script src="ind4.js"></script>
 <script src="indhelp.js"></script>
@@ -1218,7 +1219,6 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch
 <script src="learnchart.js"></script>
 <script src="learnexam.js"></script>
 <script src="review.js"></script>
-<script src="baseline.js"></script>
 <script>
 window.addEventListener('error',e=>{try{const d=document.createElement('div');d.className='alert red';d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99;margin:0;border-radius:0;font-size:12px';d.textContent='JS error: '+(e.message||'')+' @'+(e.lineno||'')+(e.error&&e.error.stack?' · '+String(e.error.stack).split('\n').slice(1,4).map(x=>x.trim().replace(/^at /,'').replace(/\(.*index\.html:/,'(').replace(/https?:\/\/[^)]*\//,'')).join(' ← '):'');d.onclick=()=>{try{navigator.clipboard.writeText(d.textContent);}catch(_){}d.remove();};try{localStorage.setItem('fc_lasterr',d.textContent);}catch(_){};document.body.appendChild(d);setTimeout(()=>d.remove(),8000);}catch(_){}});
 setTimeout(()=>{if(!window.renderJournal){const d=document.createElement('div');d.className='alert red';d.textContent='features module failed to load';document.body.prepend(d);}},1500);

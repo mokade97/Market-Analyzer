@@ -44,7 +44,7 @@ let _lensT=null;function lensLine(){if(!K.length||!K[cur])return;
   try{const p=window.lens&&lens.packet(sym,tf,[...K.slice(0,cur+1),K[cur]],HK,lens.HTF[tf]);const sg=stratSig(cur);$('rpLens').innerHTML=(p?`Lens L${p.scores.long}/S${p.scores.short} · ${p.regime} · HTF ${p.trend.htf_bias} · ${p.candle.pattern}`:'')+(sg?` · <b style="color:${sg==='LONG'?'var(--green)':'var(--red)'}">📣 ${replayStrategyLabel(stratId)}: ${sg}</b>`:'');}catch(e){$('rpLens').textContent='';}}
 /* ==== Chart layer: LWChart — data pushed bar-by-bar so the future is never in the chart ==== */
 function draw(){if(!K.length||!window.LWChart)return;if(TVC){try{TVC.destroy();}catch(e){}TVC=null;}
- TVC=window.__rpH=LWChart.mount({el:'rpChart',sym,tf,bars:K.slice(0,cur+1),periods:RP_PERIODS,mainIndicators:['EMA'],subIndicators:['VOL'],extrasBar:false,
+ TVC=window.__rpH=LWChart.mount({el:'rpChart',sym,tf,bars:K.slice(0,cur+1),periods:RP_PERIODS,mainIndicators:['EMA'],subIndicators:['VOL'],extrasBar:false,mtfOffline:true,
   onPeriod:async nt=>{if($('btTf'))$('btTf').value=nt;const keep=K[cur]?K[cur].t:null;/* v117: switch timeframe INSIDE the existing chart (no destroy/mount) — the old path rebuilt everything (1.3 s on a phone) and re-attached drawings/indicators late */const ok=await load(keep,true);if(ok==='stale')return null;if(!ok){setTimeout(()=>load(keep),0);return null;}return K.slice(0,cur+1);},
   onPeriodApplied:(H,applied)=>{try{markers();priceLines();H.fit(NVIS);stats();planInfo();}catch(e){}},
   onLoaded:H=>{markers();priceLines();H.fit(NVIS);integrateChartBar(H);}});

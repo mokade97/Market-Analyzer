@@ -1,16 +1,11 @@
-# Market Analyzer v162 — GitHub update package
+# Market Analyzer v162 — GitHub update
 
-این آرشیو، فایل‌های تغییرکردهٔ آخرین نسخه را با مسیرهای اصلی پروژه نگه می‌دارد. آن را از حالت فشرده خارج کنید و فایل‌ها را در ریشهٔ مخزن GitHub خود جایگزین کنید.
+این راهنما برای بستهٔ همگام‌شدهٔ فعلی است، نه نسخهٔ قدیمی c23.
 
-## برای انتشار نسخهٔ وب
-- `index.html` فایل bundle کامل برنامه است.
-- `sw.js` را هم حتماً جایگزین کنید تا Service Worker کش نسخهٔ جدید را بگیرد.
+- خروجی وب: `index.html`
+- Service Worker: `sw.js` — cache `fcalc-v162-1cbd975e`
+- سورس OBRE، LongShort MTF و تغییرات مرتبط در `src/`
+- تست‌ها: `tests/run.js` و `tests/package.json`
+- تست اعتبارسنجی: 352 passed, 0 failed
 
-## برای همگام‌ماندن سورس پروژه
-فایل‌های `src/` و `tests/run.js` داخل آرشیو هم تغییر کرده‌اند؛ آن‌ها را نیز جایگزین و همراه bundle commit کنید. سپس در صورت نیاز build را از ریشهٔ مخزن اجرا کنید: `python3 build.py`.
-
-- نسخه: `v162`
-- Service Worker cache: `fcalc-v162-c23ea848`
-- آخرین اجرای آزمون‌ها: `316 passed, 0 failed`
-
-این آرشیو فقط تغییرات نسبت به پروژهٔ موجود را دارد، نه کل مخزن و نه وابستگی‌های `node_modules`.
+ZIP را extract کنید و فایل‌ها را در مسیرهای اصلی مخزن جایگزین کنید. موارد موجود در `DELETE-FROM-GITHUB.txt` را هم حذف کنید. شاخهٔ `research/` از commit جدید GitHub در این بسته تغییر نمی‌کند.
