@@ -1,11 +1,12 @@
-# Market Analyzer v162 — GitHub update
+# Market Analyzer v163 — GitHub update
 
-این راهنما برای بستهٔ همگام‌شدهٔ فعلی است، نه نسخهٔ قدیمی c23.
+- **Version label:** `v163`
+- **Service-worker cache:** `fcalc-v163-2d8f8fec`
+- **Archive type:** overlay of modified/new files, not a complete repository snapshot.
+- **Highlights:** Session Volume Profile, local OHLCV-based VPAI and Lens/chat/image integration, approval-gated chart suggestions, Replay/chart/OBRE/Long-Short MTF updates, bot engine/skill refresh.
+- **Validation:** build succeeded; **377 passed, 0 failed**; JS syntax and `git diff --check` passed.
+- **Not manually verified:** full Replay run and share-link restore round-trip.
 
-- خروجی وب: `index.html`
-- Service Worker: `sw.js` — cache `fcalc-v162-1cbd975e`
-- سورس OBRE، LongShort MTF و تغییرات مرتبط در `src/`
-- تست‌ها: `tests/run.js` و `tests/package.json`
-- تست اعتبارسنجی: 352 passed, 0 failed
+Extract at the repository root and preserve the archive paths. Delete only the stale paths listed in `DELETE-FROM-GITHUB.txt`; do not delete `research/`. Upload the changed and new files together, including `index.html` and `sw.js`.
 
-ZIP را extract کنید و فایل‌ها را در مسیرهای اصلی مخزن جایگزین کنید. موارد موجود در `DELETE-FROM-GITHUB.txt` را هم حذف کنید. شاخهٔ `research/` از commit جدید GitHub در این بسته تغییر نمی‌کند.
+VPAI is an OHLCV range-allocation estimate—not tick/footprint or exact TradingView data. Drawing suggestions remain preview-only until explicit user approval.

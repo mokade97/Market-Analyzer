@@ -1,0 +1,32 @@
+Market Analyzer v163 — upload manifest
+
+Files: 29 (including this manifest)
+
+APPLY.md
+build.py
+index.html
+sw.js
+bot/engine.js
+bot/skill.txt
+src/backtest.js
+src/chartact.js
+src/features.js
+src/help.js
+src/ind2.js
+src/ind4.js
+src/indcfg.js
+src/index.template.html
+src/indhelp.js
+src/lens.js
+src/lwchart.js
+src/replay.js
+src/screener.js
+src/lspro.js
+src/obre.js
+src/svp.js
+src/vpai.js
+tests/run.js
+tests/package.json
+GITHUB_UPDATE_README_FA.txt
+README-GitHub-Upload.fa.md
+DELETE-FROM-GITHUB.txt
