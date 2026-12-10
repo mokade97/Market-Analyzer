@@ -5,7 +5,7 @@
 const $=id=>document.getElementById(id);
 const SOURCE_KEY='fc_fn_sources',ITEM_KEY='fc_fn_items',UPDATED_KEY='fc_fn_updated';
 const MAX_SOURCES=30,MAX_ITEMS=500,MAX_PER_SOURCE=60;
-let busy=false,paneReady=false,autoTried=false;
+let busy=false,paneReady=false,autoTried=false,newsView=localStorage.getItem('fc_fn_view')==='news'?'news':'calendar';
 const L={
  fa:{
   title:'📰 فاندامنتال و خبرهای اثرگذار بر بازار',hint:'فقط خبرهای مرتبط با رمزارزها، فلزات، فارکس و رویدادهای مهم اقتصاد کلان نمایش داده می‌شوند. پالایش با کلیدواژه انجام می‌شود و ممکن است کامل نباشد؛ منبع اصلی را بررسی کنید. توصیهٔ معاملاتی نیست.',
@@ -146,8 +146,9 @@ async function refresh(){if(busy)return;const sources=readSources();if(!sources.
   else updateStatus(`${tr('done')} · ${[...succeeded.values()].reduce((a,b)=>a+b.length,0)} ${tr('count')}`,true);
   updatedLabel();renderItems();
 }
-function selectSubtab(news){const chat=$('mkChatPane'),pane=$('fnNewsPane'),a=$('mkChatSubTab'),b=$('mkNewsSubTab');if(!chat||!pane)return;chat.style.display=news?'none':'';pane.style.display=news?'':'none';a?.classList.toggle('on',!news);b?.classList.toggle('on',news);if(news){renderPane();renderItems();if(!autoTried&&readSources().length&&!readItems().length){autoTried=true;refresh();}}}
-const chatTab=$('mkChatSubTab'),newsTab=$('mkNewsSubTab');if(chatTab)chatTab.onclick=()=>selectSubtab(false);if(newsTab)newsTab.onclick=()=>selectSubtab(true);
-setupSettings();renderSourceList();document.addEventListener('fc:lang',()=>{renderSourceList();if(paneReady)renderPane();});
-window.fundNews={addWebsite,addTelegram,normalizeWebsite,normalizeTelegram,classify,parseRSS,parseTelegram,parseFeed,discoverFeedClient,filterItems,refresh,render:renderPane,sources:readSources,items:readItems,selectSubtab};
+function selectNewsView(view){newsView=view==='news'?'news':'calendar';try{localStorage.setItem('fc_fn_view',newsView);}catch(_){}const cal=$('econCalendarPane'),news=$('fnNewsPane'),a=$('mkCalendarViewTab'),b=$('mkNewsFeedViewTab');if(cal)cal.style.display=newsView==='calendar'?'':'none';if(news)news.style.display=newsView==='news'?'':'none';a?.classList.toggle('on',newsView==='calendar');b?.classList.toggle('on',newsView==='news');if(newsView==='calendar'){if(window.economicCalendar)window.economicCalendar.open();}else{renderPane();renderItems();if(!autoTried&&readSources().length&&!readItems().length){autoTried=true;refresh();}}}
+function selectSubtab(news){const chat=$('mkChatPane'),pane=$('mkFundPane'),a=$('mkChatSubTab'),b=$('mkNewsSubTab');if(!chat||!pane)return;chat.style.display=news?'none':'';pane.style.display=news?'':'none';a?.classList.toggle('on',!news);b?.classList.toggle('on',news);if(news)selectNewsView(newsView);}
+const chatTab=$('mkChatSubTab'),newsTab=$('mkNewsSubTab'),calendarView=$('mkCalendarViewTab'),newsViewTab=$('mkNewsFeedViewTab');if(chatTab)chatTab.onclick=()=>selectSubtab(false);if(newsTab)newsTab.onclick=()=>selectSubtab(true);if(calendarView)calendarView.onclick=()=>selectNewsView('calendar');if(newsViewTab)newsViewTab.onclick=()=>selectNewsView('news');
+setupSettings();renderSourceList();document.addEventListener('fc:lang',()=>{renderSourceList();if(paneReady&&newsView==='news')renderPane();if(newsView==='calendar'&&window.economicCalendar)window.economicCalendar.render();});
+window.fundNews={addWebsite,addTelegram,normalizeWebsite,normalizeTelegram,classify,parseRSS,parseTelegram,parseFeed,discoverFeedClient,filterItems,refresh,render:renderPane,sources:readSources,items:readItems,selectSubtab,selectNewsView};
 })();

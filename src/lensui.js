@@ -1,7 +1,7 @@
 /* ==== Lens UI: local score card + AI agent decision card (chart tab) + screener detail score ==== */
 (function(){
 const $=id=>document.getElementById(id);const t=()=>T[lang];
-const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||3,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
+const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||1,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
 // settings wiring
 try{$('acctSize').value=cfg().acct;$('lensRiskPct').value=cfg().risk;$('minRR').value=cfg().minRR;$('noCounterHtf').checked=cfg().noHtf;
 $('acctSize').onchange=()=>localStorage.setItem('fc_acct',$('acctSize').value);$('lensRiskPct').onchange=()=>localStorage.setItem('fc_riskpct',$('lensRiskPct').value);$('minRR').onchange=()=>localStorage.setItem('fc_minrr',$('minRR').value);$('noCounterHtf').onchange=()=>localStorage.setItem('fc_nohtf',$('noCounterHtf').checked?'1':'0');}catch(e){}
@@ -168,7 +168,7 @@ window.lensDetail=async function(sym,tf){try{const p=await lens.build(sym,tf);if
 })();
 
 /* calculator: pre-trade risk check */
-(function(){const $=id=>document.getElementById(id);const t=()=>T[lang];const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||3,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
+(function(){const $=id=>document.getElementById(id);const t=()=>T[lang];const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||1,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
 $('rcBtn').onclick=()=>{const entry=+$('entry').value,sl=+$('sl').value,tp=+($('tp2').value>0?$('tp2').value:$('tp').value);if(!(entry>0&&sl>0&&tp>0)){$('rcBox').innerHTML=`<div class="alert red">${t().rcNoInputs}</div>`;return;}
   const side=tp>entry?'LONG':'SHORT';let r=null;try{r=window.lastCalc||null;}catch(e){}const c=cfg();const sym=($('cSym').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const L=window.lensLast&&(lensLast.sym===sym||lensLast.sym===sym+'USDT')?lensLast:null;
   const rc=riskCheck({side,entry,sl,tp,acct:c.acct,risk:c.risk,minRR:c.minRR,noHtf:c.noHtf,lossUSD:r?r.maxloss:+($('maxloss')?.value||0)||null,lev:r?r.lev:null,liqBeforeSL:r?r.liqBeforeSL:null,packet:L?L.p:null,backtest:L?L.bt:null});

@@ -1,21 +1,33 @@
-Market Analyzer v166 — GitHub update overlay
-Base: v162 repository. Contains the current v163–v166 worktree updates, including the v166 indicator watchlist and Replay drawing-transfer fix.
-Overlay only: this package deletes no files. Keep research/ and other local files.
-Build label: v166; build.py generates the service-worker cache hash.
-Validation: 408 passed / 0 failed; Chromium browser smoke PASS.
+Market Analyzer v167 — economic calendar GitHub update overlay
+Base: v162 repository worktree; includes current v163–v167 source updates.
+This is an overlay, not a full clone. It deletes no files. Do not replace local research/ content.
 
-Files in this ZIP:
+Build label: v167
+Service worker cache: fcalc-v167-796d7c99
+Validation: Market Analyzer 433 passed / 0 failed; Lens Bot 126 passed / 0 failed; JS syntax and app build PASS.
+Provider note: TradingView public calendar endpoint returned structured JSON in server-side checks; official contract, browser CORS, SLA, stability and redistribution rights are not verified.
+Order safety: no workflow or push performed; bot remains dry-run-only and realOrders=false.
+
+Files in this overlay:
   APPLY.md
   LICENSE-Lightweight-Charts-5.4.0.txt
   THIRD_PARTY.md
+  UPLOAD-MANIFEST.txt
   bot/engine.js
+  bot/notealert-policy.js
   bot/skill.txt
   build.py
   index.html
+  proxy/economic-calendar.js
+  proxy/relay.js
+  src/agents.js
   src/backtest.js
+  src/botui.js
   src/btchart.js
   src/chartact.js
+  src/econcalendar.js
   src/features.js
+  src/fundnews.js
   src/help.js
   src/ind2.js
   src/ind4.js
@@ -28,7 +40,11 @@ Files in this ZIP:
   src/lspro.js
   src/lwc.js
   src/lwchart.js
+  src/notealert-policy.js
+  src/notealerts.js
+  src/notes.js
   src/obre.js
+  src/paper.js
   src/replay.js
   src/screener.js
   src/sessions.js
@@ -39,4 +55,3 @@ Files in this ZIP:
   tests/package-lock.json
   tests/package.json
   tests/run.js
-  UPLOAD-MANIFEST.txt

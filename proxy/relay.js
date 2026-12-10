@@ -2,13 +2,16 @@
 /* Market-Analyzer data relay (v152) — plain Node, no dependencies. Runs on the user's VPS behind Caddy (HTTPS).
    GET /?u=<encoded https URL>   (also /u?u=…)   → forwards to an allow-list of public market-data hosts, adds CORS, 10 s cache.
    GET /news/fetch?u=<encoded https URL> → bounded RSS/Atom or public t.me/s channel fetch (proxy/news.js).
+   GET /calendar/economic?from=<ISO>&to=<ISO>&countries=US,EU,... → fixed-host public TradingView economic calendar, short cache.
    Why: Ourbit's API has no CORS header and its WAF blocks Cloudflare Workers; a plain server is not blocked. GET only, no keys, no private paths. */
 const http = require('http'), https = require('https'), crypto = require('crypto');
 const { fetchNewsFeed } = require('./news');
+const economicCalendarSpec = require('./economic-calendar.js');
 const PORT = +process.env.RELAY_PORT || 8788;
 const ALLOW = ['futures.ourbit.com', 'api.ourbit.com', 'www.okx.com', 'api.bybit.com', 'api.bitget.com', 'api.gateio.ws', 'fapi.binance.com'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
 const cache = new Map(); // url -> {t, status, type, body}
+const economicCalendarCache = new Map(); // bounded fixed-host calendar cache (5 min)
 
 /* v159.3 #372 — read-only OKX account sync for the journal. Keys live ONLY in /opt/ma-relay/okx.env on the VPS
    (OKX_KEY, OKX_SECRET, OKX_PASS and/or OURBIT_KEY, OURBIT_SECRET; SYNC_TOKEN). Dependency-free OKX v5 signing (HMAC-SHA256 of ts+method+path, base64).
@@ -155,6 +158,9 @@ function flowSave() { try { fs.writeFileSync(FLOW_FILE, JSON.stringify({ watch: 
 setInterval(() => { const now = Date.now(); Object.keys(FLOW.watch).forEach(s => { if (now - FLOW.watch[s] > 12 * 36e5 && !['BTC_USDT', 'ETH_USDT', 'XAU_USDT', 'SOL_USDT'].includes(s)) delete FLOW.watch[s]; }); flowSync(); if (FLOW.ws && FLOW.lastMsg && now - FLOW.lastMsg > 120e3) { try { FLOW.ws.close(); } catch (e) { } } }, 60e3);
 setInterval(flowSave, 5 * 60e3); setTimeout(flowConnect, 3000);
 setInterval(fundingTick, 60e3); setInterval(alertsTick, 120e3); setTimeout(fundingTick, 5e3); setTimeout(alertsTick, 8e3);
+const ECON_CAL_TTL=5*60e3;
+function requestEconomicCalendar(url){return new Promise((resolve,reject)=>{const req=https.get(url,{headers:{'user-agent':'MarketAnalyzer-Calendar/1.0','origin':'https://www.tradingview.com','accept':'application/json'},timeout:15000},up=>{const chunks=[];let size=0;up.on('data',d=>{size+=d.length;if(size>4*1024*1024){up.destroy(new Error('calendar response too large'));return;}chunks.push(d);});up.on('end',()=>{if(up.statusCode!==200)return reject(new Error('calendar upstream HTTP '+up.statusCode));let j;try{j=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch(e){return reject(new Error('calendar upstream returned invalid JSON'));}if(!j||!Array.isArray(j.result))return reject(new Error('calendar upstream response has no result array'));resolve(j);});up.on('error',reject);});req.on('timeout',()=>req.destroy(new Error('calendar upstream timeout')));req.on('error',reject);});}
+function economicCalendarRoute(q,res){const now=Date.now();let spec;try{spec=economicCalendarSpec.buildRequest(q.searchParams,now);}catch(e){return send(res,400,JSON.stringify({error:e.message||'invalid calendar request'}),'application/json');}const u=spec.url,key=u.toString(),hit=economicCalendarCache.get(key);if(hit&&now-hit.ts<ECON_CAL_TTL)return send(res,200,hit.body,'application/json');requestEconomicCalendar(u).then(j=>{const result=economicCalendarSpec.parsePayload(j);const body=JSON.stringify({ok:true,source:'TradingView Economic Calendar',asOf:new Date().toISOString(),from:new Date(spec.from).toISOString(),to:new Date(spec.to).toISOString(),countries:spec.countries,result});economicCalendarCache.set(key,{ts:Date.now(),body});if(economicCalendarCache.size>40)economicCalendarCache.delete(economicCalendarCache.keys().next().value);send(res,200,body,'application/json');}).catch(e=>send(res,502,JSON.stringify({error:e.message||'calendar request failed'}),'application/json'));}
 function v160Routes(q, res) {
   const json = o => send(res, 200, JSON.stringify(o), 'application/json');
   if (q.pathname === '/news/fetch') {
@@ -162,6 +168,7 @@ function v160Routes(q, res) {
     fetchNewsFeed(sourceUrl).then(data => json({ ok: true, ...data })).catch(e => send(res, e.status || 502, JSON.stringify({ error: e.message || 'news fetch failed' }), 'application/json'));
     return true;
   }
+  if (q.pathname === '/calendar/economic') { economicCalendarRoute(q, res); return true; }
   if (q.pathname === '/listings/new') return json({ known: LIST.known.length, lastCheck: LIST.lastCheck, recent: LIST.recent.slice(0, +q.searchParams.get('n') || 20) });
   if (q.pathname === '/funding/hist') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/USDT$/, '_USDT').replace('__', '_'); const days = Math.min(90, +q.searchParams.get('days') || 30); return json({ sym, rows: fundingHist(sym, days) }); }
   if (q.pathname === '/flow/cvd') { const sym = String(q.searchParams.get('sym') || 'BTC_USDT').toUpperCase().replace(/[-:]/g, '').replace(/_?USDT$/, '') + '_USDT'; const tf = [1, 5, 15, 60].includes(+q.searchParams.get('tf')) ? +q.searchParams.get('tf') : 5; const bars = Math.min(1440, +q.searchParams.get('bars') || 120); flowWatch(sym); return json({ sym, tf, ws: !!(FLOW.ws && FLOW.ws.readyState === 1), watching: Object.keys(FLOW.watch).length, stats: flowStats(sym), bars: flowAgg(sym, tf, bars) }); }

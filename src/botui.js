@@ -65,13 +65,21 @@ function filterReportHtml(d){const F=d.filterReport;if(!F)return '';const fa=lan
    <div class="hint">${fa?`برای هر فیلتر اختیاری: معاملات سایه «با» و «بدون» آن چه کردند. n/cl = تعداد / خوشه (روز×جهت). حکم فقط با ≥${F.minClusters} خوشه در هر دو طرف صادر می‌شود و پیشنهاد است، نه دستور: تنظیمات را فقط وقتی عوض کن که حکم در دو گزارش هفتگی پیاپی تکرار شود. R‌ها میانگین هر خوشه‌اند (معیار صادق‌تر از میانگین معامله‌ها).`:`For each optional filter: what shadow trades did WITH vs WITHOUT it. n/cl = trades / clusters (UTC day × side). A verdict needs ≥${F.minClusters} clusters on both arms and is a suggestion: change config only when it repeats on two consecutive weekly reports. R values are per-cluster averages.`}</div>
    ${tbl(F.week,fa?'۷ روز اخیر':'Last 7 days')}${tbl(F.allTime,fa?'کل دورهٔ سایه':'All-time shadow')}${ofNote}
    <div class="hint" style="opacity:.7">${fa?'تولید':'generated'} ${(F.generatedAt||'').replace('T',' ').slice(0,16)}Z</div></details>`;}
-/* v132 #228 live 1% bridge status */
-function liveHtml(d){const L=d.live;if(!L)return '';const fa=lang==='fa';const c=L.cfg||{};const on=!!c.enabled;const real=on&&c.demo===false&&!c.dryRun;
-  return `<details class="op"${on?' open':''}><summary>${real?'🔴':on?'🟠':'⚪'} ${fa?'پل اجرای زنده ۱٪ (OKX)':'Live 1% bridge (OKX)'} · ${on?(real?(fa?'پول واقعی':'REAL'):c.dryRun?(fa?'تمرین خشک':'dry run'):(fa?'دمو':'demo')):(fa?'خاموش':'off')}${L.open?` · ${fa?'باز':'open'} ${L.open}`:''}</summary>
-   <div class="hint">${fa?'دروازه':'Gate'}: <b>${esc(L.gate||'—')}</b></div>
-   <div class="hint">${fa?`قواعد: ریسک ${c.riskPct??1}٪ از اکوییتی OKX · حداکثر ارزش ${c.maxNotionalUSD??50}$ · حداکثر ${c.maxOpen??1} پوزیشن · اهرم ≤${c.maxLev??5} · فقط کریپتو · SL/TP به سفارش متصل می‌شود. فعال‌سازی فقط از config.json ریپو (live.enabled) + سه Secret در GitHub. ترتیب درست: dryRun → demo → واقعی.`:`Rules: risk ${c.riskPct??1}% of OKX equity · notional ≤ $${c.maxNotionalUSD??50} · ≤${c.maxOpen??1} position · lev ≤${c.maxLev??5} · crypto only · SL/TP attached to the order. Enable only via repo config.json (live.enabled) + 3 GitHub secrets. Order: dryRun → demo → real.`}</div>
-   ${(L.errors||[]).length?`<div class="alert yellow" style="margin:4px 0">${(L.errors||[]).slice(0,3).map(e=>`${(e.t||'').slice(5,16)} ${esc(e.sym||'')} ${esc(e.err)}`).join('<br>')}</div>`:''}
-   ${(L.events||[]).slice(0,8).map(e=>`<div class="hint" style="direction:ltr">${(e.t||'').slice(5,16)} <b>${e.kind}</b> ${e.sym} ${e.side||''} ${e.sz?'sz '+e.sz:''} ${e.notional?'$'+e.notional:''} ${e.why||''} ${e.alreadyFlat?'(flat)':''} ${e.dryRun?'[dry]':e.demo?'[demo]':'[REAL]'}</div>`).join('')||`<div class="hint">—</div>`}</details>`;}
+/* Safety status: the bot repository's exchange bridge is permanently dry-run-only in this build. */
+function liveHtml(d){
+  const L=d.live;if(!L)return '';
+  const fa=lang==='fa',c=L.cfg||{},dryOnly=c.enabled===true&&c.dryRun===true;
+  const title=fa?'پل اجرای صرافی':'Exchange execution bridge';
+  const status=dryOnly?(fa?'فقط شبیه‌سازی dry-run':'dry-run simulation only'):(fa?'سفارش‌ها قفل/خاموش':'orders locked/off');
+  const note=fa
+    ?'قفل ایمنی فعال است: live.enabled به‌صورت پیش‌فرض خاموش است و لایهٔ درخواست فقط dryRun:true را می‌پذیرد؛ درخواست سفارش واقعی به صرافی ارسال نمی‌شود. Secretهای OKX به workflow زمان‌بندی‌شده داده نمی‌شوند. این پل، Fill/position صرافی را reconcile نمی‌کند؛ اگر پوزیشن واقعی قدیمی دارید، آن را مستقیماً در صرافی مدیریت کنید.'
+    :'Safety lock is active: live.enabled defaults off and the request layer accepts dryRun:true only; no real exchange order is submitted. Scheduled workflow does not receive OKX secrets. Exchange fills/positions are not reconciled; manage any legacy real position directly at the exchange.';
+  return `<details class="op"><summary>🔒 ${title} · ${status}${L.open?` · ${fa?'بازِ شبیه‌سازی':'simulated open'} ${L.open}`:''}</summary>
+   <div class="hint">${fa?'وضعیت دروازه':'Gate'}: <b>${esc(L.gate||'—')}</b></div>
+   <div class="hint">${note}</div>
+   ${(L.errors||[]).length?`<div class="alert yellow" style="margin:4px 0">${(L.errors||[]).slice(0,3).map(e=>`${esc((e.t||'').slice(5,16))} ${esc(e.sym||'')} ${esc(e.err)}`).join('<br>')}</div>`:''}
+   ${(L.events||[]).slice(0,8).map(e=>`<div class="hint" style="direction:ltr">${esc((e.t||'').slice(5,16))} <b>${esc(e.kind)}</b> ${esc(e.sym||'')} ${esc(e.side||'')} ${e.sz?'sz '+esc(e.sz):''} ${e.notional?'$'+esc(e.notional):''} ${esc(e.why||'')} ${e.alreadyFlat?'(flat)':''} ${e.dryRun?'[dry-run]':e.demo?'[legacy demo]':'[legacy mode unverified]'}</div>`).join('')||`<div class="hint">—</div>`}</details>`;
+}
 
 /* v135 #245: 🎯 Signals card — reads bot.json v2 `signals[]` + `funnel` + `coverage`. Three states are kept apart: ACTIVE (valid setup, policy allows publishing), SHADOW (watch-only by policy), REJECTED (data/rules said no).
    An empty card explains itself: "scanned, nothing valid" ≠ "bot data stale" ≠ "this market is not covered". Notifications: ACTIVE & not expired only, de-duplicated by signal id. */

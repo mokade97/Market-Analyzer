@@ -226,8 +226,14 @@ ${S('🌍 بازار AI — تحلیل‌گر ارشد ماکرو')}
 ${L(['<b>Gemini / ChatGPT</b>: مدل پاسخ‌گو. Gemini می‌تواند <b>جست‌وجوی وب</b> را روشن کند (تیک کنار ورودی) تا اخبار روز را ببیند — سهمیه‌ی رایگان را سریع‌تر مصرف می‌کند.',
 '<b>💬 گفتگوی آزاد / آموزش</b>: پرسش و پاسخ معمولی، مفاهیم، آموزش.',
 '<b>📋 تحلیل ساختاریافته</b>: پاسخ اجباراً در قالب: فاز بازار → محرک‌ها → نقدینگی/مشتقات → سطوح کلیدی BTC/ETH/DXY/طلا → سناریوی اصلی و جایگزین → ریسک‌های هفته → اقدام.',
-'<b>سؤال آماده…</b>: کشویی با ۵ پرسش پرتکرار (وضعیت کلی، دامیننس، طلا/نقره، ماکرو و فد، اخبار امروز).',
+'<b>سؤال آماده…</b>: کشویی با ۵ پرسش پرتکرار (وضعیت کلی، دامیننس، طلا/نقره، ماکرو و فد، تقویم اقتصادی امروز).',
 '<b>پاک کردن گفتگو</b>.'])}
+${S('📅 تقویم اقتصادی و اثر بازار')}
+${L(['نمای پیش‌فرض این بخش تقویم رویدادهاست، نه فهرست خبرها: زمان قابل‌تنظیم، ارز، اثر کم/متوسط/زیاد، Actual، Forecast و Previous.',
+'فیلتر بازه، ارز، اهمیت و منطقهٔ زمانی دارد؛ برای رویدادهای آمریکا، DXY/بازده و سرایت احتمالی به طلا و کریپتو را جداگانه نشان می‌دهد.',
+'مقایسهٔ Actual با Forecast فقط «بالاتر/پایین‌تر» را گزارش می‌کند؛ جهت بازار قطعی نیست و نباید آن را سیگنال ورود تلقی کرد.',
+'منبع داده در تقویم مشخص است. برای دریافت از رله، فایل‌های <code>proxy/relay.js</code> و <code>proxy/economic-calendar.js</code> را روی VPS به‌روزرسانی و سرویس را restart کنید.',
+'خبرهای RSS/تلگرام قبلی حذف نشده‌اند و از دکمهٔ «اخبار / RSS (اختیاری)» قابل دسترسی‌اند.'])}
 ${S('بلوک داده‌ی زنده (بالای چت)')}
 <p>به‌صورت خودکار همراه هر سؤال برای مدل فرستاده می‌شود: قیمت BTC/ETH، دامیننس BTC و USDT، مارکت‌کپ کل و تغییر ۲۴ساعته، شاخص ترس و طمع، طلا/نقره/پلاتین (از پرپچوال‌ها)، فاندینگ میانگین.</p>
 ${S('🔥 ترند CoinGecko')}
@@ -574,8 +580,14 @@ ${S('🌍 Market AI — senior macro analyst')}
 ${L(['<b>Gemini / ChatGPT</b>. Gemini can enable <b>web search</b> (checkbox by the input) to see today\'s news — burns free quota faster.',
 '<b>💬 Free chat / learning</b>: normal Q&A and concepts.',
 '<b>📋 Structured analysis</b>: forced template: market phase → drivers → liquidity/derivatives → key levels BTC/ETH/DXY/gold → primary & alternative scenario → risks of the week → action.',
-'<b>Quick question…</b>: 5 frequent prompts (overview, dominance, gold/silver, macro & Fed, today\'s news).',
+'<b>Quick question…</b>: 5 frequent prompts (overview, dominance, gold/silver, macro & Fed, today\'s economic calendar).',
 '<b>Clear chat</b>.'])}
+${S('📅 Economic calendar & market impact')}
+${L(['The default view is an economic calendar rather than a news feed: time, currency, low/medium/high impact, Actual, Forecast and Previous.',
+'Filter by period, currency, impact and timezone. US releases call out possible DXY/yield channels and spillovers to gold/crypto.',
+'Actual-versus-Forecast is reported as above/below; the market direction is uncertain and this is not an entry signal.',
+'The calendar labels its data source. To fetch through the relay, update both <code>proxy/relay.js</code> and <code>proxy/economic-calendar.js</code> on the VPS and restart the service.',
+'Existing RSS/Telegram news is retained under the optional "News / RSS" view.'])}
 ${S('Live data block (above the chat)')}
 <p>Sent automatically with every question: BTC/ETH price, BTC & USDT dominance, total market cap & 24h change, Fear & Greed, gold/silver/platinum (from perps), average funding.</p>
 ${S('🔥 CoinGecko trending')}

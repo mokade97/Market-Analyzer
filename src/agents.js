@@ -1,7 +1,7 @@
 /* ==== Agents roundtable (TradingAgents-style): 3 analysts in parallel -> bull/bear debate -> risk manager verdict ==== */
 (function(){
 const $=id=>document.getElementById(id);const t=()=>T[lang];
-const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||3,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
+const cfg=()=>({acct:+localStorage.getItem('fc_acct')||1000,risk:+localStorage.getItem('fc_riskpct')||1,minRR:+localStorage.getItem('fc_minrr')||2,noHtf:localStorage.getItem('fc_nohtf')!=='0'});
 const L=()=>lang==='fa'?'Persian (Farsi)':'English';
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function llmOnce(prompt,{json=true,web=false,temp=0.3}={}){const useGem=(window.chatModelNow?chatModelNow():'gem')==='gem';const sig=AbortSignal.timeout?AbortSignal.timeout(75000):undefined;
