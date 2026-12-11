@@ -17,7 +17,8 @@ const nul=n=>new Array(n).fill(null);const cl=k=>k.map(x=>x.c);const add=(id,d)=
 const fx=v=>v>=1000?v.toFixed(1):v>=1?v.toFixed(3):v.toPrecision(4);
 const lensOK=()=>!!(window.lens&&lens.chartPatterns&&lens.series);
 const TFMS={'1m':6e4,'3m':18e4,'5m':3e5,'15m':9e5,'30m':18e5,'1H':36e5,'2H':72e5,'4H':144e5,'1D':864e5,'1W':6048e5};
-const tfOf=k=>{const h=window.__tvLw;if(h&&h.tf&&TFMS[h.tf])return TFMS[h.tf];return k.length>2?Math.min(k[k.length-1].t-k[k.length-2].t,k[2].t-k[1].t):36e5;};
+const tfAlias=t=>({'1':'1m','3':'3m','5':'5m','15':'15m','30':'30m','60':'1H','120':'2H','240':'4H','D':'1D','W':'1W','1h':'1H','2h':'2H','4h':'4H','1d':'1D','1w':'1W'}[String(t??'')]||String(t??''));
+const tfOf=(k,P)=>{const h=window.__tvLw||{},explicit=+(P&&P._chartMs)||0,own=TFMS[tfAlias(P&&P._chartTf)]||0,live=TFMS[tfAlias(h.tf)]||0;if(explicit>0)return explicit;if(own>0)return own;if(live>0)return live;return k&&k.length>2?Math.min(k[k.length-1].t-k[k.length-2].t,k[2].t-k[1].t):36e5;};
 
 /* ---------- PAT ---------- */
 const FA={DOUBLE_TOP:'سقف دوقلو',DOUBLE_BOTTOM:'کف دوقلو',TRIPLE_TOP:'سقف سه‌قلو',TRIPLE_BOTTOM:'کف سه‌قلو',HEAD_AND_SHOULDERS:'سر و شانه',INVERSE_HEAD_AND_SHOULDERS:'سر و شانهٔ معکوس',ASCENDING_TRIANGLE:'مثلث صعودی',DESCENDING_TRIANGLE:'مثلث نزولی',SYMMETRICAL_TRIANGLE:'مثلث متقارن',RISING_WEDGE:'کنج صعودی',FALLING_WEDGE:'کنج نزولی',BROADENING_MEGAPHONE:'مگافون',ASCENDING_BROADENING_WEDGE:'کنج پهن‌شوندهٔ صعودی',DESCENDING_BROADENING_WEDGE:'کنج پهن‌شوندهٔ نزولی',RECTANGLE:'مستطیل',ASCENDING_CHANNEL:'کانال صعودی',DESCENDING_CHANNEL:'کانال نزولی',BULL_FLAG:'پرچم صعودی',BEAR_FLAG:'پرچم نزولی',BULL_PENNANT:'پنانت صعودی',BEAR_PENNANT:'پنانت نزولی'};
@@ -109,7 +110,7 @@ add('SESSIONS',{group:'smc',label:'Session Suite · Asia / London / New York + T
   const tdo=a.true_day_open,pdo=a.previous_day_open,right=k[n-1].t+tf;if(d.showTDO&&tdo)sh.push({k:'hl',t1:tdo.timestamp,t2:right,p:tdo.price,color:(cfg.colors&&cfg.colors.tdo)||'#22c55e',w:2,text:'TDO',left:true});if(d.showPDO&&pdo&&tdo)sh.push({k:'hl',t1:tdo.timestamp,t2:right,p:pdo.price,color:(cfg.colors&&cfg.colors.pdo)||'#fb7185',w:1,dash:true,text:'PDO',left:true});return {_shapes:sh};},colors:{asia:'#38bdf8',london:'#a78bfa',ny:'#f59e0b',tdo:'#22c55e',pdo:'#fb7185'}});
 
 /* ---------- MACRO windows ---------- */
-add('MACRO',{group:'smc',label:'ICT macro windows (NY 7:50–16:10, DST-aware)',fa:'پنجره‌های ماکرو ICT (به وقت نیویورک، با DST)',pane:'main',calc:k=>{const n=k.length;const sh=[];if(!window.lens||!lens.macroAt)return {_shapes:sh};const tf=tfOf(k);if(tf>9e5)return {_shapes:[{k:'txt',t:k[n-1].t,p:k[n-1].c,text:fa()?'MACRO فقط روی ۱۵m و پایین‌تر':'MACRO: 15m and lower only',color:W,above:true}]};
+add('MACRO',{group:'smc',label:'ICT macro windows (NY 7:50–16:10, DST-aware)',fa:'پنجره‌های ماکرو ICT (به وقت نیویورک، با DST)',pane:'main',calc:(k,P)=>{const n=k&&k.length||0;const sh=[];if(!n||!window.lens||!lens.macroAt)return {_shapes:sh};const tf=tfOf(k,P);if(tf>9e5)return {_shapes:[{k:'txt',t:k[n-1].t,p:k[n-1].c,text:fa()?'MACRO فقط روی ۱۵m و پایین‌تر':'MACRO: 15m and lower only',color:W,above:true}]};
   let run=null;const from=Math.max(0,n-600);for(let i=from;i<n;i++){const m=lens.macroAt(k[i].t,tf);if(m.in_macro){if(!run||run.w!==m.window){if(run)sh.push(run.sh);run={w:m.window,sh:{k:'vband',t1:k[i].t,t2:k[i].t+tf,fill:'rgba(245,158,11,.10)'}};}else run.sh.t2=k[i].t+tf;}else if(run){sh.push(run.sh);run=null;}}if(run)sh.push(run.sh);
   const last=lens.macroAt(k[n-1].t,tf);const nx=lens.nextMacro?lens.nextMacro(k[n-1].t):null;sh.push({k:'txt',t:k[n-1].t,p:k[n-1].h,text:last.in_macro?'MACRO '+last.window:(nx?(fa()?'ماکرو بعدی ':'next macro ')+nx.window+' ('+nx.in_minutes+'m)':''),color:Y,above:true});return {_shapes:sh};},colors:{}});
 

@@ -1,57 +1,176 @@
-Market Analyzer v167 — economic calendar GitHub update overlay
-Base: v162 repository worktree; includes current v163–v167 source updates.
-This is an overlay, not a full clone. It deletes no files. Do not replace local research/ content.
+Market Analyzer v169 — GitHub upload overlay
+Base: v162 repository; includes current source/assets/docs needed for the complete v169 overlay.
+Build label: v169
+Service worker cache: fcalc-v169-cfd9fc21
+Validation: python3 build.py PASS; tests 443 passed / 0 failed; PDF 116 pages with embedded Vazir Regular/Bold; formula pack 105 JS + 105 Pine scripts, 105 PineTS smoke passes.
+Apply: extract these files at the repository root, review, then upload manually. No GitHub push or deployment was performed.
+Deletion policy: this overlay contains added/updated files only; delete no other files and preserve local research/configuration.
 
-Build label: v167
-Service worker cache: fcalc-v167-796d7c99
-Validation: Market Analyzer 433 passed / 0 failed; Lens Bot 126 passed / 0 failed; JS syntax and app build PASS.
-Provider note: TradingView public calendar endpoint returned structured JSON in server-side checks; official contract, browser CORS, SLA, stability and redistribution rights are not verified.
-Order safety: no workflow or push performed; bot remains dry-run-only and realOrders=false.
-
-Files in this overlay:
-  APPLY.md
-  LICENSE-Lightweight-Charts-5.4.0.txt
-  THIRD_PARTY.md
-  UPLOAD-MANIFEST.txt
-  bot/engine.js
-  bot/notealert-policy.js
-  bot/skill.txt
-  build.py
-  index.html
-  proxy/economic-calendar.js
-  proxy/relay.js
-  src/agents.js
-  src/backtest.js
-  src/botui.js
-  src/btchart.js
-  src/chartact.js
-  src/econcalendar.js
-  src/features.js
-  src/fundnews.js
-  src/help.js
-  src/ind2.js
-  src/ind4.js
-  src/indcfg.js
-  src/index.template.html
-  src/indhelp.js
-  src/lens.js
-  src/lens2.js
-  src/lensui.js
-  src/lspro.js
-  src/lwc.js
-  src/lwchart.js
-  src/notealert-policy.js
-  src/notealerts.js
-  src/notes.js
-  src/obre.js
-  src/paper.js
-  src/replay.js
-  src/screener.js
-  src/sessions.js
-  src/svp.js
-  src/vpai.js
-  sw.js
-  tests/browser/lwc-v5-smoke.js
-  tests/package-lock.json
-  tests/package.json
-  tests/run.js
+Files included (path | bytes | SHA-256). The manifest lists itself; its own byte count/hash is omitted.
+APPLY.md | 6657 | 457aedc864a9765698bf377b051158d56659f448d5c7a712ec25a63a320c1be8
+LICENSE-Lightweight-Charts-5.4.0.txt | 11347 | 70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823
+README.md | 53056 | 238e25bf1179291a8692f9e12c67918c345cb20bb1b74aa859862b1058009d95
+THIRD_PARTY.md | 1656 | ec676a48b0693451c2cbb1a6a4422374c2cd0bc5f1b8058077cf810a4e2a8a37
+UPLOAD-MANIFEST.txt | self-listed; checksum omitted
+assets/Vazir-Bold.ttf | 101760 | 26b014151db38eb6a7455c4fceaf1c6c8e58c9c96cd7d1d0abea64288d0b5c18
+assets/Vazir-OFL.txt | 4388 | 0deb92b7b0e3d3eceeb1cffed7789d64edbcff39c611aecca96a9fc3f805835a
+assets/Vazir-Regular.ttf | 100236 | 7bc35750358416a6a7189b02d39b945605b8f2fc6a425521c41051a0209cb564
+bot/engine.js | 174514 | e28754b51f9ce11af01ef3aca0287c4ce8cb2929ecada50a1196879b0a704f21
+bot/notealert-policy.js | 10967 | 82703fac3016dd36e436867796709256fae5126808f6bef12a5c18cb384eec34
+bot/skill.txt | 63634 | e2bd0fe36924f149e122a528569decd1b4231d096a77f28483cbe098e30e42a9
+build.py | 4754 | c744ce64c5288410c777f6fbb921df075a985c4a510d84f792dcef48fd97ac8e
+docs/INDICATOR_GUIDE_FA.pdf | 564300 | 82975a72ecbb3f6e4a67b2b6111ec75333fcad623ebf7a458d8ec702f95a1cdd
+docs/indicator-formulas/FORMULAS.json | 178987 | 2313ce4ed8aa18c2dfff9b54ffb1068ef421854fc7868139dced64913d718a15
+docs/indicator-formulas/FORMULA_INDEX.csv | 6862 | 90d32aad2dc1f755085c0da696fc3b15524d89f69a73f3db041bb554b780a4aa
+docs/indicator-formulas/README_FA.md | 1141 | ae9563c4fa513b3d4fb351efc80a38e9280abbca20815d25086ae9feee033108
+docs/indicator-formulas/javascript/README_FA.md | 1769 | d6d6a6c36a0327b4dfa126b40e47cb5b1e90f6a77f63889f1841c36800301b70
+docs/indicator-formulas/javascript/market_analyzer_105.js | 137901 | 2918e7f80bb7add6427f71103afcfd8e6bdc5ca28849a3ef3f3e0a4589833948
+docs/indicator-formulas/pine/ADL.pine | 579 | 7d02832161139ae01048a5e3a53bd07f6eaa6827a50a0d463218b4f94f929343
+docs/indicator-formulas/pine/ADST.pine | 792 | 18064d4fa2abd0a341ffbe118fc088a7a22118e90425efeb47e9f8c12c9b003c
+docs/indicator-formulas/pine/ADX.pine | 617 | cc4de80ae65059aa89bb41bacb81bb9eae87149dc0b193991c65f47f3b5f1205
+docs/indicator-formulas/pine/ALMA.pine | 633 | 4fea58354ba7fe812be934754bdfbb6a6d445c1a67097a8dab227ec0a7268260
+docs/indicator-formulas/pine/AO.pine | 668 | 53a0f3106dc603604a5b04940e51d37dccc5bab0f1d574799d7598bf13f4114e
+docs/indicator-formulas/pine/AROON.pine | 646 | d8488125e6b0cd5a18bc442a695d8d8acb86dc67ea0d8af20da1f4e210a3ba06
+docs/indicator-formulas/pine/ATR.pine | 497 | 97d5951a0c356ef7daa3a0f9337a7b05c0a4c5c0651356f0a5a7acd0ef0bdc98
+docs/indicator-formulas/pine/ATRTS.pine | 748 | 1ff5c348a7a2eeb42b577ed25b1c7be9de429c29cda2cf1fd59a7abea7196b48
+docs/indicator-formulas/pine/BBW.pine | 656 | e3ded369547aafc35f0f07ffd357a07dff0c29a5238af68a14b3c1039d6f67ea
+docs/indicator-formulas/pine/BOLL.pine | 753 | b8b10b68c3f43dc9779b5bae024483b442658c14a61224109305e00dbb9ff300
+docs/indicator-formulas/pine/BOP.pine | 597 | 3036e920ddfce390a6278c9a588f9aedf32ba354bcb0d8f872f237a0a5d6f360
+docs/indicator-formulas/pine/CCI.pine | 559 | 0c76aada4b32c8668953e812ae39ca3c717037b3d462c6bd87e1a0a8b9b23d5d
+docs/indicator-formulas/pine/CHO.pine | 697 | e17851dd1f741d3867bb5551c7f67024ad332db135124d88e47ac07450464ce8
+docs/indicator-formulas/pine/CHOP.pine | 721 | d452f55a35a9f8729fddd4ac4baf408ab0c7fa6d11be69cc522a127eb862a02c
+docs/indicator-formulas/pine/CMF.pine | 676 | 41e872027dad950347e8d18fd4b2cd7bc0f0f26b5273df1b98bb7bdaf5fe84e9
+docs/indicator-formulas/pine/CMO.pine | 595 | 36c31633cb655652e47ada801481759b841aa3758264b6bf6e80cddef36540ea
+docs/indicator-formulas/pine/CONF.pine | 754 | aeff660656bdd6f02b943d84ac4e3cc609612c40d5d1b36e1b5808af47ba55a1
+docs/indicator-formulas/pine/COPP.pine | 687 | 4a2337453bba7f62750b7f6207c33d9d8f8757035f80d25f705187f4b785de82
+docs/indicator-formulas/pine/CRSI.pine | 899 | 71aae12632acbb0e772be2ffad1f1fb7e80e9b9375d53bd4a0252dfec2e05b91
+docs/indicator-formulas/pine/CVD.pine | 781 | 477f1738acbdd3fe5204428ad509599584ecbb5f4002447baec3dcc264cd157c
+docs/indicator-formulas/pine/DEMA.pine | 529 | 175efc23cd292d4212549af48ca0719ba31eb7c64a9e10d816840c6e8dd165c2
+docs/indicator-formulas/pine/DIP.pine | 1076 | 061cfd76d637cdc0ba77cb61e10f844aa9faa6eac3e9f8a1725dfd5c12321d5e
+docs/indicator-formulas/pine/DMI.pine | 639 | 8e371d044f4d6b114d94c2d7aa3cd58371ed93bb401bc74506fa2092e0f9b8a4
+docs/indicator-formulas/pine/DON.pine | 709 | a79b7e4615d10bdf7aa1776d75cc211cf67a9890d85e5c81def2e4cb5a1bb5d8
+docs/indicator-formulas/pine/DPO.pine | 574 | 1ce52fc381cef741bb0ef1392d1399e1004a558665ef710868cb57ffc489a3cc
+docs/indicator-formulas/pine/EFI.pine | 593 | a2c9aa96cfaa1f87cf6dc4fed25ed910dbb94c964cccc9ff33abb4dabb03e2e1
+docs/indicator-formulas/pine/EMA.pine | 743 | 6ba6d42ea5b9b83c8399bed06e4b91a2b4081f4379e0e09e3fba8a5b1ad8fe44
+docs/indicator-formulas/pine/EMA9.pine | 861 | 7e0696d00a165ef29c63a91f72ce1ca11c0a1106a52c1a597da61ef56452673f
+docs/indicator-formulas/pine/ENV.pine | 711 | bba80e519d493cf16ef4d5a106b5ecd811d53f459e0324a1dc5f7fba188ce2e1
+docs/indicator-formulas/pine/EQ.pine | 1094 | acd3695ab434136d337cc9ada6e31c35542cc9c0bcb07bc70a71f5c4b61e1fa8
+docs/indicator-formulas/pine/FISH.pine | 784 | 2951b3ffb927e45e4a68e13ec1497c5283ee8e33ba553c8458aca0f30d1656a4
+docs/indicator-formulas/pine/FVG.pine | 1094 | 188fc80d51464af19e57aaa7f1b919d136be81574f99f4a4084df4895e511ad6
+docs/indicator-formulas/pine/HMA.pine | 500 | c7718e04eb3f951ee109d50e018e731b2df1deb8e1e2b1bc7fbf7b6e8aeee62e
+docs/indicator-formulas/pine/HV.pine | 658 | ca76c87242d8324bf63aed470867e14f2c78b232bfd8c7efe86ff805491bae47
+docs/indicator-formulas/pine/ICHI.pine | 1089 | 176c59b58003def324852d207e643ae3a4609fea21123ef474a5c214a397b4ea
+docs/indicator-formulas/pine/KAMA.pine | 914 | b0d51809a8ad91b9ded92fb96ec00ad66168faa950fea3fdfa91b11c00bc0c15
+docs/indicator-formulas/pine/KC.pine | 768 | b53edcaa10c54e1c0e8aa8e87a39aebc50713f424bd54923575a06e2c825e560
+docs/indicator-formulas/pine/KER.pine | 650 | 9ed83afe3ac6abd9f11b8d1239483544b3cb511f678b356cb6682b999200ae19
+docs/indicator-formulas/pine/LIQ.pine | 1153 | e21b7c1bb9808963ad466c4dd3d8cc4e21183f78baacc7f92f0f544a95680a13
+docs/indicator-formulas/pine/LSMA.pine | 521 | f15aa7182c310e6fe966145457950f24ea32b8a457ddf0880b30138741947449
+docs/indicator-formulas/pine/LSPRO.pine | 1689 | e2e9451762c2c26241e7faf1189b79edd767f2ac9dac12b832a86044065beb85
+docs/indicator-formulas/pine/LVL.pine | 1129 | 85eb758fe22fc78b0b8aa2b969d137d21310492bb98e4d6ec52a084111c0479d
+docs/indicator-formulas/pine/LVLT.pine | 990 | ab749aca353013ec4e204b3cad5206df640f327ac5e7b899c94461c17e036646
+docs/indicator-formulas/pine/MACD.pine | 734 | e1905e11e03a454b58f5a90d1dad53f58b8b250e70137f7d6251dba9973dac55
+docs/indicator-formulas/pine/MACRO.pine | 851 | 41e80d371c0d26466918a2237a882e582166f891e0098216593e3f7fd06dbd7e
+docs/indicator-formulas/pine/MAFILL.pine | 716 | 91409b3ee6663e7043864e726330c9c8b8cc4d424f4c9a2c63ab00cd451e8f0a
+docs/indicator-formulas/pine/MAX.pine | 884 | 772906d8ca15665bcd2c7bfde518e037fefa78275c1484201def67d5cebe4661
+docs/indicator-formulas/pine/MFI.pine | 566 | 844266d5f12e7d6596ccb343dd9f6f5dd487924d0d342b951648c44313e51cd7
+docs/indicator-formulas/pine/MOM.pine | 531 | 295a38b8e4bb1e4a30b9da44d331e5828dd39e36b1be6a42e1d9849bbf702e5b
+docs/indicator-formulas/pine/MONDAY.pine | 1547 | 7546656b58a0401e312c35c3dd4c1442f105fbe9bcb8b36cd48178ec6db1a110
+docs/indicator-formulas/pine/MSB.pine | 1181 | b3da5d3de0bb6f5baa71f070749f2e3200d8fbd55e7cf52676d77012901738ee
+docs/indicator-formulas/pine/NR.pine | 618 | 53d745a596a69fa6e706dbec3a81e3095dde4aaf25b4587fca9cf51ec390541a
+docs/indicator-formulas/pine/OBRE.pine | 1499 | de0eb355ffc56158f44c96ed4b66ec3d02a600e3026a36226d8a024ec6b9f900
+docs/indicator-formulas/pine/OBV.pine | 495 | 5c92e6a36de14d956e234115ad00a547973af619b6052eeb097bdfe7ab0ea2e2
+docs/indicator-formulas/pine/PACF.pine | 848 | a5ba08f10b6cdac6228cbc633d5ab3e4afc20f77bdb352659e9119cae00e0316
+docs/indicator-formulas/pine/PAT.pine | 1180 | 27eae05ace49fb80de8c8ba8cfdaef2147f9702c9875d63d95630f33a611841e
+docs/indicator-formulas/pine/PCTB.pine | 724 | 126ea99fe0d74533a4046f1a7fa1ce25633592170d9de9b574d821356907adb4
+docs/indicator-formulas/pine/PDA.pine | 749 | 1656887779a331d3cc23aeaf60add24d7e18bd4c12a8fc7ab9b3b18d80d2c5cf
+docs/indicator-formulas/pine/PIV.pine | 1214 | 3f35af0b28ada3a066415792d14c711777c05d05829ba32ad8e725a75b3cdf4b
+docs/indicator-formulas/pine/PLAN.pine | 1127 | 66fc2f5423d65a4e3c931dccbaf7431787f87898e4128653fea901946817c18e
+docs/indicator-formulas/pine/PPO.pine | 780 | d761efc16194fd002bbaf7ec1de886c7bc738c6730329f1a9df9425547277435
+docs/indicator-formulas/pine/PVT.pine | 527 | 9172055df1bd712a1ae832a65644f200a9de427fe4d312b7bf55cdffe7ab9020
+docs/indicator-formulas/pine/README_FA.md | 2043 | c91c3ee5ed0698bef899fc94e3ddb73f0d5075207ff6927e45252ebc9d203ff6
+docs/indicator-formulas/pine/REG5.pine | 1127 | 72e9c81328002987e196b69a8fd3a7e0d21fa1c4196a026da20560015388f18b
+docs/indicator-formulas/pine/RIB.pine | 738 | 6e83ca6d51e8580ac3e97107ff38fd85ea0ed8160c0b76634352b7d1a91ca92c
+docs/indicator-formulas/pine/RNG.pine | 816 | c134fe23ed66d27bb865e743e0dbb73f667d719bc0a4aaf643ce5fdc530cfbaf
+docs/indicator-formulas/pine/ROC.pine | 535 | 4b3136e253d7c0a968898d68e3719cb318c6f25e53038a97b6e93c1e9f74b94e
+docs/indicator-formulas/pine/RSI.pine | 621 | a64c6c5b12978b76542028e1061ee557ef0fe85ee967fa162635f928d88b725b
+docs/indicator-formulas/pine/RSIB.pine | 871 | 32734bb1d3c16ebc0f65ef5a9f1063bb4930470a2437036cda86d1c21ece13af
+docs/indicator-formulas/pine/RVGI.pine | 704 | bb663e31750590059b3e33f2de1873219ebefd62929f348c44b8eab59a176995
+docs/indicator-formulas/pine/RVI.pine | 725 | 76cf7c104237de5af06b30bcb28288fcc481187f83ffd248b6d2a92a52a45aec
+docs/indicator-formulas/pine/RVOL.pine | 638 | e145bc07642169b8bcd89f3a9ed886d39b677ea2e1cf1e75ce222b4689967fe1
+docs/indicator-formulas/pine/SAR.pine | 675 | c34e9748a5aeb0f8c86516d5056dd2e4157f595573d18434def56f1ac37e64e7
+docs/indicator-formulas/pine/SCORE.pine | 1143 | f8d9dcc1af88b3c5f0b5883e590da2e79cbd1cb856ecfe8276cc88d5316656f0
+docs/indicator-formulas/pine/SD.pine | 507 | c7684814ff9f8d050c6ed7d8bf0073f69b31212b21c1be7c1188f28d6a66ba23
+docs/indicator-formulas/pine/SDZ.pine | 1123 | 913347a8b24366882ed3d5cf3f02261a9cb685625f9a666a9aa189c8a121a674
+docs/indicator-formulas/pine/SESSIONS.pine | 1160 | 94f92195800939a9b3e661fe403fe58cc713e156eaf6b2ac5af8f76de9d4ad9c
+docs/indicator-formulas/pine/SMA.pine | 725 | 9493cda01d8faf6ba0d7dde03b208b8a5646a6e7c4daeee0aecc68a32d00deb0
+docs/indicator-formulas/pine/SMMA.pine | 510 | 6802b2b485d5536c847d3887299ba34c8b7effec859609dfe8a3b01e56f563d3
+docs/indicator-formulas/pine/SQZ.pine | 926 | b9410afb0ce17a440e015f226381ac26f870618800946eee2501fb66ac144032
+docs/indicator-formulas/pine/SQZB.pine | 1030 | c9d2091a6c9abe95dc7d4685e1affd78e87d402ba8507fc188ee98d2f22d1bde
+docs/indicator-formulas/pine/ST.pine | 625 | a2de9057cc8678a3774e561b032540a7fdb13ef67ecd65fb12934ac9a331f75f
+docs/indicator-formulas/pine/STOCH.pine | 749 | d2cd2c3442f4c81eb688e710f061b60d2218eed5003a2535c9936387df3bf257
+docs/indicator-formulas/pine/STOCHRSI.pine | 672 | d59b3842445b06758b2e0f1a70191360cf875141c0e020f2a8422a9bf6d057a0
+docs/indicator-formulas/pine/STPSR.pine | 1373 | bd1ade0726f01c4322b33893cee9cc99e871540ad4ffd501f72282cd7f716f95
+docs/indicator-formulas/pine/STRONG.pine | 939 | 7febcff8e30b4a8ebe9d7465d223fa65ee7386b5fcb4225b015138c43e3fd8b2
+docs/indicator-formulas/pine/TEC.pine | 770 | d09ae0d50ecc2c92fe47eb75cd840d2f464da3d265064464964818b3d629723c
+docs/indicator-formulas/pine/TEMA.pine | 558 | 990e409bbfe7801c1940cbba47a308e03e026bc73fb75b706a467a60e5abefdf
+docs/indicator-formulas/pine/TL.pine | 1112 | 751c16342577093ab1673eae7c8f92acf49472b9ac6d31d704a041700bd3e66d
+docs/indicator-formulas/pine/TRIX.pine | 578 | 2d0583e4be3cf4ed23a6dd72cd7d95d59e563989eafe549616e894a4b9236b52
+docs/indicator-formulas/pine/TSI.pine | 809 | b84e9a16ab1afab05f80f35ec0993aeafd4013cf78454bbe4d091b6701e73f5f
+docs/indicator-formulas/pine/ULCER.pine | 608 | 3143a7b07638c251440715775697b41d680e3d7668bd4e0b86411356821795a3
+docs/indicator-formulas/pine/UO.pine | 851 | 7806b0f1d913e952bc40f2cb9a911c55b0658485678940dfd8e1e908f9db5ac4
+docs/indicator-formulas/pine/VCP.pine | 941 | 4892609d5fb49cc5ee98fccfee1f31a3042e5c2a5e7c964fe977767bfcdc2916
+docs/indicator-formulas/pine/VEX.pine | 1071 | b4cde3a5317df5e10899633869ecbe04ac93d2740365d2d8ed4c7edf80149666
+docs/indicator-formulas/pine/VOB.pine | 1014 | 867379a43204fec530d4448c16ffac7548bd81d3e5c33e88ad91357a9b40c2c2
+docs/indicator-formulas/pine/VOL.pine | 551 | 252d96cc92e2d0d8efc4531717394f2fc9929c054e5ee6c214db037280ca5ada
+docs/indicator-formulas/pine/VOSC.pine | 642 | ae26440992722d406ecf78917b509329c1f458d44fb149fb1f7b7a64e979a688
+docs/indicator-formulas/pine/VP.pine | 2552 | 13be368c117e29b570368eed1ea4c72c894a7836f01a0ec2e436285ae3fbef67
+docs/indicator-formulas/pine/VRVP.pine | 2570 | 8b995735ca7a65938b7139ae2d3ec845b6caad319573c3bcf13347e71792c7ed
+docs/indicator-formulas/pine/VTX.pine | 766 | e0702a0c3f2618b8d9fe1aec7db6f5b14e61644c2dd3ac3e51ef8dc79d9d7b57
+docs/indicator-formulas/pine/VWAP.pine | 854 | 3313f5465d151e0b931cec55ec4179a8dc7557756f8fbb73e77096f1df27a514
+docs/indicator-formulas/pine/VWMA.pine | 505 | 815eaf7d671faec253e3f96aa1b2a39b33c26d208cdb93f5a70b6d9e5b83ee86
+docs/indicator-formulas/pine/WMA.pine | 502 | 4bbb6bde56498fd2a46612507642416589cc5bc5461aa46f1498ba3e772e43de
+docs/indicator-formulas/pine/WOLFE.pine | 1183 | 5f54ecf99de8e1d3af1bdba00da76f4af212103c3964ee31885a8036fbe34852
+docs/indicator-formulas/pine/WPR.pine | 581 | 05d1f52d21e3bb3827720f265f2d898be998301c9aaf9f61ecc7a9b3a86c3857
+index.html | 2765024 | cfd9fc21d247d41237bdbbe5616a87b2392c66bda35b06ecb2db1cdacae92594
+proxy/economic-calendar.js | 2124 | 9ac45acf1ca9b26f062bd2ee3668ad42f5c61f19133651275297555be345bdcc
+proxy/relay.js | 41154 | 352c1a7af389ebc14a891013e2f90fbf4db726e7685d6935b256ae9c6fd9afa0
+src/agents.js | 15709 | 873c2cb1fe17ee4ac9ff90bfda0301600077962a473039c5adc7ba44fd8e66ab
+src/backtest.js | 92542 | 7da50440a7fb8b8d3831f4db6a38b60194ae3ce1d58bd1fc58748b4468a1f971
+src/botui.js | 68440 | 2a88fc8229021b71fff45fea493bfa7060cc77621f137b10d9c157d8f7c9f54f
+src/btchart.js | 8678 | 9b85757ad3f883bdbbab97234866fa6f60a052ce0b8a31134b35de24e68a4141
+src/chartact.js | 19094 | c77a38c6041c3fccc6890163ee8136420dd57d72ae011bc954563de15d96f634
+src/econcalendar.js | 28519 | 060d27a8fbf0fcf267b03ea255cb2998b88a78c971f6501695d1b5a2403c017c
+src/features.js | 42650 | b6a4025e404e591cf8a5c8926810c37548926432d1e547177a04785621a8b800
+src/fundnews.js | 33882 | c2a4150792631351992eca01d5604dfaded0f624f7bed01e6da2609fdc7ba4c9
+src/help.js | 194764 | 6591352b005716eb69fb05ced33c4189121f621f8676a40579e452e8eb4e1d9c
+src/ind2.js | 57632 | 4b4f7e394fc8e3576d0d0b69cc71bbd78f4e233705e8ed8fe2ab55275cb4ec56
+src/ind4.js | 25787 | b0e6aee587a33702accb3980727bfc8b48261e23e8d8c543138ee9607da59d3b
+src/indcfg.js | 24779 | b30a4d5221810e89ac61377fd15fa22d66af9b6b964a245b5f61aab85a44dfbc
+src/index.template.html | 301724 | ac4c6f718e2191b28e269e93f2359c791ddf80a73f285be77ae086dcb8b5d9fe
+src/indguide.js | 69080 | dc5a5a0b4fa96d0267281ba81261478231440e2b7dc576f4ded96319c0acb3a6
+src/indhelp.js | 68728 | 7f193fbcbebda3382df773ad46ec71c88af702de798090302cfaa161a8e7414f
+src/lens.js | 65438 | d6af121da0ac5ebeb8788a461a9942fbba6476033dae64efc7d8a00185e6c79b
+src/lens2.js | 75070 | cb5def43c5183678cbacb754a4ed8626678f912eb29e1fda72b234c5593ccbee
+src/lensui.js | 51283 | a0d95be766c9a53af6172ee94abf713e5a9e37801ef9815e75d510a605838b2e
+src/lspro.js | 10628 | dcb6f1301fc151a8726c2e447ba2c02a26cc0973c4c8c7388633beaef714c780
+src/lwc.js | 199981 | c46c8cf0ece6dbb2c827220ac3c4f530b839766b3f87ec604c6e4a4587f48cbd
+src/lwchart.js | 150703 | f37ef4aadad9f4c94697f42be49cb4e0c2edb18d0f1e5c0d07832ca791a75eb9
+src/notealert-policy.js | 10967 | 82703fac3016dd36e436867796709256fae5126808f6bef12a5c18cb384eec34
+src/notealerts.js | 23404 | f240ac972089622a6dcfd842c6cd459fe0bf70bd253bda842babd36e260477c2
+src/notes.js | 11721 | aca5f5cae545a6d01a6ff7076635cdae011d981b5f64efbbc9b1dc3da6406ced
+src/obre.js | 21516 | 321931a59b6983b518741910239534abda6ed48c35e3525a848e56d281a5984e
+src/paper.js | 43207 | cf2dbc9dac643584bd1ed79ae4b37fa5725a4fbb45f4facf57324f0b4f051ee3
+src/replay.js | 40402 | 20a6d04cdcda5287cf506904d11f8eb846a792d8368deb00112e8ec2b958d61a
+src/screener.js | 114850 | f6d5d6933a49acea4f8d982ebbeb4e51e74ae9e0e387d47f5a7adec68b776a96
+src/sessions.js | 10954 | a54e6c7978e11f754bd1f19089db8ab51533acdb4e40a5d1f720f0e9fc43c09d
+src/svp.js | 5854 | d99796f9157e12920e0c84e33111e6630d254a964a4c5022ea19e19d2dbd7aa2
+src/vpai.js | 13701 | 76a5b946f9c561e0299d5252cca8d63e23c4a0f9ae292f2abac45779b81a231b
+sw.js | 1545 | 1a8d785914ba4c86cd6fba80fc50e0f8ca71cfe8884fa388ae9b629f633348dc
+tests/browser/lwc-v5-smoke.js | 11839 | a0fc44651d474a7aa66b77c371dfac6f179e9a33f64f7032b22c1290af729d90
+tests/package-lock.json | 30165 | bcb59a1855cc6faea0ea8237d2b6f83341acde3de036ef761ddeee0e4f16ce79
+tests/package.json | 141 | a99ed577bcad2f3bb4e41ca4fd2d815c2d145ebafd5ebde71e824a800b4fd5d7
+tests/run.js | 140216 | 151a3a55b8719abda1b2a55ba5373b4b814d4521055a1671e3a737880f5170e2
+tools/build_indicator_formula_pack.py | 56298 | 599afc8372f3b3a881b12af0efb486c1a8f3b5759b1cdc9f0ce9b7c346996896
+tools/build_indicator_guide.py | 32465 | bea710f6e41173ac824e50c2121e4b61ea7a6885daee233f4a784b698117da97
+tools/export_indicator_catalog.js | 1106 | 98eca7c570233323f57249b924ca94e8e09df0de15fe5616e8263a6a06a2e6ab
+tools/export_indicator_formulas.js | 1873 | 00ff9ef94a8788f66052f3fa3217faaabd70fcd2f9f93700bf9575f61ea21525

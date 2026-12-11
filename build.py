@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Bundle src/*.js into a single index.html so a missing file can never break the app."""
-import re,pathlib
+import re,pathlib,subprocess,sys
 root=pathlib.Path(__file__).parent
 html=(root/'src/index.template.html').read_text(encoding='utf-8')
-for f in ['screener.js','sympick.js','mscan.js','features.js','fundnews.js','econcalendar.js','sessions.js','quant.js','vpai.js','lens.js','lens2.js','policy.js','chartact.js','patstats.js','notes.js','notesync.js','notealert-policy.js','notealerts.js','lensui.js','agents.js','lwc.js','svp.js','lwchart.js','multichart.js','ind2.js','lspro.js','obre.js','ind3.js','ind4.js','indhelp.js','indeditor.js','indcfg.js','btchart.js','replay.js','backtest.js','strat2.js','chartbar.js','watcher.js','flow.js','botui.js','paper.js','journal2.js','pretrade.js','dca.js','cloud.js','help.js','learn_data1.js','learn_data2.js','learn_data3.js','learn_data4.js','learn_data5.js','learn_data6.js','learn_data7.js','learn_full1.js','learn_full2.js','learn_full3.js','learn_full4.js','learn_visuals.js','learn_visuals_more.js','learn_book.js','learn.js','learnchart.js','learnexam.js','review.js']:
+for f in ['screener.js','sympick.js','mscan.js','features.js','fundnews.js','econcalendar.js','sessions.js','quant.js','vpai.js','lens.js','lens2.js','policy.js','chartact.js','patstats.js','notes.js','notesync.js','notealert-policy.js','notealerts.js','lensui.js','agents.js','lwc.js','svp.js','lwchart.js','multichart.js','ind2.js','lspro.js','obre.js','ind3.js','ind4.js','indhelp.js','indguide.js','indeditor.js','indcfg.js','btchart.js','replay.js','backtest.js','strat2.js','chartbar.js','watcher.js','flow.js','botui.js','paper.js','journal2.js','pretrade.js','dca.js','cloud.js','help.js','learn_data1.js','learn_data2.js','learn_data3.js','learn_data4.js','learn_data5.js','learn_data6.js','learn_data7.js','learn_full1.js','learn_full2.js','learn_full3.js','learn_full4.js','learn_visuals.js','learn_visuals_more.js','learn_book.js','learn.js','learnchart.js','learnexam.js','review.js']:
     js=(root/'src'/f).read_text(encoding='utf-8')
     html=html.replace(f'<script src="{f}"></script>',f'<script>/* ==== {f} ==== */\n'+js+'\n</script>')
 ver=re.search(r"fcalc-(v\d+)",(root/'sw.js').read_text(encoding='utf-8')).group(1)
@@ -65,3 +65,6 @@ if _m:
     for out in [root/'bot'/'skill.txt', root.parent/'lens-bot'/'skill.txt']:
         try: out.write_text(_m.group(1),encoding='utf-8');print('skill ->',out)
         except Exception as e:print('skill skip',out,e)
+
+# Export the exact JS calculation sources and independent Pine scripts for this registry.
+subprocess.run([sys.executable, str(root/'tools'/'build_indicator_formula_pack.py')], cwd=root, check=True)

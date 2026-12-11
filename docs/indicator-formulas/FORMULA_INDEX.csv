@@ -1,0 +1,106 @@
+﻿ID,Indicator,Group,Pine placement,Pine parity,Pine file
+EMA,EMA 20/50/200,trend,Overlay,reference,pine/EMA.pine
+EMA9,EMA 9/21,trend,Overlay,reference,pine/EMA9.pine
+KAMA,KAMA 10/2/30,trend,Overlay,reference,pine/KAMA.pine
+SMA,SMA 50/150/200,trend,Overlay,reference,pine/SMA.pine
+BOLL,Bollinger 20/2,vola,Overlay,reference,pine/BOLL.pine
+VWAP,VWAP (daily),trend,Overlay,reference,pine/VWAP.pine
+ST,Supertrend 10/3,trend,Overlay,reference,pine/ST.pine
+DON,Donchian 20,vola,Overlay,reference,pine/DON.pine
+ICHI,Ichimoku 9/26/52,trend,Overlay,reference,pine/ICHI.pine
+VOL,Volume,vol,Pane,reference,pine/VOL.pine
+ADL,Accumulation/Distribution,vol,Pane,reference,pine/ADL.pine
+RSI,RSI 14,mom,Pane,reference,pine/RSI.pine
+CRSI,Connors RSI 3/2/100,mom,Pane,reference,pine/CRSI.pine
+MACD,MACD 12/26/9,mom,Pane,reference,pine/MACD.pine
+PPO,PPO 12/26/9,mom,Pane,reference,pine/PPO.pine
+ATR,ATR 14,vola,Pane,reference,pine/ATR.pine
+ULCER,Ulcer Index 14,vola,Pane,reference,pine/ULCER.pine
+ADX,ADX 14,trend,Pane,reference,pine/ADX.pine
+KC,Keltner 20/2,vola,Overlay,reference,pine/KC.pine
+ENV,Envelope 20/2.5%,vola,Overlay,reference,pine/ENV.pine
+HMA,HMA 55,trend,Overlay,reference,pine/HMA.pine
+WMA,WMA 20,trend,Overlay,reference,pine/WMA.pine
+SAR,Parabolic SAR,trend,Overlay,reference,pine/SAR.pine
+OBV,OBV,vol,Pane,reference,pine/OBV.pine
+STOCH,Stochastic 14/3/3,mom,Pane,reference,pine/STOCH.pine
+STOCHRSI,Stoch RSI 14,mom,Pane,reference,pine/STOCHRSI.pine
+CCI,CCI 20,mom,Pane,reference,pine/CCI.pine
+WPR,Williams %R 14,mom,Pane,reference,pine/WPR.pine
+MFI,MFI 14,vol,Pane,reference,pine/MFI.pine
+CMF,Chaikin MF 20,vol,Pane,reference,pine/CMF.pine
+AROON,Aroon 25,trend,Pane,reference,pine/AROON.pine
+ROC,ROC 12,mom,Pane,reference,pine/ROC.pine
+SQZ,Squeeze Momentum (TTM),vola,Pane,reference,pine/SQZ.pine
+DEMA,DEMA 20,trend,Overlay,reference,pine/DEMA.pine
+TEMA,TEMA 20,trend,Overlay,reference,pine/TEMA.pine
+SMMA,SMMA 14,trend,Overlay,reference,pine/SMMA.pine
+VWMA,VWMA 20,trend,Overlay,reference,pine/VWMA.pine
+ALMA,ALMA 21,trend,Overlay,reference,pine/ALMA.pine
+LSMA,LSMA 25,trend,Overlay,reference,pine/LSMA.pine
+MAX,MA Cross 10/30,trend,Overlay,approximation,pine/MAX.pine
+RIB,EMA Ribbon 8-55,trend,Overlay,approximation,pine/RIB.pine
+PIV,Pivot Points (daily),trend,Overlay,approximation,pine/PIV.pine
+ATRTS,ATR Trailing Stop 14/3 (coloured candles + fill),trend,Overlay,approximation,pine/ATRTS.pine
+ADST,Adaptive Supertrend,trend,Overlay,approximation,pine/ADST.pine
+DMI,DMI 14 (+DI/−DI/ADX),trend,Pane,reference,pine/DMI.pine
+UO,Ultimate Osc 7/14/28,mom,Pane,reference,pine/UO.pine
+CMO,CMO 14,mom,Pane,reference,pine/CMO.pine
+FISH,Fisher 9,mom,Pane,reference,pine/FISH.pine
+TSI,TSI 25/13/13,mom,Pane,reference,pine/TSI.pine
+TRIX,TRIX 15,mom,Pane,reference,pine/TRIX.pine
+DPO,DPO 20,mom,Pane,reference,pine/DPO.pine
+COPP,Coppock 14/11/10,mom,Pane,reference,pine/COPP.pine
+PCTB,%B 20/2,mom,Pane,reference,pine/PCTB.pine
+AO,Awesome Osc 5/34,mom,Pane,reference,pine/AO.pine
+MOM,Momentum 10,mom,Pane,reference,pine/MOM.pine
+BOP,Balance of Power 14,mom,Pane,reference,pine/BOP.pine
+KER,Kaufman ER 20,mom,Pane,reference,pine/KER.pine
+RVI,Relative Volatility Idx 10/14,mom,Pane,approximation,pine/RVI.pine
+RVGI,RVGI 10 (Relative Vigor),mom,Pane,approximation,pine/RVGI.pine
+RSIB,RSI 14 + MA + σ bands + trendlines,mom,Pane,approximation,pine/RSIB.pine
+CONF,Confluence Osc,sig,Pane,approximation,pine/CONF.pine
+TEC,Trend-Entry Composite,sig,Pane,approximation,pine/TEC.pine
+CHO,Chaikin Osc 3/10,vol,Pane,reference,pine/CHO.pine
+PVT,Price Volume Trend,vol,Pane,reference,pine/PVT.pine
+VOSC,Volume Osc 5/10,vol,Pane,reference,pine/VOSC.pine
+EFI,Elder Force 13,vol,Pane,reference,pine/EFI.pine
+RVOL,Relative Volume 20,vol,Pane,reference,pine/RVOL.pine
+VEX,Volume Exhaustion,sig,Pane,approximation,pine/VEX.pine
+HV,Historical Vol 20,vola,Pane,reference,pine/HV.pine
+BBW,BB Width 20/2,vola,Pane,reference,pine/BBW.pine
+SD,StdDev 20,vola,Pane,reference,pine/SD.pine
+CHOP,Choppiness 14,vola,Pane,reference,pine/CHOP.pine
+VTX,Vortex 14,trend,Pane,reference,pine/VTX.pine
+NR,NR7 / NR4 marker,sig,Overlay,reference,pine/NR.pine
+REG5,Regime 5-state + Sharp Reversal,sig,Overlay,approximation,pine/REG5.pine
+LVL,Liquidity Levels + Strength,smc,Overlay,approximation,pine/LVL.pine
+EQ,Equal Highs / Lows,smc,Overlay,approximation,pine/EQ.pine
+RNG,Range Detector,smc,Overlay,approximation,pine/RNG.pine
+PDA,Premium / Discount Arrays 50,smc,Overlay,approximation,pine/PDA.pine
+VOB,Volumetric Order Blocks,smc,Overlay,approximation,pine/VOB.pine
+VP,Volume Profile per period (VAH/POC/VAL + virgin POCs),smc,Overlay,approximation,pine/VP.pine
+VRVP,Visible Range Volume Profile (VRVP),vol,Overlay,approximation,pine/VRVP.pine
+FVG,Fair Value Gaps + Opening Gaps (CE mitigation) + iFVG,smc,Overlay,approximation,pine/FVG.pine
+MSB,Market Structure (BOS/CHoCH) + OB,smc,Overlay,approximation,pine/MSB.pine
+SQZB,Squeeze Breakout Box,smc,Overlay,approximation,pine/SQZB.pine
+TL,Auto Trendlines v2 (scored: touches×10 − crossings×15),smc,Overlay,approximation,pine/TL.pine
+WOLFE,Wedge / Wolfe Wave (beta),smc,Overlay,approximation,pine/WOLFE.pine
+VCP,VCP / Base Finder,smc,Overlay,approximation,pine/VCP.pine
+LIQ,"Liquidity Radar (sweep/expansion, score /6)",sig,Overlay,approximation,pine/LIQ.pine
+SDZ,Supply / Demand boxes (2-candle + impulse),smc,Overlay,approximation,pine/SDZ.pine
+SCORE,Setup Scorecard 0–6 + plan + stats,sig,Pane,approximation,pine/SCORE.pine
+LVLT,Level Power table (nearest S/R),smc,Overlay,approximation,pine/LVLT.pine
+LSPRO,LongShort MTF Stoch,sig,Pane,approximation,pine/LSPRO.pine
+OBRE,Order Block Retest Engine,smc,Overlay,approximation,pine/OBRE.pine
+STPSR,Swing S/R 100 + STP / STP PB (break & pullback),smc,Overlay,approximation,pine/STPSR.pine
+MAFILL,State-coloured MA 21 + price fill + double ribbon fill,trend,Overlay,approximation,pine/MAFILL.pine
+DIP,Dip Setup preset (Ichimoku + 2× Supertrend + pivots + EMA 50/200),trend,Overlay,approximation,pine/DIP.pine
+STRONG,Strong Buy / Sell labels + ⚡ momentum,sig,Overlay,approximation,pine/STRONG.pine
+PLAN,Auto plan labels: ENTRY / STOP / TARGET 1-3 + risk/reward boxes,sig,Overlay,approximation,pine/PLAN.pine
+PAT,Price-action patterns: Entry / SL / TP + strength (Lens engine),smc,Overlay,approximation,pine/PAT.pine
+SESSIONS,Session Suite · Asia / London / New York + TDO / PDO,smc,Overlay,approximation,pine/SESSIONS.pine
+MACRO,"ICT macro windows (NY 7:50–16:10, DST-aware)",smc,Overlay,approximation,pine/MACRO.pine
+MONDAY,Monday range + previous-week H/L (weekly AMD),smc,Overlay,approximation,pine/MONDAY.pine
+CVD,Cumulative Volume Delta (taker volume / proxy) + EMA 20,vol,Pane,approximation,pine/CVD.pine
+PACF,Price Action Color Forecast (Expo),sig,Pane,approximation,pine/PACF.pine

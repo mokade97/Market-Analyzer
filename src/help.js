@@ -33,7 +33,7 @@ ${L(['<b>🛡 چک ریسک قبل از ورود</b>: ۸ کنترل خودکار
 <p class="hint">ورودی‌ها به‌صورت خودکار ذخیره می‌شوند. از تب «تحلیل چارت»، «اسکرینر» و «ابزارها ← طرح معامله» می‌توان اعداد را مستقیم به این‌جا فرستاد.</p>
 <h3>🆕 v129 — کارت نیم‌کِلی</h3><p>اگر ≥۱۰ معاملهٔ بسته در ژورنال/لجر داشته باشید، زیر نتایج کارت «کِلی» می‌آید: کسر کِلی از توزیع R واقعی شما، نیم‌کِلی پیشنهادی و مقایسه با درصد ریسک فعلی (هشدار اگر بالاتر از نیم‌کِلی هستید). با نمونهٔ کم، عدد نویزی است — فقط به‌عنوان سقف نگاه کنید.</p>`;
 
-H.fa.chart=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: گزینهٔ «تحلیل چندتایم‌فریمی» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p><p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
+H.fa.chart=`<p class="hint">🆕 v159.7 — دکمهٔ <b>⚙</b> کنار «?» بالای این تب: گزینهٔ «تحلیل چندتایم‌فریمی» به داخل آن منتقل شد تا صفحه خلوت‌تر باشد (مثل تب هشدارها). شماره‌های TODO (#3xx) هم از عنوان‌ها حذف شدند.</p><p><button type="button" onclick="indGuide?indGuide.open():indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📘 راهنمای تصویری جامع اندیکاتورها (۱۰۵)</button> — برای هر اندیکاتور: توضیح، روش استفاده/خواندن، بررسی، اثر تحلیلی، نمونه و محدودیت‌ها. دکمهٔ مستقل «📘 راهنما» در نوار افقی بالای چارت بازش می‌کند؛ «?» کنار هر اندیکاتور، راهنمای کوتاه را می‌آورد.</p>
 
 ${S('🖼 تحلیل تصویر چارت با Gemini')}
 <p>یک اسکرین‌شات از چارت (TradingView، صرافی، هر جایی) بدهید تا تحلیل‌گر ارشد، تحلیل چندتایم‌فریمی عددی تحویل دهد.</p>
@@ -271,7 +271,7 @@ ${L(['<b>پنل تصمیم</b> (بالای کارت): تصمیم موتور، ا
 <p><b>🎬 بازپخش / 📊 بک‌تست</b> به تب «📊 بک‌تست» منتقل شده‌اند (راهنمای خودش را دارد). <b>🤖 ربات ۲۴ساعته</b> در تب «🤖 ربات» هستند.</p>
 <p><b>↗ باز کردن در TradingView</b>: چارت کامل tradingview.com با همین نماد/تایم‌فریم در تب جدید (Bar Replay و ترسیم‌های ذخیره‌شونده آن‌جاست).</p>`;
 
-H.fa.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 راهنمای کامل همهٔ اندیکاتورها (۸۰+)</button> — هر اندیکاتور: چیست، فرمول، و چطور خوانده می‌شود. در منوی ƒx چارت هم دکمهٔ ❓ و کنار هر اندیکاتور «?» هست.</p>
+H.fa.backtest=`<p><button type="button" onclick="indGuide?indGuide.open():indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📘 راهنمای تصویری اندیکاتورهای چارت (۱۰۵)</button> — فهرست مستقل در نوار افقی چارت، همراه با مثال، روش بررسی و محدودیت هر ابزار.</p>
 
 ${S('📊 تب بک‌تست — دو محیط')}
 <p>بالای صفحه یک سوئیچ دوتایی است: <b>📊 بک‌تست</b> (استودیوی بک‌تست روی تاریخچه) و <b>🎬 بازپخش</b> (کندل‌به‌کندل با آینده‌ی پنهان). آخرین انتخاب به خاطر سپرده می‌شود.</p>
@@ -387,7 +387,7 @@ ${L(['<b>🛡 Risk check before entry</b>: 8 automatic checks (risk vs. account,
 <p class="hint">Inputs are auto-saved. Chart analysis, Screener and Tools → Trade plan can push numbers straight into this tab.</p>
 <h3>🆕 v129 — half-Kelly card</h3><p>With ≥10 closed trades in journal/ledger a Kelly card appears under the results: Kelly fraction from your real R distribution, suggested half-Kelly, and a comparison with your current risk % (warning when above half-Kelly). Small samples are noisy — treat it as a ceiling.</p>`;
 
-H.en.chart=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: the "multi-timeframe analysis" toggle moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p><p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
+H.en.chart=`<p class="hint">🆕 v159.7 — <b>⚙</b> next to "?" at the top of this tab: the "multi-timeframe analysis" toggle moved inside it to keep the page clean (same pattern as the Alerts tab). TODO numbers (#3xx) were removed from titles.</p><p><button type="button" onclick="indGuide?indGuide.open():indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📘 Illustrated chart-indicator guide (105)</button> — each entry covers use, validation, analytical role, a worked example and limitations. Open it from the separate “📘 Guide” button in the chart toolbar; the “?” beside each indicator keeps its quick help.</p>
 
 ${S('🖼 Chart image analysis with Gemini')}
 <p>Give a screenshot of any chart (TradingView, exchange…) and get a numeric multi-timeframe analysis from the senior analyst.</p>
@@ -625,7 +625,7 @@ ${L(['<b>Decision panel</b> (top of the card): engine decision, score, regime an
 <p><b>🎬 Replay / 📊 Backtest</b> moved to the «📊 Backtest» tab (it has its own help). The <b>🤖 24h bot</b> live in the «🤖 Bot» tab.</p>
 <p><b>↗ Open in TradingView</b>: full tradingview.com chart with this symbol/timeframe in a new tab (Bar Replay and saved drawings live there).</p>`;
 
-H.en.backtest=`<p><button type="button" onclick="indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📚 Full indicator guide (80+)</button> — what each indicator is, its formula and how to read it. Also via ❓ in the chart ƒx menu and the “?” next to every indicator.</p>
+H.en.backtest=`<p><button type="button" onclick="indGuide?indGuide.open():indHelp&&indHelp.open()" style="background:#2962ff;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer">📘 Illustrated chart-indicator guide (105)</button> — a separate guide in the chart toolbar with use, validation, examples and caveats for each built-in indicator.</p>
 
 ${S('📊 Backtest tab — two environments')}
 <p>The segmented switch at the top selects <b>📊 Backtest</b> (historical studio) or <b>🎬 Replay</b> (bar-by-bar with the future hidden). The last choice is remembered.</p>
