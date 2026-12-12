@@ -1,0 +1,6 @@
+Market Analyzer v169 — guide-only update
+
+1. Extract this ZIP at the repository root.
+2. Replace docs/INDICATOR_GUIDE_FA.pdf and sw.js with the included files.
+3. Do not upload or replace bot/state.json. This patch contains only the guide PDF, its service-worker cache update, and package notes.
+The PDF is 223 pages (143 guide pages plus the original 80-page source appendix).
