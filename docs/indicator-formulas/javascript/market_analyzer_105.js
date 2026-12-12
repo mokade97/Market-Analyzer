@@ -1117,7 +1117,7 @@ export const FORMULAS = {
     "pane": "sub",
     "params": {},
     "calcKind": "registered-function",
-    "formulaJS": "k=>{const c=cl(k),m=smaA(c,20),sh=Math.floor(20/2)+1;return {d:c.map((v,i)=>i-sh<0||m[i-sh]==null?null:v-m[i-sh])};}",
+    "formulaJS": "k=>{const c=cl(k),m=smaA(c,20),sh=Math.floor(20/2)+1;return {d:c.map((_,i)=>i<sh||m[i]==null?null:c[i-sh]-m[i])};}",
     "pineFile": "pine/DPO.pine",
     "pineParity": "reference"
   },

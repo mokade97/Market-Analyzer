@@ -181,10 +181,16 @@ plot(k,"%K",color=color.blue)
 plot(d,"%D",color=color.orange)
 hline(80,"Upper",color=color.gray)
 hline(20,"Lower",color=color.gray)'''),
-'STOCHRSI': (False, 'reference', '''len=input.int(14,"RSI / Stoch length",minval=1)
-r=ta.rsi(close,len)
-k=ta.stoch(r,r,r,len)
-d=ta.sma(k,3)
+'STOCHRSI': (False, 'reference', '''rsiLen=input.int(14,"RSI length",minval=1)
+stochLen=input.int(14,"Stochastic length",minval=1)
+smoothK=input.int(3,"%K smoothing",minval=1)
+smoothD=input.int(3,"%D smoothing",minval=1)
+r=ta.rsi(close,rsiLen)
+rHigh=ta.highest(r,stochLen)
+rLow=ta.lowest(r,stochLen)
+rawK=bar_index<rsiLen+stochLen-1 or na(rHigh) or na(rLow)?na:rHigh==rLow?50.0:100*(r-rLow)/(rHigh-rLow)
+k=ta.sma(rawK,smoothK)
+d=ta.sma(k,smoothD)
 plot(k,"Stoch RSI %K",color=color.blue)
 plot(d,"Signal",color=color.orange)
 hline(80,"Upper",color=color.gray)
@@ -208,8 +214,9 @@ cmf=(ta.sma(mfv,len)*len)/math.max(ta.sma(volume,len)*len,1)
 plot(cmf,"Chaikin Money Flow",color=color.teal,linewidth=2)
 hline(0,"Zero",color=color.gray)'''),
 'AROON': (False, 'reference', '''len=input.int(25,"Length",minval=2)
-up=100*(len+ta.highestbars(high,len))/len
-down=100*(len+ta.lowestbars(low,len))/len
+// TradingView's built-in Aroon counts `len` intervals, i.e., len+1 bars.
+up=100*(len+ta.highestbars(high,len+1))/len
+down=100*(len+ta.lowestbars(low,len+1))/len
 plot(up,"Aroon Up",color=color.teal)
 plot(down,"Aroon Down",color=color.red)
 hline(50,"Midline",color=color.gray)'''),
@@ -223,7 +230,8 @@ basis=ta.sma(close,len)
 sd=ta.stdev(close,len)
 atr=ta.atr(len)
 sqzOn=basis!=0 and bbMult*sd<kcMult*atr
-mid=(math.avg(ta.highest(high,len),ta.lowest(low,len))/2+basis)/2
+rangeMid=math.avg(ta.highest(high,len),ta.lowest(low,len))
+mid=math.avg(rangeMid,basis)
 mom=ta.linreg(close-mid,len,0)
 plot(mom,"Squeeze momentum",style=plot.style_columns,color=mom>=0?color.teal:color.red)
 hline(0,"Zero",color=color.gray)
@@ -1051,7 +1059,7 @@ indicator("{safe_title}", shorttitle="{short}", overlay={str(overlay).lower()}, 
         'version': data.get('version'), 'generatedFrom': data.get('generatedFrom'),
         'count': len(js_records), 'indicators': js_records,
     }, ensure_ascii=False, indent=2), encoding='utf-8')
-    (OUT / 'README_FA.md').write_text('''# بستهٔ فرمول اندیکاتورها\n\nاین بسته برای **۱۰۵ اندیکاتور داخلی رجیستری LWChart** ساخته شده است.\n\n- `javascript/market_analyzer_105.js`: منبع دقیق توابع محاسبهٔ جاوااسکریپت و wrapper اجرای رجیستری اپ. فایل ESM است؛ آن را بعد از بارگذاری موتور اپ import کنید.\n- `FORMULAS.json`: کپی خوانا و قابل‌جست‌وجوی منبع هر فرمول و metadata کاتالوگ.\n- `pine/`: ۱۰۵ اسکریپت مستقل Pine Script v6؛ موارد تقریبی در خود فایل و شاخص مشخص‌اند.\n- `FORMULA_INDEX.csv`: نام، گروه، محل رسم و وضعیت هم‌ارزی Pine برای هر شناسه.\n\nاسکریپت‌های دلخواهی که کاربر در ادیتور JS/Pine می‌نویسد از پیش قابل استخراج نیستند. Session Volume Profile و Fixed Range Volume Profile ابزار/نوع چارت‌اند، نه عضو کاتالوگ ثابت ۱۰۵تایی؛ توضیح آن‌ها در README مربوط آمده است.\n''', encoding='utf-8')
+    (OUT / 'README_FA.md').write_text('''# بستهٔ فرمول اندیکاتورها\n\nاین بسته برای **۱۰۵ اندیکاتور داخلی رجیستری LWChart** ساخته شده است.\n\n- `javascript/market_analyzer_105.js`: منبع دقیق توابع محاسبهٔ جاوااسکریپت و wrapper اجرای رجیستری اپ. فایل ESM است؛ آن را بعد از بارگذاری موتور اپ import کنید.\n- `FORMULAS.json`: کپی خوانا و قابل‌جست‌وجوی منبع هر فرمول و metadata کاتالوگ.\n- `pine/`: ۱۰۵ اسکریپت مستقل Pine Script v6؛ موارد تقریبی در خود فایل و شاخص مشخص‌اند.\n- `FORMULA_INDEX.csv`: نام، گروه، محل رسم و وضعیت هم‌ارزی Pine برای هر شناسه.\n- `FORMULA_AUDIT_FA.md`: نتیجهٔ بازبینی انتقادی فرمول‌ها، اصلاح‌های تأییدشده و مواردی که عمداً تغییر نکرده‌اند.\n\nاسکریپت‌های دلخواهی که کاربر در ادیتور JS/Pine می‌نویسد از پیش قابل استخراج نیستند. Session Volume Profile و Fixed Range Volume Profile ابزار/نوع چارت‌اند، نه عضو کاتالوگ ثابت ۱۰۵تایی؛ توضیح آن‌ها در README مربوط آمده است.\n''', encoding='utf-8')
     with (OUT / 'FORMULA_INDEX.csv').open('w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
         w.writerow(['ID', 'Indicator', 'Group', 'Pine placement', 'Pine parity', 'Pine file'])

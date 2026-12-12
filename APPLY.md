@@ -24,7 +24,7 @@ npm test
 - **واچ‌لیست اندیکاتورها:** به‌صورت ردیف‌های عمودی و قابل‌کلیک نمایش داده می‌شود؛ حذف مورد نیز از هر ردیف ممکن است.
 - **Fixed Range Volume Profile:** ابزار ترسیم دو‌نقطه‌ای به گروه Volume اضافه شده است؛ نقطهٔ شروع و پایان محدوده را روی چارت انتخاب کنید. تنظیم ردیف‌ها، ناحیهٔ ارزش و عرض موجود است. محاسبه از OHLCV کندل‌ها برآورد می‌شود؛ دادهٔ tick/footprint نیست.
 - **PDF فارسی:** `docs/INDICATOR_GUIDE_FA.pdf` با Vazir 30.1.0 بازتولید شده است. فونت‌های Vazir Regular و Bold در خود PDF embed شده‌اند؛ PDF شامل ۱۱۶ صفحه و راهنمای ۱۰۵ اندیکاتور است. فایل فونت‌ها و مجوز OFL در `assets/` هستند.
-- **فرمول‌ها:** `docs/indicator-formulas/` شامل منبع JavaScript واقعیِ محاسبهٔ ۱۰۵ عضو رجیستری، wrapper اجرایی، فایل جست‌وجوی `FORMULAS.json`، فهرست CSV و ۱۰۵ اسکریپت مستقل Pine Script v6 است. ۴۲ مورد Pine با برچسب `approximation` مشخص شده‌اند: برای ابزارها/منطق اختصاصی اپ، خروجی تضمین‌شده یا هم‌ارز خط‌به‌خط نیستند. همهٔ ۱۰۵ فایل در PineTS با OHLCV مصنوعی smoke-test شده‌اند؛ این آزمون جای کامپایل رسمی TradingView را نمی‌گیرد.
+- **فرمول‌ها:** `docs/indicator-formulas/` شامل منبع JavaScript واقعیِ محاسبهٔ ۱۰۵ عضو رجیستری، wrapper اجرایی، فایل جست‌وجوی `FORMULAS.json`، فهرست CSV، گزارش `FORMULA_AUDIT_FA.md` و ۱۰۵ اسکریپت مستقل Pine Script v6 است. در بازبینی انتقادی، DPO در رجیستری اصلاح شد و پورت‌های Pine برای Aroon، SQZ و Stoch RSI هم‌تراز شدند. ۴۲ مورد Pine با برچسب `approximation` مشخص شده‌اند: برای ابزارها/منطق اختصاصی اپ، خروجی تضمین‌شده یا هم‌ارز خط‌به‌خط نیستند. همهٔ ۱۰۵ فایل در PineTS با OHLCV مصنوعی smoke-test شده‌اند؛ این آزمون جای کامپایل رسمی TradingView را نمی‌گیرد.
 
 ## دامنه و محدودیت فرمول‌ها
 
@@ -35,11 +35,11 @@ npm test
 
 ## نتیجهٔ اعتبارسنجی این نسخه
 
-- نسخهٔ برنامه: `v169`; سرویس‌ورکر پس از build: `fcalc-v169-cfd9fc21`.
+- نسخهٔ برنامه: `v169`; سرویس‌ورکر پس از build: `fcalc-v169-db735e44`.
 - `python3 build.py`: موفق.
-- `cd tests && npm test`: **443 passed / 0 failed**.
+- `cd tests && npm ci --ignore-scripts && npm test`: **447 passed / 0 failed**.
 - PDF: ۱۱۶ صفحه؛ فونت‌های تعبیه‌شده با نام‌های `Vazir-Regular` و `Vazir-Bold` تأیید شدند.
-- فرمول‌ها: ۱۰۵ رکورد JavaScript و ۱۰۵ فایل Pine؛ smoke-test هر ۱۰۵ Pine موفق بود.
+- فرمول‌ها: ۱۰۵ رکورد JavaScript و ۱۰۵ فایل Pine؛ smoke-test هر ۱۰۵ Pine موفق بود؛ ۱۰ فرمول مستقیم نیز در آزمون مصنوعی PineTS پس از warm-up با رجیستری bar-by-bar هم‌خوان شدند.
 
 ## رلهٔ تقویم اقتصادی
 

@@ -11,7 +11,7 @@
 - واچ‌لیست اندیکاتورها عمودی و ردیفی است.
 - ابزار ترسیم Fixed Range Volume Profile با انتخاب دو نقطه، تنظیم ردیف‌ها/ناحیهٔ ارزش/عرض و برآورد OHLCV اضافه شده است؛ دادهٔ tick/footprint نیست.
 - PDF راهنمای اندیکاتورها در `docs/INDICATOR_GUIDE_FA.pdf` با Vazir ساخته شده و Regular/Bold در PDF تعبیه شده‌اند.
-- `docs/indicator-formulas/` شامل سورس JavaScript کاتالوگ ۱۰۵تایی و ۱۰۵ اسکریپت Pine v6 است. اسکریپت‌های تقریبی صریحاً علامت‌گذاری شده‌اند؛ compile نهایی Pine را در Pine Editor بررسی کنید.
+- `docs/indicator-formulas/` شامل سورس JavaScript کاتالوگ ۱۰۵تایی و ۱۰۵ اسکریپت Pine v6 است. بازبینی فرمول‌ها محاسبهٔ فعال DPO را اصلاح کرد و اسکریپت‌های Pine برای Aroon، SQZ و Stoch RSI را هم‌تراز کرد؛ جزئیات و مواردی که عمداً تغییر نکرده‌اند در `FORMULA_AUDIT_FA.md` آمده است. اسکریپت‌های تقریبی صریحاً علامت‌گذاری شده‌اند؛ compile نهایی Pine را در Pine Editor بررسی کنید.
 
 برای بازسازی برنامه و بستهٔ فرمول‌ها از ریشهٔ پروژه `python3 build.py` اجرا کنید؛ برای بازسازی PDF نیز `python3 tools/build_indicator_guide.py`. آزمون کامل: `cd tests && npm ci && npm test`.
 
