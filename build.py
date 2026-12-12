@@ -3,15 +3,25 @@
 import re,pathlib,subprocess,sys
 root=pathlib.Path(__file__).parent
 html=(root/'src/index.template.html').read_text(encoding='utf-8')
-for f in ['screener.js','sympick.js','mscan.js','features.js','fundnews.js','econcalendar.js','sessions.js','quant.js','vpai.js','lens.js','lens2.js','policy.js','chartact.js','patstats.js','notes.js','notesync.js','notealert-policy.js','notealerts.js','lensui.js','agents.js','lwc.js','svp.js','lwchart.js','multichart.js','ind2.js','lspro.js','obre.js','ind3.js','ind4.js','indhelp.js','indguide.js','indeditor.js','indcfg.js','btchart.js','replay.js','backtest.js','strat2.js','chartbar.js','watcher.js','flow.js','botui.js','paper.js','journal2.js','pretrade.js','dca.js','cloud.js','help.js','learn_data1.js','learn_data2.js','learn_data3.js','learn_data4.js','learn_data5.js','learn_data6.js','learn_data7.js','learn_full1.js','learn_full2.js','learn_full3.js','learn_full4.js','learn_visuals.js','learn_visuals_more.js','learn_book.js','learn.js','learnchart.js','learnexam.js','review.js']:
+for f in ['screener.js','sympick.js','mscan.js','features.js','fundnews.js','econcalendar.js','sessions.js','quant.js','vpai.js','lens.js','lens2.js','policy.js','chartact.js','patstats.js','notes.js','notesync.js','notealert-policy.js','notealerts.js','lensui.js','agents.js','lwc.js','svp.js','lwchart.js','multichart.js','ind2.js','lspro.js','obre.js','ind3.js','ind4.js','indhelp.js','indguide.js','indguide_sources.js','indeditor.js','indcfg.js','btchart.js','replay.js','backtest.js','strat2.js','chartbar.js','watcher.js','flow.js','botui.js','paper.js','journal2.js','pretrade.js','dca.js','cloud.js','help.js','learn_data1.js','learn_data2.js','learn_data3.js','learn_data4.js','learn_data5.js','learn_data6.js','learn_data7.js','learn_full1.js','learn_full2.js','learn_full3.js','learn_full4.js','learn_visuals.js','learn_visuals_more.js','learn_book.js','learn.js','learnchart.js','learnexam.js','review.js']:
     js=(root/'src'/f).read_text(encoding='utf-8')
     html=html.replace(f'<script src="{f}"></script>',f'<script>/* ==== {f} ==== */\n'+js+'\n</script>')
 ver=re.search(r"fcalc-(v\d+)",(root/'sw.js').read_text(encoding='utf-8')).group(1)
 html=re.sub(r'(<small id="appVer"[^>]*>)v\d+(</small>)',lambda m:m.group(1)+ver+m.group(2),html)
 print('app version label ->',ver)
-# audit(Kimi) #9: the SW cache name always carries a hash of the bundle, so a forgotten manual bump can never serve a stale offline shell
+# Hash the complete precached shell, not only index.html. This makes a PDF,
+# font, icon, or runtime change invalidate the offline cache automatically.
 import hashlib
-swp=root/'sw.js';sw=swp.read_text(encoding='utf-8');h=hashlib.sha256(html.encode('utf-8')).hexdigest()[:8]
+swp=root/'sw.js';sw=swp.read_text(encoding='utf-8')
+shell_match=re.search(r"const SHELL = \[(.*?)\];",sw,re.S)
+if not shell_match: raise SystemExit('Service worker SHELL list is missing; cannot calculate a safe cache version.')
+shell_urls=re.findall(r"['\"]([^'\"]+)['\"]",shell_match.group(1))
+digest=hashlib.sha256()
+for url in shell_urls:
+    rel=(url[2:] if url.startswith('./') else url) or 'index.html'
+    payload=html.encode('utf-8') if rel=='index.html' else (root/rel).read_bytes()
+    digest.update(url.encode('utf-8'));digest.update(b'\0');digest.update(payload);digest.update(b'\0')
+h=digest.hexdigest()[:8]
 base=re.search(r"fcalc-(v\d+[a-z]?)",sw).group(1)
 sw2=re.sub(r"const CACHE = 'fcalc-[^']+'",f"const CACHE = 'fcalc-{base}-{h}'",sw)
 if sw2!=sw: swp.write_text(sw2,encoding='utf-8');print('sw cache ->',f'fcalc-{base}-{h}')

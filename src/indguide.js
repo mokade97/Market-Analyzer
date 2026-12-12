@@ -97,6 +97,7 @@ const EXAMPLES={
 }
 ;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sourceIndex=()=>window.INDICATOR_GUIDE_SOURCE_INDEX||null;
 const langNow=()=>((typeof lang!=='undefined'&&lang)||localStorage.getItem('fc_lang')||'fa')==='fa'?'fa':'en';
 function contentFor(id,language='fa'){
  const IND=(window.LWChart&&window.LWChart.IND)||{},HELP=(window.indHelp&&window.indHelp.data)||{},d=IND[id];if(!d)return null;
@@ -147,22 +148,183 @@ function svgFor(item,fa){
  const cap=fa?'شماتیک · '+item.name:'SCHEMATIC · '+item.label;
  s+=`<text x="${W-R}" y="13" text-anchor="end" fill="#cbd5e1" font-size="10" font-family="sans-serif">${esc(cap)}</text></svg>`;return s;
 }
+const MATCH_LABELS={
+ 'native-equivalent':{fa:'هم‌ارز مستقیم با شناسهٔ اپ',en:'Direct native match'},
+ 'split-equivalent':{fa:'یک مدخل منبع برای چند شناسهٔ اپ',en:'One source entry split across app IDs'},
+ 'same-family-variant':{fa:'هم‌خانواده / واریانت؛ نه لزوماً هم‌فرمول',en:'Same family / variant; not necessarily the same formula'},
+ 'family-variants':{fa:'نام عام برای چند پیاده‌سازی',en:'Family label for multiple implementations'},
+ 'related-context':{fa:'مرتبط، نه معادل',en:'Related, not equivalent'},
+ 'not-in-catalog':{fa:'در کاتالوگ اپ نیست',en:'Not in the app catalogue'},
+ 'drawing-tool':{fa:'ابزار ترسیم، نه اندیکاتور',en:'Drawing tool, not an indicator'},
+ 'supported-chart-style':{fa:'نوع چارت پشتیبانی‌شده',en:'Supported chart style'},
+ 'unsupported-chart-style':{fa:'نوع چارت پشتیبانی‌نشده',en:'Unsupported chart style'},
+ 'drawing-tool-and-related':{fa:'ابزار ترسیم / ابزار مرتبط؛ نه تطبیق یک‌به‌یک',en:'Drawing tool / related tool; not a one-to-one match'}
+};
+const SOURCE_LABELS={classic:{fa:'راهنمای کلاسیک ۸۰صفحه‌ای',en:'80-page classic guide'},technical:{fa:'راهنمای فنی ۲۹صفحه‌ای',en:'29-page technical guide'},claude:{fa:'راهنمای نموداری ۱۰۵پنلی',en:'105-panel chart guide'},market:{fa:'راهنمای قبلی Market Analyzer',en:'Earlier Market Analyzer guide'}};
+const TECH_STRATEGY_EN={'انفجار نوسان':'Volatility expansion','کف چرخه':'Cycle bottom','پولبک روند':'Trend pullback','بلندمدت':'Long-term','روندگیری تریلینگ':'Trailing trend-following','تخفیف در روند':'Trend pullback / discount','موج تمیز':'Clean-wave setup','بازگشت رنج':'Range reversion','کوانت‌لایت':'Quant-lite','سیستم الدر':'Elder system'};
+function matchLabel(type,fa){const row=MATCH_LABELS[type];return row?row[fa?'fa':'en']:(type||'');}
+function sourceLabel(id,fa){const row=SOURCE_LABELS[id];return row?row[fa?'fa':'en']:(id||'');}
+function pageRanges(pages){if(!Array.isArray(pages)||!pages.length)return [];return Array.isArray(pages[0])?pages:[pages];}
+function pageText(pages){return pageRanges(pages).filter(p=>p&&p.length).map(p=>{const a=p[0],b=p[p.length-1];return a===b?String(a):`${a}–${b}`;}).join(', ');}
+function finalClassicLink(source,fa){
+ const idx=sourceIndex(),pdf=idx&&idx.pdf;if(!pdf||source?.sourceId!=='classic')return '';
+ const pages=pageRanges(source.pages);if(!pages.length||!pages[0]?.length)return '';
+ const page=Number(pages[0][0]);if(!Number.isFinite(page))return '';
+ const finalPage=Number(pdf.sourceAppendixFirstPdfPage)+page-1;
+ return `<a class="ig-source-link" href="${esc(pdf.file)}#page=${finalPage}">${fa?`اصل منبع، ص. ${page} (PDF نهایی، صفحهٔ ${finalPage})`:`Open source p. ${page} (final PDF page ${finalPage})`}</a>`;
+}
+function sourceBlock(item,fa){
+ const idx=sourceIndex(),entry=idx&&idx.native&&idx.native[item.id];if(!entry)return '';
+ const chart=entry.chart||{},claude=entry.claude||{},fields=claude.fields||{},refs=entry.sources||[];
+ const sourceRows=refs.map(source=>{
+  const pages=pageText(source.pages),variant=source.variant&&source.variant>1?(fa?` · نسخهٔ ${source.variant}`:` · variant ${source.variant}`):'';
+  const name=source.sourceAlias||source.sourceTitle||source.sourceId||'';
+  const note=source.crosswalkNote?`<p class="ig-map-note">${esc(source.crosswalkNote)}</p>`:'';
+  const link=finalClassicLink(source,fa);
+  return `<div class="ig-source-row"><div><b>${esc(sourceLabel(source.sourceId,fa))}</b>${source.number!=null?` · ${fa?'مدخل':'entry'} ${esc(source.number)}`:''}${variant}${pages?` · ${fa?'صفحه':'p.'} ${esc(pages)}`:''}</div><div class="ig-source-alias" dir="rtl">${esc(name)}${source.matchType?` <span class="ig-tag">${esc(matchLabel(source.matchType,fa))}</span>`:''}</div>${note}${link}</div>`;
+ }).join('');
+ const fieldLabels={reading:fa?'خوانش در منبع':'Source reading',signal:fa?'شرط / سیگنال در منبع':'Source condition / signal',combo:fa?'ترکیب پیشنهادی منبع':'Source-suggested combination',caution:fa?'احتیاط منبع':'Source caution'};
+ const fieldHtml=Object.keys(fieldLabels).filter(key=>fields[key]).map(key=>`<div class="ig-source-note" dir="rtl"><b>${fieldLabels[key]}</b><p>${esc(fields[key])}</p>${key==='combo'?`<small>${fa?'این پیشنهاد آموزشی در منابع است؛ نتیجهٔ بک‌تست این اپ نیست.':'An educational source suggestion, not an app backtest result.'}</small>`:''}</div>`).join('');
+ const related=(idx.referenceOnly||[]).filter(ref=>(ref.relatedNativeIds||[]).includes(item.id));
+ const relatedHtml=related.length?`<div class="ig-related"><b>${fa?'ارجاع‌های مرتبط ولی غیرهم‌ارز:':'Related references — not equivalents:'}</b> ${related.map(ref=>`${esc(ref.name)} (${esc(ref.id)})`).join(' · ')}</div>`:'';
+ const chartMeta=chart.page&&chart.panel?`<div class="ig-source-row"><b>${fa?'پنل نمودار منبع':'Source chart panel'}:</b> ${esc(chart.sourceFile||'')} · ${fa?'صفحه':'p.'} ${esc(chart.page)} · ${fa?'پنل':'panel'} ${esc(chart.panel)} · ${fa?'شناسهٔ اپ':'app ID'} ${esc(item.id)}</div>`:'';
+ const aliasText=(entry.aliases||[]).filter(Boolean).join(' · ');
+ const disclaimer=fa?'یادداشت‌های کوتاه زیر از منابع PDF آمده‌اند؛ «مرتبط» و «هم‌خانواده» را معادل فرمول ندان و ترکیب پیشنهادی را نتیجهٔ آزمون‌شده تلقی نکن.':'Short notes below come from the source PDFs; “related” and “same family” do not mean formula-equivalent, and suggested combinations are not tested results.';
+ const pdfLink=idx.pdf?`<a class="ig-source-link" href="${esc(idx.pdf.file)}" download="INDICATOR_GUIDE_FA.pdf">${fa?'دریافت PDF تأییدشده':'Download approved PDF'}</a>`:'';
+ return `<details class="ig-source-details"><summary>📑 ${fa?'تطبیق و یادداشت‌های منابع PDF':'PDF mapping and source notes'}</summary><div class="ig-source-content"><p class="ig-source-disclaimer">${disclaimer}</p>${aliasText?`<div class="ig-source-row"><b>${fa?'نام‌ها/شناسه‌های مبدأ':'Source names / IDs'}:</b> <span dir="rtl">${esc(aliasText)}</span></div>`:''}${chartMeta}${sourceRows||`<p>${fa?'برای این شناسه ارجاع جداگانه‌ای در لایهٔ منابع ثبت نشده است.':'No separate source entry is recorded for this ID.'}</p>`}${fieldHtml?`<div class="ig-source-fields"><h4>${fa?'یادداشت‌های کوتاه منبع نموداری':'Short notes from the chart-guide source'}</h4>${fieldHtml}</div>`:''}${relatedHtml}${pdfLink}</div></details>`;
+}
+function mapTarget(row,fa){
+ const ids=row.mappingKind==='native'&&row.targetId?[row.targetId]:(row.nativeIds||[]);
+ if(row.mappingKind==='native')return `${fa?'شناسهٔ اپ':'App ID'}: ${row.targetId||'—'}`;
+ if(row.mappingKind==='split')return `${fa?'شناسه‌های اپ':'App IDs'}: ${(row.nativeIds||[]).join(', ')||'—'}`;
+ return `${fa?'ارجاع منبع':'Source reference'}: ${row.targetId||'—'}${ids.length?` · ${fa?'ابزارهای نزدیک، نه معادل':'Nearby tools, not equivalents'}: ${ids.join(', ')}`:''}`;
+}
+function rowGuideButtons(ids,fa,related=false){
+ const IND=(window.LWChart&&window.LWChart.IND)||{};const valid=(ids||[]).filter(id=>IND[id]);
+ if(!valid.length)return '';
+ return `<div class="ig-map-links">${valid.map(id=>`<button type="button" class="ig-map-link" data-open-guide="${esc(id)}">${fa?(related?'راهنمای مرتبط':'بازکردن راهنمای'):(related?'Related guide':'Open guide')} ${esc(id)}</button>`).join('')}</div>`;
+}
+function sourcePagesLine(row,fa){
+ const parts=[];const cp=pageText(row.classicPages),tp=pageText(row.technicalPages);
+ if(cp)parts.push(`${fa?'راهنمای کلاسیک':'Classic guide'}: ${cp}`);
+ if(tp)parts.push(`${fa?'راهنمای فنی':'Technical guide'}: ${tp}`);
+ return parts.join(' · ');
+}
+function renderCrosswalk(idx,query,fa){
+ const rows=idx&&idx.crosswalk||[];const q=query.toLowerCase();
+ const matches=rows.filter(row=>!q||[row.sourceNumber,row.sourceAlias,row.targetId,(row.nativeIds||[]).join(' '),row.mappingKind,row.matchType,row.crosswalkNote].join(' ').toLowerCase().includes(q));
+ const order=['native-equivalent','split-equivalent','same-family-variant','family-variants','related-context','not-in-catalog','drawing-tool','supported-chart-style','unsupported-chart-style','drawing-tool-and-related'];
+ const grouped={};matches.forEach(row=>(grouped[row.matchType]=grouped[row.matchType]||[]).push(row));
+ let html=`<div class="ig-intro"><b>${fa?'تطبیق ۱۰۵ شمارهٔ منبع':'105 source-number crosswalk'}</b><p>${fa?'شماره‌های PDF قدیمی بر اساس شناسهٔ اپ و نوع تطبیق فهرست شده‌اند. «مرتبط» یا «هم‌خانواده» به معنی برابری فرمول نیست.':'Legacy PDF entries are mapped by app ID and match type. “Related” or “same family” does not mean formula-equivalent.'}</p></div>`;
+ for(const type of order){const list=grouped[type];if(!list?.length)continue;html+=`<h3>${esc(matchLabel(type,fa))} · ${list.length}</h3>`+list.map(row=>{
+  const pages=sourcePagesLine(row,fa),ids=row.mappingKind==='native'&&row.targetId?[row.targetId]:(row.nativeIds||[]);
+  const note=row.crosswalkNote?`<p class="ig-map-note">${esc(row.crosswalkNote)}</p>`:'';
+  return `<article class="ig-map-row"><div class="ig-map-title"><b>${String(row.sourceNumber).padStart(3,'0')} · <span dir="rtl">${esc(row.sourceAlias)}</span></b><span class="ig-tag">${esc(matchLabel(row.matchType,fa))}</span></div><p>${esc(mapTarget(row,fa))}${pages?` · ${esc(pages)}`:''}</p>${note}${rowGuideButtons(ids,fa,row.mappingKind!=='native')}</article>`;
+ }).join('');}
+ return {html,count:matches.length,total:rows.length};
+}
+function appSupportText(support,fa){
+ if(!support)return '';
+ const parts=[];
+ if(support.chartStyle)parts.push(`${fa?'نوع چارت پشتیبانی‌شده':'Supported chart style'}: ${support.chartStyle}`);
+ if(Array.isArray(support.appDrawingTools)&&support.appDrawingTools.length)parts.push(`${fa?'ابزارهای رسم اپ':'App drawing tools'}: ${support.appDrawingTools.join(', ')}`);
+ return parts.join(' · ');
+}
+function renderReferences(idx,query,fa){
+ const refs=idx&&idx.referenceOnly||[],q=query.toLowerCase();
+ const matches=refs.filter(ref=>!q||[ref.id,ref.name,ref.category,ref.matchType,(ref.relatedNativeIds||[]).join(' '),ref.crosswalkNote,JSON.stringify(ref.appSupport||{}),...(ref.sources||[]).map(x=>`${x.sourceAlias||''} ${x.sourceId||''} ${x.number||''} ${pageText(x.pages)}`)].join(' ').toLowerCase().includes(q));
+ let html=`<div class="ig-intro"><b>${fa?'ارجاع‌های مرجع خارج از کاتالوگ':'References outside the catalogue'}</b><p>${fa?'این ۵۴ مورد در منابع دیده می‌شوند اما شناسهٔ مستقل هم‌ارز ندارند؛ هر مورد مرتبط در اپ صرفاً ابزار نزدیک است، مگر آن‌که وضعیت تطبیق صریحاً چیز دیگری بگوید.':'These 54 entries appear in the sources but do not all have an equivalent standalone app ID. Any related app tool is only a nearby reference unless the match label explicitly says otherwise.'}</p></div>`;
+ html+=matches.map(ref=>{
+  const details=(ref.sources||[]).map(source=>{
+   const pg=pageText(source.pages),link=finalClassicLink(source,fa);
+   return `<div class="ig-source-row"><b>${esc(sourceLabel(source.sourceId,fa))}</b>${source.number!=null?` · ${fa?'مدخل':'entry'} ${esc(source.number)}`:''}${pg?` · ${fa?'صفحه':'p.'} ${esc(pg)}`:''}${source.sourceAlias?`<div class="ig-source-alias" dir="rtl">${esc(source.sourceAlias)}</div>`:''}${link}</div>`;
+  }).join('');
+  const note=ref.crosswalkNote?`<p class="ig-map-note">${esc(ref.crosswalkNote)}</p>`:`<p class="ig-map-note">${fa?'در کاتالوگ فعلی، معادل بومیِ یک‌به‌یک ثبت نشده است.':'No one-to-one native equivalent is recorded in the current catalogue.'}</p>`;
+  const support=appSupportText(ref.appSupport,fa);
+  const related=rowGuideButtons(ref.relatedNativeIds||[],fa,true);
+  return `<article class="ig-map-row"><div class="ig-map-title"><b>${esc(ref.name)}</b><span class="ig-tag">${esc(ref.id)}</span><span class="ig-tag">${esc(matchLabel(ref.matchType,fa))}</span></div><p>${fa?'دسته':'Category'}: ${esc(ref.category||'—')}${(ref.relatedNativeIds||[]).length?` · ${fa?'شناسه‌های نزدیک، نه معادل':'Nearby IDs, not equivalents'}: ${esc(ref.relatedNativeIds.join(', '))}`:''}${support?` · ${esc(support)}`:''}</p>${note}${details}${related}</article>`;
+ }).join('');
+ return {html,count:matches.length,total:refs.length};
+}
+function renderMethodology(idx,query,fa){
+ const m=idx&&idx.methodology||{},q=query.toLowerCase(),crosswalk=idx&&idx.crosswalk||[],byNumber=new Map(crosswalk.map(row=>[row.sourceNumber,row]));let count=0,html='';
+ const matches=(text)=>!q||String(text||'').toLowerCase().includes(q);
+ const details=(title,body,n)=>{if(!body)return '';count+=n;return `<details class="ig-method-block"><summary>${esc(title)} · ${n}</summary>${body}</details>`;};
+ const notes=(m.notes||[]).filter(row=>matches(`${row.fa} ${row.en}`));
+ html+=details(fa?'اصول راهنمای PDF':'PDF guide principles',notes.length?`<ul>${notes.map(row=>`<li>${esc(row[fa?'fa':'en'])}</li>`).join('')}</ul>`:'',notes.length);
+ const familyRows=(m.families||[]).map(family=>{
+  const sourceEntries=(family.numbers||[]).map(number=>{const row=byNumber.get(number);return row?`${number}. ${row.sourceAlias} → ${mapTarget(row,fa)}`:`${number}`;});
+  const hay=`${family.fa} ${family.en} ${sourceEntries.join(' ')}`;
+  return matches(hay)?{family,sourceEntries}:null;
+ }).filter(Boolean);
+ html+=details(fa?'خانواده‌ها و هم‌پوشانی':'Indicator families and overlap',familyRows.map(({family,sourceEntries})=>`<div class="ig-method-row"><b>${esc(family[fa?'fa':'en'])}</b><ul>${sourceEntries.map(item=>`<li dir="rtl">${esc(item)}</li>`).join('')}</ul></div>`).join(''),familyRows.length);
+ const technical=(m.technicalPackages||[]).filter(row=>matches(`${row.strategy} ${TECH_STRATEGY_EN[row.strategy]||''} ${row.combination} ${row.page}`));
+ html+=details(fa?'ترکیب‌های راهنمای فنی':'Technical-guide combinations',technical.map(row=>`<li><b>${esc(fa?row.strategy:(TECH_STRATEGY_EN[row.strategy]||row.strategy))}</b> · ${fa?'صفحهٔ منبع':'source p.'} ${esc(row.page)} — ${esc(row.combination)}</li>`).join(''),technical.length);
+ const classic=(m.classicPackages||[]).filter(row=>matches(`${row.fa} ${row.en} ${row.itemsFa} ${row.itemsEn}`));
+ html+=details(fa?'پکیج‌های پیشنهادی راهنمای کلاسیک و Claude':'Suggested classic-guide / chart-guide packages',classic.map(row=>`<li><b>${esc(row[fa?'fa':'en'])}</b>: ${esc(row[fa?'itemsFa':'itemsEn'])}</li>`).join(''),classic.length);
+ const matrix=(m.setupMatrix||[]).filter(row=>matches(`${row.fa} ${row.en} ${row.faText} ${row.enText}`));
+ html+=details(fa?'ماتریس نقش اندیکاتورها در ستاپ‌ها':'Indicator-role matrix for setups',matrix.map(row=>`<li><b>${esc(row[fa?'fa':'en'])}</b> — ${esc(row[fa?'faText':'enText'])}</li>`).join(''),matrix.length);
+ const checklist=(m.checklist||[]).filter(row=>matches(`${row.fa} ${row.en}`));
+ html+=details(fa?'چک‌لیست پیش از معامله':'Pre-trade checklist',checklist.map(row=>`<li>${esc(row[fa?'fa':'en'])}</li>`).join(''),checklist.length);
+ const dpoText=fa?'PDF قدیمی Market Analyzer در مقایسهٔ متنی با راهنمای ساخته‌شده از سورس فعلی، در صفحهٔ ۶۰ (DPO) تفاوت دارد. این راهنما رفتار کاتالوگ/سورس فعلی اپ را ملاک می‌گیرد؛ تعریف PDF قدیمی را جای محاسبهٔ اپ نگذار.':'The earlier Market Analyzer PDF differs from the guide built from the current source on page 60 (DPO). The current app catalogue/source remains authoritative for app behaviour; do not substitute the older PDF wording for the app calculation.';
+ if(matches(`${dpoText} ${m.dpoSourceNote||''}`))html+=details(fa?'یادداشت نسخهٔ DPO':'DPO version note',`<p>${esc(fa?dpoText:m.dpoSourceNote||dpoText)}</p>`,1);
+ const sourceRows=(idx&&idx.sources||[]).filter(row=>matches(`${row.id} ${row.file} ${row.pages} ${row.role||''}`));
+ html+=details(fa?'فایل‌های منبع بررسی‌شده':'Reviewed source files',sourceRows.map(row=>`<li><b>${esc(sourceLabel(row.id,fa))}</b> · <span dir="rtl">${esc(row.file)}</span> · ${esc(row.pages)} ${fa?'صفحه':'pages'}</li>`).join(''),sourceRows.length);
+ const pdf=idx&&idx.pdf||{},sum=idx&&idx.summary||{},types=Object.entries(sum.matchCounts||{}).map(([type,n])=>`${matchLabel(type,fa)}: ${n}`);
+ const intro=`<div class="ig-intro"><b>${fa?'مبنای راهنمای داخل برنامه':'In-app guide reference'}</b><p>${fa?`PDF تأییدشده: ${pdf.pageCount||223} صفحه؛ ${pdf.guidePages||143} صفحهٔ راهنما + ${pdf.appendixPages||80} صفحهٔ منبع کلاسیک. ${sum.indicatorCount||105} شناسهٔ داخلی، ${sum.crosswalkCount||105} ردیف تطبیق و ${sum.referenceOnlyCount||54} ارجاع خارج از کاتالوگ.`:`Approved PDF: ${pdf.pageCount||223} pages; ${pdf.guidePages||143} guide pages + ${pdf.appendixPages||80} classic-source pages. ${sum.indicatorCount||105} native IDs, ${sum.crosswalkCount||105} crosswalk rows and ${sum.referenceOnlyCount||54} references outside the catalogue.`}</p><p>${esc(types.join(' · '))}</p></div>`;
+ const total=(m.notes||[]).length+(m.families||[]).length+(m.technicalPackages||[]).length+(m.classicPackages||[]).length+(m.setupMatrix||[]).length+(m.checklist||[]).length+1+(idx?.sources||[]).length;
+ return {html:intro+html,count,total};
+}
 let ov=null,oldOverflow='';
-function ensure(){if(ov)return;const css=document.createElement('style');css.textContent=`#igOv{position:fixed;inset:0;z-index:100020;background:rgba(2,6,23,.74);display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}#igOv.on{display:flex}#igModal{width:min(1180px,100%);height:min(94vh,900px);display:grid;grid-template-rows:auto auto 1fr;background:var(--card,#111a2c);color:var(--txt,#e2e8f0);border:1px solid var(--border,#334155);border-radius:16px;overflow:hidden;box-shadow:0 22px 70px rgba(0,0,0,.48);font:13px system-ui,sans-serif}#igHead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#334155)}#igHead h2{font-size:16px;margin:0;flex:1}#igX,#igOpenAll,#igCloseAll{background:transparent;color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:6px 9px;cursor:pointer}#igTools{display:flex;gap:7px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border,#334155);flex-wrap:wrap}#igSearch{flex:1;min-width:180px;background:var(--card2,#0b1220);color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:8px;font:inherit}#igGroup{max-width:230px;background:var(--card2,#0b1220);color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:8px;font:inherit}#igCount{font-size:11px;opacity:.7}#igBody{overflow:auto;padding:10px 14px 22px}#igBody h3{font-size:12px;margin:16px 0 6px;padding:4px 8px;border-inline-start:3px solid #3b82f6;opacity:.84}.ig-item{border:1px solid var(--border,#334155);border-radius:11px;margin:7px 0;overflow:hidden;background:rgba(148,163,184,.025)}.ig-item[open]{border-color:rgba(59,130,246,.65)}.ig-item summary{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;list-style:none}.ig-item summary::-webkit-details-marker{display:none}.ig-name{font-weight:700}.ig-en{font-size:11px;opacity:.58;direction:ltr;margin-inline-start:auto}.ig-tag{font-size:10px;border:1px solid currentColor;border-radius:6px;padding:1px 5px;opacity:.65}.ig-content{padding:0 12px 12px;line-height:1.65}.ig-figure{display:block;width:min(100%,560px);height:auto;margin:6px auto 2px}.ig-caption{text-align:center;font-size:10px;opacity:.68;margin:0 0 10px}.ig-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ig-section{border:1px solid rgba(148,163,184,.22);border-radius:9px;padding:8px 10px;min-width:0}.ig-section h4{font-size:12px;margin:0 0 4px;color:#93c5fd}.ig-section p,.ig-section ul{margin:3px 0}.ig-section ul{padding-inline-start:20px}.ig-section li{margin:2px 0}.ig-params{font-size:11px;opacity:.76}.ig-impact{background:rgba(16,185,129,.06)}.ig-warn{border-color:rgba(245,158,11,.35)}.ig-pdf{font-size:11px;opacity:.72;margin-inline-start:auto}#igEmpty{text-align:center;padding:25px;opacity:.6}@media(max-width:650px){#igOv{padding:0}#igModal{height:100vh;border-radius:0}#igGroup{max-width:100%;flex:1}.ig-grid{grid-template-columns:1fr}.ig-en{display:none}#igBody{padding:8px}}`;document.head.appendChild(css);
- ov=document.createElement('div');ov.id='igOv';ov.innerHTML='<div id="igModal" dir="rtl"><div id="igHead"><h2 id="igTitle"></h2><a class="ig-pdf" href="docs/INDICATOR_GUIDE_FA.pdf" download="INDICATOR_GUIDE_FA.pdf">⬇ PDF</a><button id="igX" type="button">✕</button></div><div id="igTools"><input id="igSearch" type="search"><select id="igGroup"></select><button id="igOpenAll" type="button"></button><button id="igCloseAll" type="button"></button><span id="igCount"></span></div><div id="igBody"></div></div>';document.body.appendChild(ov);
+function ensure(){if(ov)return;const css=document.createElement('style');css.textContent=`#igOv{position:fixed;inset:0;z-index:100020;background:rgba(2,6,23,.74);display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}#igOv.on{display:flex}#igModal{width:min(1180px,100%);height:min(94vh,900px);display:grid;grid-template-rows:auto auto 1fr;background:var(--card,#111a2c);color:var(--txt,#e2e8f0);border:1px solid var(--border,#334155);border-radius:16px;overflow:hidden;box-shadow:0 22px 70px rgba(0,0,0,.48);font:13px system-ui,sans-serif}#igHead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#334155)}#igHead h2{font-size:16px;margin:0;flex:1}#igX,#igOpenAll,#igCloseAll{background:transparent;color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:6px 9px;cursor:pointer}#igTools{display:flex;gap:7px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border,#334155);flex-wrap:wrap}#igSearch{flex:1;min-width:180px;background:var(--card2,#0b1220);color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:8px;font:inherit}#igView,#igGroup{max-width:260px;background:var(--card2,#0b1220);color:inherit;border:1px solid var(--border,#334155);border-radius:8px;padding:8px;font:inherit}#igCount{font-size:11px;opacity:.7}#igBody{overflow:auto;padding:10px 14px 22px}#igBody h3{font-size:12px;margin:16px 0 6px;padding:4px 8px;border-inline-start:3px solid #3b82f6;opacity:.84}.ig-item{border:1px solid var(--border,#334155);border-radius:11px;margin:7px 0;overflow:hidden;background:rgba(148,163,184,.025)}.ig-item[open]{border-color:rgba(59,130,246,.65)}.ig-item summary{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;list-style:none}.ig-item summary::-webkit-details-marker{display:none}.ig-name{font-weight:700}.ig-en{font-size:11px;opacity:.58;direction:ltr;margin-inline-start:auto}.ig-tag{font-size:10px;border:1px solid currentColor;border-radius:6px;padding:1px 5px;opacity:.74}.ig-content{padding:0 12px 12px;line-height:1.65}.ig-figure{display:block;width:min(100%,560px);height:auto;margin:6px auto 2px}.ig-caption{text-align:center;font-size:10px;opacity:.68;margin:0 0 10px}.ig-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ig-section{border:1px solid rgba(148,163,184,.22);border-radius:9px;padding:8px 10px;min-width:0}.ig-section h4{font-size:12px;margin:0 0 4px;color:#93c5fd}.ig-section p,.ig-section ul{margin:3px 0}.ig-section ul{padding-inline-start:20px}.ig-section li{margin:2px 0}.ig-params{font-size:11px;opacity:.76}.ig-impact{background:rgba(16,185,129,.06)}.ig-warn{border-color:rgba(245,158,11,.35)}.ig-pdf{font-size:11px;opacity:.72;margin-inline-start:auto;color:inherit;text-decoration:none}#igEmpty{text-align:center;padding:25px;opacity:.6}.ig-intro{border:1px solid rgba(59,130,246,.35);background:rgba(59,130,246,.06);border-radius:10px;padding:10px 12px;margin:2px 0 12px;line-height:1.65}.ig-intro p{margin:4px 0}.ig-source-details,.ig-method-block{border:1px solid rgba(148,163,184,.28);border-radius:9px;margin:10px 0;padding:8px 10px}.ig-source-details>summary,.ig-method-block>summary{font-weight:700;cursor:pointer}.ig-source-content{line-height:1.7}.ig-source-disclaimer{font-size:11px;opacity:.8}.ig-source-row{border-top:1px solid rgba(148,163,184,.16);padding:7px 0}.ig-source-alias{margin-top:3px;opacity:.85}.ig-map-note{font-size:11px;opacity:.84;margin:5px 0}.ig-source-link,.ig-map-link{display:inline-block;margin:4px 5px 3px 0;padding:4px 7px;border:1px solid rgba(59,130,246,.5);border-radius:7px;color:inherit;background:rgba(59,130,246,.08);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}.ig-source-fields{margin-top:8px}.ig-source-fields h4{font-size:12px;margin:8px 0;color:#93c5fd}.ig-source-note{border-inline-start:2px solid #64748b;padding:5px 8px;margin:6px 0;background:rgba(148,163,184,.04)}.ig-source-note p{margin:3px 0}.ig-source-note small{opacity:.75}.ig-related{border-top:1px solid rgba(148,163,184,.16);padding-top:8px;margin-top:8px}.ig-map-row{border:1px solid rgba(148,163,184,.22);border-radius:9px;padding:9px 11px;margin:7px 0;line-height:1.65}.ig-map-row>p{margin:4px 0}.ig-map-title{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.ig-map-title b{flex:1}.ig-map-links{display:flex;flex-wrap:wrap;gap:4px}.ig-method-row{border:1px solid rgba(148,163,184,.18);border-radius:8px;padding:7px 9px;margin:6px 0}.ig-method-row ul{margin:4px 0;padding-inline-start:20px}.ig-method-block li{margin:4px 0}.ig-method-block>ul{padding-inline-start:22px}.ig-method-block>p{line-height:1.65}@media(max-width:650px){#igOv{padding:0}#igModal{height:100vh;border-radius:0}#igGroup,#igView{max-width:100%;flex:1;min-width:145px}.ig-grid{grid-template-columns:1fr}.ig-en{display:none}#igBody{padding:8px}}`;document.head.appendChild(css);
+ ov=document.createElement('div');ov.id='igOv';ov.innerHTML='<div id="igModal" dir="rtl"><div id="igHead"><h2 id="igTitle"></h2><a class="ig-pdf" href="docs/INDICATOR_GUIDE_FA.pdf" download="INDICATOR_GUIDE_FA.pdf">⬇ PDF</a><button id="igX" type="button">✕</button></div><div id="igTools"><input id="igSearch" type="search"><select id="igView"></select><select id="igGroup"></select><button id="igOpenAll" type="button"></button><button id="igCloseAll" type="button"></button><span id="igCount"></span></div><div id="igBody"></div></div>';document.body.appendChild(ov);
  const close=()=>{ov.classList.remove('on');document.body.style.overflow=oldOverflow;};ov.querySelector('#igX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close();});
- ov.querySelector('#igSearch').oninput=render;ov.querySelector('#igGroup').onchange=render;ov.querySelector('#igOpenAll').onclick=()=>ov.querySelectorAll('details.ig-item:not([hidden])').forEach(x=>x.open=true);ov.querySelector('#igCloseAll').onclick=()=>ov.querySelectorAll('details.ig-item').forEach(x=>x.open=false);
+ ov.querySelector('#igSearch').oninput=render;ov.querySelector('#igView').onchange=render;ov.querySelector('#igGroup').onchange=render;ov.querySelector('#igOpenAll').onclick=()=>ov.querySelectorAll('details.ig-item:not([hidden])').forEach(x=>x.open=true);ov.querySelector('#igCloseAll').onclick=()=>ov.querySelectorAll('details.ig-item').forEach(x=>x.open=false);
+ ov.querySelector('#igBody').addEventListener('click',e=>{const b=e.target.closest('[data-open-guide]');if(b&&b.dataset.openGuide)window.indGuide.open(b.dataset.openGuide);});
 }
-function render(){if(!ov)return;const fa=langNow()==='fa',items=all(fa?'fa':'en'),body=ov.querySelector('#igBody'),query=(ov.querySelector('#igSearch').value||'').trim().toLowerCase(),sel=ov.querySelector('#igGroup').value||'all';
- ov.querySelector('#igModal').dir=fa?'rtl':'ltr';ov.querySelector('#igModal').style.textAlign=fa?'right':'left';ov.querySelector('#igTitle').textContent=fa?`📘 راهنمای جامع اندیکاتورهای چارت (${items.length})`:`📘 Chart Indicator Field Guide (${items.length})`;ov.querySelector('#igSearch').placeholder=fa?'جستجو در نام، شناسه یا توضیح…':'Search name, ID or explanation…';ov.querySelector('#igOpenAll').textContent=fa?'باز کردن موارد':'Expand all';ov.querySelector('#igCloseAll').textContent=fa?'بستن موارد':'Collapse all';
- const group=ov.querySelector('#igGroup');if(!group.options.length){const opts=[['all',fa?'همهٔ گروه‌ها':'All groups'],...Object.entries(GROUPS).map(([k,v])=>[k,v[fa?'fa':'en']])];opts.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;group.appendChild(o);});}else{const old=group.value;group.options[0].textContent=fa?'همهٔ گروه‌ها':'All groups';Object.keys(GROUPS).forEach((k,i)=>{if(group.options[i+1])group.options[i+1].textContent=GROUPS[k][fa?'fa':'en'];});if([...group.options].some(o=>o.value===old))group.value=old;}
- const search=query;const matching=items.filter(x=>(sel==='all'||x.group===sel)&&(!search||[x.id,x.name,x.label,x.what,x.howToRead,x.groupName].join(' ').toLowerCase().includes(search)));
- const grouped={};matching.forEach(x=>(grouped[x.group]=grouped[x.group]||[]).push(x));let html='';Object.keys(GROUPS).forEach(g=>{if(!grouped[g])return;html+=`<h3>${esc(GROUPS[g][fa?'fa':'en'])} · ${grouped[g].length}</h3>`+grouped[g].map(x=>{
-  const params=x.params.length?`<p class="ig-params"><b>${fa?'پیش‌فرض‌ها:':'Defaults:'}</b> ${esc(x.params.map(p=>p.label+'='+p.value+(p.options?' ['+p.options.join('/')+']':'')).join(' · '))}</p>`:'';
-  return `<details class="ig-item" id="ig-${esc(x.id)}" data-guide-id="${esc(x.id)}"><summary><span class="ig-name">${esc(x.name)}</span><span class="ig-tag">${esc(x.id)}</span><span class="ig-tag">${esc(x.paneName)}</span><span class="ig-en">${esc(x.label)}</span></summary><div class="ig-content">${params}${svgFor(x,fa)}<p class="ig-caption">${esc(x.caption)}</p><div class="ig-grid"><section class="ig-section"><h4>${fa?'چی را نشان می‌دهد؟':'What it measures'}</h4><p>${esc(x.what)}</p></section><section class="ig-section"><h4>${fa?'روش استفاده و خواندن':'How to use and read'}</h4><ul>${x.howToUse.map(z=>`<li>${esc(z)}</li>`).join('')}</ul>${x.howToRead?`<p><b>${fa?'خوانش اختصاصی:':'Tool-specific reading:'}</b> ${esc(x.howToRead)}</p>`:''}</section><section class="ig-section"><h4>${fa?'چطور بررسی‌اش کنم؟':'How to validate it'}</h4><p>${esc(x.howToCheck)}</p></section><section class="ig-section ig-impact"><h4>${fa?'اثر در تحلیل':'Analytical contribution'}</h4><p>${esc(x.analysisImpact)}</p></section><section class="ig-section"><h4>${fa?'نمونهٔ آموزشی':'Worked example'}</h4><p>${esc(x.example)}</p></section><section class="ig-section ig-warn"><h4>${fa?'نکات مهم و محدودیت‌ها':'Caveats and limitations'}</h4><ul>${x.cautions.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></section></div></div></details>`;
- }).join('');});
- body.innerHTML=html||`<div id="igEmpty">${fa?'موردی مطابق جستجو پیدا نشد.':'No matching indicators.'}</div>`;
- ov.querySelector('#igCount').textContent=fa?`${matching.length} از ${items.length}`:`${matching.length} of ${items.length}`;
+function render(){
+ if(!ov)return;
+ const fa=langNow()==='fa',items=all(fa?'fa':'en'),idx=sourceIndex(),body=ov.querySelector('#igBody'),search=(ov.querySelector('#igSearch').value||'').trim().toLowerCase();
+ const viewEl=ov.querySelector('#igView'),group=ov.querySelector('#igGroup'),openBtn=ov.querySelector('#igOpenAll'),closeBtn=ov.querySelector('#igCloseAll');
+ const views=[['guide',fa?'راهنمای ۱۰۵ اندیکاتور':'105-indicator guide'],['crosswalk',fa?'تطبیق شماره‌های PDF (۱۰۵)':'PDF crosswalk (105)'],['references',fa?'ارجاع‌های خارج از کاتالوگ (۵۴)':'Outside-catalog references (54)'],['method',fa?'روش و بسته‌های منبع':'Method and source packages']];
+ if(!viewEl.options.length)views.forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;viewEl.appendChild(o);});else views.forEach(([value,label],i)=>{if(viewEl.options[i])viewEl.options[i].textContent=label;});
+ if(![...viewEl.options].some(o=>o.value===viewEl.value))viewEl.value='guide';
+ const view=viewEl.value||'guide';
+ ov.querySelector('#igModal').dir=fa?'rtl':'ltr';ov.querySelector('#igModal').style.textAlign=fa?'right':'left';
+ const titles={guide:fa?`📘 راهنمای جامع اندیکاتورهای چارت (${items.length})`:`📘 Chart Indicator Field Guide (${items.length})`,crosswalk:fa?'📑 تطبیق راهنماهای منبع با شناسه‌های اپ':'📑 Source-guide crosswalk to app IDs',references:fa?'📚 ارجاع‌های خارج از کاتالوگ اپ':'📚 References outside the app catalogue',method:fa?'🧭 روش، خانواده‌ها و بسته‌های PDF':'🧭 PDF methodology, families and packages'};
+ ov.querySelector('#igTitle').textContent=titles[view];
+ const placeholders={guide:fa?'جستجو در نام، شناسه، توضیح یا نام PDF…':'Search name, ID, explanation or PDF alias…',crosswalk:fa?'جستجو در شماره، نام منبع، شناسه یا توضیح تطبیق…':'Search source number, alias, ID or mapping note…',references:fa?'جستجو در نام مرجع، ابزار نزدیک یا نوع تطبیق…':'Search reference, related tool or match type…',method:fa?'جستجو در خانواده‌ها، بسته‌ها و چک‌لیست…':'Search families, packages or checklist…'};
+ ov.querySelector('#igSearch').placeholder=placeholders[view];
+ openBtn.textContent=fa?'باز کردن موارد':'Expand all';closeBtn.textContent=fa?'بستن موارد':'Collapse all';
+ const groupOptions=[['all',fa?'همهٔ گروه‌ها':'All groups'],...Object.entries(GROUPS).map(([k,v])=>[k,v[fa?'fa':'en']])];
+ if(!group.options.length)groupOptions.forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;group.appendChild(o);});else groupOptions.forEach(([value,label],i)=>{if(group.options[i]){group.options[i].value=value;group.options[i].textContent=label;}});
+ if(![...group.options].some(o=>o.value===group.value))group.value='all';
+ const guideMode=view==='guide';group.style.display=guideMode?'':'none';openBtn.style.display=closeBtn.style.display=guideMode?'':'none';
+ let result;
+ if(view==='crosswalk')result=renderCrosswalk(idx,search,fa);
+ else if(view==='references')result=renderReferences(idx,search,fa);
+ else if(view==='method')result=renderMethodology(idx,search,fa);
+ else {
+  const sel=group.value||'all';
+  const matching=items.filter(item=>{
+   if(sel!=='all'&&item.group!==sel)return false;
+   if(!search)return true;
+   const entry=idx&&idx.native&&idx.native[item.id];
+   const text=[item.id,item.name,item.label,item.what,item.howToRead,item.groupName,(entry?.aliases||[]).join(' '),(entry?.sources||[]).map(s=>`${s.sourceAlias||''} ${s.sourceId||''} ${s.number||''} ${s.crosswalkNote||''}`).join(' '),JSON.stringify(entry?.claude?.fields||{})].join(' ').toLowerCase();
+   return text.includes(search);
+  });
+  const grouped={};matching.forEach(item=>(grouped[item.group]=grouped[item.group]||[]).push(item));let html='';
+  if(idx?.pdf){const sum=idx.summary||{};html+=`<div class="ig-intro"><b>${fa?'همگام با PDF تأییدشده':'Aligned with the approved PDF'}</b><p>${fa?`${idx.pdf.pageCount} صفحه: ${idx.pdf.guidePages} صفحهٔ راهنمای اصلی + ${idx.pdf.appendixPages} صفحهٔ پیوست کلاسیک. این نمای برنامه ${sum.indicatorCount||items.length} اندیکاتور بومی را جدا از ${sum.referenceOnlyCount||54} ارجاع خارج از کاتالوگ نشان می‌دهد.`:`${idx.pdf.pageCount} pages: ${idx.pdf.guidePages} main-guide pages + ${idx.pdf.appendixPages} classic-source appendix pages. The app separates ${sum.indicatorCount||items.length} native indicators from ${sum.referenceOnlyCount||54} outside-catalog references.`}</p><p>${fa?'برای نام‌های قدیمی‌تر، نمای «تطبیق شماره‌های PDF» را باز کن؛ متن و مثال‌های هر کارت رفتار نسخهٔ داخلی اپ را توضیح می‌دهند.':'Use “PDF crosswalk” for legacy names; each card’s behavior and examples describe the in-app implementation.'}</p></div>`;}
+  Object.keys(GROUPS).forEach(g=>{if(!grouped[g])return;html+=`<h3>${esc(GROUPS[g][fa?'fa':'en'])} · ${grouped[g].length}</h3>`+grouped[g].map(item=>{
+   const params=item.params.length?`<p class="ig-params"><b>${fa?'پیش‌فرض‌ها:':'Defaults:'}</b> ${esc(item.params.map(p=>p.label+'='+p.value+(p.options?' ['+p.options.join('/')+']':'')).join(' · '))}</p>`:'';
+   return `<details class="ig-item" id="ig-${esc(item.id)}" data-guide-id="${esc(item.id)}"><summary><span class="ig-name">${esc(item.name)}</span><span class="ig-tag">${esc(item.id)}</span><span class="ig-tag">${esc(item.paneName)}</span><span class="ig-en">${esc(item.label)}</span></summary><div class="ig-content">${params}${svgFor(item,fa)}<p class="ig-caption">${esc(item.caption)}</p><div class="ig-grid"><section class="ig-section"><h4>${fa?'چی را نشان می‌دهد؟':'What it measures'}</h4><p>${esc(item.what)}</p></section><section class="ig-section"><h4>${fa?'روش استفاده و خواندن':'How to use and read'}</h4><ul>${item.howToUse.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>${item.howToRead?`<p><b>${fa?'خوانش اختصاصی:':'Tool-specific reading:'}</b> ${esc(item.howToRead)}</p>`:''}</section><section class="ig-section"><h4>${fa?'چطور بررسی‌اش کنم؟':'How to validate it'}</h4><p>${esc(item.howToCheck)}</p></section><section class="ig-section ig-impact"><h4>${fa?'اثر در تحلیل':'Analytical contribution'}</h4><p>${esc(item.analysisImpact)}</p></section><section class="ig-section"><h4>${fa?'نمونهٔ آموزشی':'Worked example'}</h4><p>${esc(item.example)}</p></section><section class="ig-section ig-warn"><h4>${fa?'نکات مهم و محدودیت‌ها':'Caveats and limitations'}</h4><ul>${item.cautions.map(line=>`<li>${esc(line)}</li>`).join('')}</ul></section></div>${sourceBlock(item,fa)}</div></details>`;
+  }).join('');});
+  result={html,count:matching.length,total:items.length};
+ }
+ body.innerHTML=result.html||`<div id="igEmpty">${fa?'موردی مطابق جستجو پیدا نشد.':'No matching items.'}</div>`;
+ if(result.count===0&&view!=='guide')body.innerHTML+=`<div id="igEmpty">${fa?'موردی مطابق جستجو پیدا نشد.':'No matching items.'}</div>`;
+ ov.querySelector('#igCount').textContent=fa?`${result.count} از ${result.total}`:`${result.count} of ${result.total}`;
 }
-window.indGuide={open(id){ensure();const fa=langNow()==='fa';ov.querySelector('#igSearch').value='';ov.querySelector('#igGroup').value='all';render();oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';ov.classList.add('on');if(id){const node=ov.querySelector('[data-guide-id="'+CSS.escape(id)+'"]');if(node){node.open=true;setTimeout(()=>node.scrollIntoView({block:'start'}),40);}}},close(){if(ov)ov.querySelector('#igX').click();},dataFor(id,language='fa'){return contentFor(id,language);},all,version:'169'};
+function openGuideCard(id){const node=[...ov.querySelectorAll('[data-guide-id]')].find(el=>el.dataset.guideId===id);if(node){node.open=true;setTimeout(()=>{if(typeof node.scrollIntoView==='function')node.scrollIntoView({block:'start'});},40);}}
+window.indGuide={open(id){ensure();const wasOpen=ov.classList.contains('on');if(!wasOpen)oldOverflow=document.body.style.overflow;ov.querySelector('#igView').value='guide';ov.querySelector('#igSearch').value='';ov.querySelector('#igGroup').value='all';render();document.body.style.overflow='hidden';ov.classList.add('on');if(id)openGuideCard(id);},close(){if(ov)ov.querySelector('#igX').click();},dataFor(id,language='fa'){return contentFor(id,language);},all,version:'169'};
 })();

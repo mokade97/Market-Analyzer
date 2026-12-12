@@ -1,12 +1,21 @@
-Market Analyzer v169 — compact indicator-guide update patch
-Purpose: upload only the changed runtime files needed to publish the revised guide.
-Apply: extract at the repository root and replace exactly docs/INDICATOR_GUIDE_FA.pdf and sw.js.
-PDF: 223 pages (143 guide + 80 original source pages); 30717475 bytes; SHA-256: 7892b3730f901d94e64da644e1168eb7f8472db0b648ef3594ed1ae4d7859d4e
-Service worker: fcalc-v169-f4f3c51e; 1545 bytes; SHA-256: 4a58a3f48626720829354b45cfc76180d2a6e5df16e915661c9247fad6ff3c52
-The archived source PDFs and audit report remain in the project. Lossless PNG crops were verified during the build, then removed as regenerable intermediates to keep the workspace snapshot small; tools/extract_indicator_guide_sources.py recreates them. They are not needed for this upload-only patch. bot/state.json is not included. No push or deployment was performed.
+Market Analyzer v169 — in-app indicator-guide update patch
+Purpose: overlay the tested bilingual PDF-aligned guide into an existing project/site. Runtime publication requires index.html, sw.js, and docs/INDICATOR_GUIDE_FA.pdf; other included paths support source editing, reproducible export/build, and tests.
+Service-worker cache: fcalc-v169-81af85dd
+Approved PDF: 223 pages (143 guide + 80 appendix pages); 30,717,475 bytes; SHA-256 7892b3730f901d94e64da644e1168eb7f8472db0b648ef3594ed1ae4d7859d4e
+Archive contains 15 paths including this manifest; this manifest is self-listed and its own checksum is omitted. bot/state.json and credentials are not included. bot/state.json was preserved in the workspace; SHA-256 remains 57d8066e9f4d3cb5e445d164c7b7c8b2e5495ada0f4857724b6df6591230ea1f. No push or live deployment was performed.
 
-Files included (path | bytes | SHA-256). This manifest is self-listed; its own byte count/hash is omitted.
+Files included (path | bytes | SHA-256):
+index.html | 2980922 | 0b247ad48b2224d6330510a1b97d899a17cbbefc4dee95ea467f1990ab388098
+sw.js | 1545 | 9aa21b90946a056390981f7db46ac89aec4217e924811bf6fb7b079333ef3a4d
 docs/INDICATOR_GUIDE_FA.pdf | 30717475 | 7892b3730f901d94e64da644e1168eb7f8472db0b648ef3594ed1ae4d7859d4e
-sw.js | 1545 | 4a58a3f48626720829354b45cfc76180d2a6e5df16e915661c9247fad6ff3c52
-GUIDE-UPDATE-INSTRUCTIONS.txt | 380 | 4946294511a20b2aa3c84a22f945fb546ba241299865917c57d7a668da651fd9
-UPLOAD-MANIFEST.txt | self-listed; checksum omitted
+docs/indicator_guide_sources.json | 599442 | e9cff697b8fe572b892cde062fc194e8d11afa2f8cfe154db28cf3b179d690f6
+docs/INDICATOR_GUIDE_AUDIT.md | 6061 | 2daa59dfd556e36e7f3c1778d0cbd079fc8e5ad504940d03297e4d337933363d
+src/indguide.js | 93712 | 5509daa9187f96cceae087bc0e7e0a7e816a370ebe76b88107cf5ad323247b95
+src/indguide_sources.js | 187910 | b68603deb2431b5f2a58110c5e959faf36adbfd99257b1180c94c4dc4b796c50
+src/indhelp.js | 72031 | e48c5fd1e4e2a7b7e8b2657312b20a3602008f17502b276a22db617bcadb395d
+src/index.template.html | 301768 | 0d19e0990145623170c00084159f64361323f51fd145b47c24a8b832a36a1f4c
+build.py | 5304 | bfc18e5a32e4b4d850494ceac8207775d3dfa6b7ee77b553b1013b8f0f1bbf5f
+tools/export_guide_app_sources.py | 12575 | 2323737bb9dc7b59fa22d6d4adcb0a733e8e49329727cf8c183e77752e13b8ee
+tools/guide_source_utils.py | 2870 | 0c6037c2f0c7d6d3c3e14508d8d1aa8822df152ead07d1114ee39f9e79b9ca3c
+tests/run.js | 146281 | 1550aff9f0d8cd0654e9a4cc9eb3f560ebe034261509745512804b3a5051210a
+GUIDE-UPDATE-INSTRUCTIONS.txt | 1193 | 2964b3830469408c7f105955144118c8423c96575ed2a7c3a06c611f5a48f3fc

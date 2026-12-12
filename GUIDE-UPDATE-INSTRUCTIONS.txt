@@ -1,6 +1,14 @@
-Market Analyzer v169 — guide-only update
+Market Analyzer v169 — in-app indicator-guide update
 
-1. Extract this ZIP at the repository root.
-2. Replace docs/INDICATOR_GUIDE_FA.pdf and sw.js with the included files.
-3. Do not upload or replace bot/state.json. This patch contains only the guide PDF, its service-worker cache update, and package notes.
-The PDF is 223 pages (143 guide pages plus the original 80-page source appendix).
+This overlay contains the tested app guide integration, generated runtime, source crosswalk data, and tests. Extract at the existing project/site root and preserve the included relative paths; replace matching files and create any new ones.
+
+For a static-site deployment, publish these three runtime files:
+  index.html
+  sw.js
+  docs/INDICATOR_GUIDE_FA.pdf
+
+The deployed app is self-contained in index.html; the PDF link resolves relative to the site root. The service-worker cache was regenerated for this build. If a browser continues showing an older cached app, close old tabs and reload after the updated worker activates.
+
+The remaining src/, tools/, docs/indicator_guide_sources.json, build.py, and tests/run.js files are the corresponding editable source/reproducibility patch. Run `python3 tools/export_guide_app_sources.py`, `python3 build.py`, then `cd tests && npm test` from the project root when rebuilding.
+
+This is an overlay for the existing Market Analyzer project, not a complete standalone repository. It does not include bot/state.json, credentials, or deployment actions. No push or live deployment was performed.
