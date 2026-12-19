@@ -1,0 +1,14 @@
+//@version=6
+indicator("Market Analyzer SQZB — Squeeze Breakout Box", shorttitle="MA SQZB", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Compression lookback",minval=5)
+width=ta.highest(high,len)-ta.lowest(low,len)
+compressed=width<ta.atr(14)*3
+hi=ta.highest(high,len)
+lo=ta.lowest(low,len)
+plot(compressed?hi:na,"Compression high",color=color.orange,style=plot.style_linebr)
+plot(compressed?lo:na,"Compression low",color=color.orange,style=plot.style_linebr)
+plotshape(compressed and close>hi[1],"Break up",shape.triangleup,location.belowbar,color=color.teal,size=size.tiny)
+plotshape(compressed and close<lo[1],"Break down",shape.triangledown,location.abovebar,color=color.red,size=size.tiny)

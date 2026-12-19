@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer TRIX — TRIX 15", shorttitle="MA TRIX", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(15,"Length",minval=1)
+e1=ta.ema(close,len)
+e2=ta.ema(e1,len)
+e3=ta.ema(e2,len)
+plot(ta.roc(e3,1),"TRIX",color=color.blue)
+hline(0,"Zero",color=color.gray)

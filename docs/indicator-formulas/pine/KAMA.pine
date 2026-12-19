@@ -1,0 +1,17 @@
+//@version=6
+indicator("Market Analyzer KAMA — KAMA 10/2/30", shorttitle="MA KAMA", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(10,"ER length",minval=2)
+fastLen=input.int(2,"Fast period",minval=1)
+slowLen=input.int(30,"Slow period",minval=2)
+direction=math.abs(close-close[len])
+volatility=ta.sma(math.abs(ta.change(close)),len)*len
+er=volatility>0?math.min(1.0,direction/volatility):0.0
+fastSC=2.0/(fastLen+1)
+slowSC=2.0/(slowLen+1)
+sc=math.pow(er*(fastSC-slowSC)+slowSC,2)
+var float kama=na
+kama:=bar_index<len?close:(na(kama[1])?close:kama[1]+sc*(close-kama[1]))
+plot(kama,"KAMA",color=color.purple,linewidth=2)

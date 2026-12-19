@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer MAX — MA Cross 10/30", shorttitle="MA MAX", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+fastLen=input.int(10,"Fast MA",minval=1)
+slowLen=input.int(30,"Slow MA",minval=2)
+fast=ta.ema(close,fastLen)
+slow=ta.ema(close,slowLen)
+plot(fast,"Fast",color=color.orange)
+plot(slow,"Slow",color=color.blue)
+plotshape(ta.crossover(fast,slow),"Cross up",shape.triangleup,location.belowbar,color=color.lime,size=size.tiny)
+plotshape(ta.crossunder(fast,slow),"Cross down",shape.triangledown,location.abovebar,color=color.red,size=size.tiny)

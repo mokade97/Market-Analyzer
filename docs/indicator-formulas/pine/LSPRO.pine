@@ -1,0 +1,30 @@
+//@version=6
+indicator("Market Analyzer LSPRO — LongShort MTF Stoch", shorttitle="MA LSPRO", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+// Chart-bar lookback proxies for 1H/4H stochastics; not true request.security() aggregation.
+kLen=input.int(14,"Raw %K",minval=2)
+smoothK=input.int(3,"Smooth %K",minval=1)
+smoothD=input.int(3,"Smooth %D",minval=1)
+barsPerHour=input.int(12,"Chart bars per hour proxy (5m chart = 12)",minval=1,maxval=60)
+os=input.float(20,"Oversold",minval=1,maxval=49)
+ob=input.float(80,"Overbought",minval=51,maxval=99)
+stochRaw(n) =>
+    float hi=ta.highest(high,n)
+    float lo=ta.lowest(low,n)
+    hi==lo?50.0:100.0*(close-lo)/(hi-lo)
+kChart=ta.sma(stochRaw(kLen),smoothK)
+k1h=ta.sma(stochRaw(kLen*barsPerHour),smoothK)
+k4h=ta.sma(stochRaw(kLen*barsPerHour*4),smoothK)
+dChart=ta.sma(kChart,smoothD)
+long=kChart<os and k1h<os and k4h<os
+short=kChart>ob and k1h>ob and k4h>ob
+plot(kChart,"Chart %K",color=color.blue)
+plot(dChart,"Chart %D",color=color.new(color.blue,45))
+plot(k1h,"1H proxy %K",color=color.orange)
+plot(k4h,"4H proxy %K",color=color.purple)
+hline(os,"OS",color=color.teal)
+hline(ob,"OB",color=color.red)
+plotshape(long,"Aligned oversold proxy",shape.triangleup,location=location.bottom,color=color.teal,text="LONG")
+plotshape(short,"Aligned overbought proxy",shape.triangledown,location=location.top,color=color.red,text="SHORT")

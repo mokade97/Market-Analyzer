@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer EMA — EMA 20/50/200", shorttitle="MA EMA", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+fastLen=input.int(20,"Fast EMA",minval=1)
+midLen=input.int(50,"Mid EMA",minval=1)
+slowLen=input.int(200,"Slow EMA",minval=1)
+plot(ta.ema(close,fastLen),"EMA fast",color=color.orange,linewidth=2)
+plot(ta.ema(close,midLen),"EMA mid",color=color.aqua,linewidth=2)
+plot(ta.ema(close,slowLen),"EMA slow",color=color.purple,linewidth=2)

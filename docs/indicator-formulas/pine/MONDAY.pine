@@ -1,0 +1,35 @@
+//@version=6
+indicator("Market Analyzer MONDAY — Monday range + previous-week H/L (weekly AMD)", shorttitle="MA MONDAY", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+// Weekly levels are accumulated from chart bars; week boundary follows the chart/exchange calendar.
+var float monHigh=na
+var float monLow=na
+newDay=ta.change(time("D"))!=0
+newWeek=ta.change(time("W"))!=0
+var float weekHigh=na
+var float weekLow=na
+var float prevWeekHigh=na
+var float prevWeekLow=na
+if na(weekHigh)
+    weekHigh:=high
+    weekLow:=low
+else if newWeek
+    prevWeekHigh:=weekHigh
+    prevWeekLow:=weekLow
+    weekHigh:=high
+    weekLow:=low
+else
+    weekHigh:=math.max(weekHigh,high)
+    weekLow:=math.min(weekLow,low)
+if newDay and dayofweek==dayofweek.monday
+    monHigh:=high
+    monLow:=low
+else if dayofweek==dayofweek.monday
+    monHigh:=na(monHigh)?high:math.max(monHigh,high)
+    monLow:=na(monLow)?low:math.min(monLow,low)
+plot(monHigh,"Monday high",color=color.teal,style=plot.style_stepline)
+plot(monLow,"Monday low",color=color.teal,style=plot.style_stepline)
+plot(prevWeekHigh,"Approx. previous week high",color=color.red,style=plot.style_stepline)
+plot(prevWeekLow,"Approx. previous week low",color=color.red,style=plot.style_stepline)

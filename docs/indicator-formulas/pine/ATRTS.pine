@@ -1,0 +1,10 @@
+//@version=6
+indicator("Market Analyzer ATRTS — ATR Trailing Stop 14/3 (coloured candles + fill)", shorttitle="MA ATRTS", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"ATR length",minval=1)
+mult=input.float(3.0,"ATR factor",minval=0.1)
+[trail,dir]=ta.supertrend(mult,len)
+plot(trail,"ATR trailing stop",color=dir<0?color.lime:color.red,linewidth=2)
+barcolor(dir<0?color.new(color.teal,75):color.new(color.red,75))

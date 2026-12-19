@@ -1,0 +1,24 @@
+//@version=6
+indicator("Market Analyzer STPSR — Swing S/R 100 + STP / STP PB (break & pullback)", shorttitle="MA STPSR", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot length",minval=1)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float res=na
+var float sup=na
+if not na(ph)
+    res:=ph
+if not na(pl)
+    sup:=pl
+breakUp=not na(res) and ta.crossover(close,res)
+breakDn=not na(sup) and ta.crossunder(close,sup)
+pbUp=not na(res) and low<=res and close>res
+pbDn=not na(sup) and high>=sup and close<sup
+plot(res,"Swing resistance",color=color.red,style=plot.style_stepline)
+plot(sup,"Swing support",color=color.teal,style=plot.style_stepline)
+plotshape(breakUp,"STP up",shape.triangleup,location.belowbar,color=color.teal,text="STP")
+plotshape(breakDn,"STP down",shape.triangledown,location.abovebar,color=color.red,text="STP")
+plotshape(pbUp,"Retest up",shape.circle,location=location.belowbar,color=color.lime,text="PB")
+plotshape(pbDn,"Retest down",shape.circle,location=location.abovebar,color=color.orange,text="PB")

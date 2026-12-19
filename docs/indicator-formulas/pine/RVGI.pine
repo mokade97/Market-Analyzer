@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer RVGI — RVGI 10 (Relative Vigor)", shorttitle="MA RVGI", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(10,"Length",minval=1)
+num=ta.sma(close-open,len)
+den=ta.sma(high-low,len)
+rvgi=ta.sma(den!=0?num/den:0,4)
+sig=ta.sma(rvgi,4)
+plot(rvgi,"RVGI",color=color.blue)
+plot(sig,"Signal",color=color.orange)
+hline(0,"Zero",color=color.gray)

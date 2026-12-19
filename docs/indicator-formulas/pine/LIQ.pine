@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer LIQ — Liquidity Radar (sweep/expansion, score /6)", shorttitle="MA LIQ", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(10,"Liquidity swing lookback",minval=2)
+atr=ta.atr(14)
+lowSweep=low<ta.lowest(low[1],len) and close>ta.lowest(low[1],len)
+highSweep=high>ta.highest(high[1],len) and close<ta.highest(high[1],len)
+score= (volume>1.5*ta.sma(volume,20)?1:0)+(math.abs(close-open)>0.5*atr?1:0)+(lowSweep or highSweep?1:0)+(close>ta.ema(close,20)?1:0)+(ta.change(close)>0?1:0)+(atr>ta.sma(atr,20)?1:0)
+plot(score,"Liquidity context score (0–6)",color=color.blue,style=plot.style_columns)
+plotshape(lowSweep,"Low sweep",shape.triangleup,location.belowbar,color=color.teal,text="Sweep")
+plotshape(highSweep,"High sweep",shape.triangledown,location.abovebar,color=color.red,text="Sweep")

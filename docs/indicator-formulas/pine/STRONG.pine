@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer STRONG — Strong Buy / Sell labels + ⚡ momentum", shorttitle="MA STRONG", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+ema20=ta.ema(close,20)
+ema50=ta.ema(close,50)
+r=ta.rsi(close,14)
+volOk=volume>ta.sma(volume,20)
+longScore=(close>ema20?1:0)+(ema20>ema50?1:0)+(r>55?1:0)+(volOk?1:0)
+shortScore=(close<ema20?1:0)+(ema20<ema50?1:0)+(r<45?1:0)+(volOk?1:0)
+plotshape(longScore>=3,"Strong buy conditions",shape.labelup,location.belowbar,color=color.teal,text="STRONG+")
+plotshape(shortScore>=3,"Strong sell conditions",shape.labeldown,location.abovebar,color=color.red,text="STRONG-")

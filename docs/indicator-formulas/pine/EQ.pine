@@ -1,0 +1,19 @@
+//@version=6
+indicator("Market Analyzer EQ — Equal Highs / Lows", shorttitle="MA EQ", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot confirmation",minval=1)
+tolAtr=input.float(0.15,"Equal-level tolerance ATR",minval=0.01)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float lastH=na
+var float lastL=na
+eqh=not na(ph) and not na(lastH) and math.abs(ph-lastH)<=ta.atr(14)*tolAtr
+eql=not na(pl) and not na(lastL) and math.abs(pl-lastL)<=ta.atr(14)*tolAtr
+if not na(ph)
+    lastH:=ph
+if not na(pl)
+    lastL:=pl
+plotshape(eqh,"Equal highs",shape.labeldown,location.abovebar,color=color.red,text="EQH",size=size.tiny,offset=-len)
+plotshape(eql,"Equal lows",shape.labelup,location.belowbar,color=color.teal,text="EQL",size=size.tiny,offset=-len)

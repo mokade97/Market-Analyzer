@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer CVD — Cumulative Volume Delta (taker volume / proxy) + EMA 20", shorttitle="MA CVD", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+// OHLCV close-location proxy; not exchange taker delta.
+barRange=math.max(high-low,syminfo.mintick)
+delta=volume*(2*close-high-low)/barRange
+cvd=ta.cum(delta)
+plot(cvd,"CVD proxy",color=color.blue,linewidth=2)
+plot(ta.ema(cvd,20),"EMA 20",color=color.orange)
+hline(0,"Zero",color=color.gray)

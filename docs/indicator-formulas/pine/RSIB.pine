@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer RSIB — RSI 14 + MA + σ bands + trendlines", shorttitle="MA RSIB", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"RSI length",minval=1)
+maLen=input.int(20,"MA length",minval=1)
+band=input.float(2.0,"Band stdev",minval=0.1)
+r=ta.rsi(close,len)
+b=ta.sma(r,maLen)
+s=ta.stdev(r,maLen)*band
+plot(r,"RSI",color=color.blue)
+plot(b,"RSI MA",color=color.orange)
+plot(b+s,"Upper band",color=color.new(color.red,20))
+plot(b-s,"Lower band",color=color.new(color.teal,20))
+hline(50,"Midline",color=color.gray)

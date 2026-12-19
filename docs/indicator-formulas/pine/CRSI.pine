@@ -1,0 +1,14 @@
+//@version=6
+indicator("Market Analyzer CRSI — Connors RSI 3/2/100", shorttitle="MA CRSI", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+rsiLen=input.int(3,"Price RSI",minval=1)
+streakLen=input.int(2,"Streak RSI",minval=1)
+rankLen=input.int(100,"Percent-rank length",minval=2)
+var float streak=0.0
+streak:=close>close[1]?(streak[1]>0?streak[1]+1:1):close<close[1]?(streak[1]<0?streak[1]-1:-1):0
+crsi=(ta.rsi(close,rsiLen)+ta.rsi(streak,streakLen)+ta.percentrank(ta.roc(close,1),rankLen))/3
+plot(crsi,"Connors RSI",color=color.purple,linewidth=2)
+hline(80,"Upper",color=color.red)
+hline(20,"Lower",color=color.teal)

@@ -1,0 +1,20 @@
+//@version=6
+indicator("Market Analyzer MSB — Market Structure (BOS/CHoCH) + OB", shorttitle="MA MSB", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot bars",minval=1)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float lastHigh=na
+var float lastLow=na
+if not na(ph)
+    lastHigh:=ph
+if not na(pl)
+    lastLow:=pl
+bullBreak=not na(lastHigh) and ta.crossover(close,lastHigh)
+bearBreak=not na(lastLow) and ta.crossunder(close,lastLow)
+plot(lastHigh,"Last swing high",color=color.new(color.red,45),style=plot.style_stepline)
+plot(lastLow,"Last swing low",color=color.new(color.teal,45),style=plot.style_stepline)
+plotshape(bullBreak,"Structure break up",shape.labelup,location.belowbar,color=color.teal,text="BOS/CHoCH")
+plotshape(bearBreak,"Structure break down",shape.labeldown,location.abovebar,color=color.red,text="BOS/CHoCH")

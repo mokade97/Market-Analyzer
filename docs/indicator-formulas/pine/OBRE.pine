@@ -1,0 +1,30 @@
+//@version=6
+indicator("Market Analyzer OBRE — Order Block Retest Engine", shorttitle="MA OBRE", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+pivotLen=input.int(5,"Pivot length",minval=2)
+atrLen=input.int(14,"ATR length",minval=1)
+atr=ta.atr(atrLen)
+ph=ta.pivothigh(high,pivotLen,pivotLen)
+pl=ta.pivotlow(low,pivotLen,pivotLen)
+var float lastHigh=na
+var float lastLow=na
+var float demand=na
+var float supply=na
+if not na(ph)
+    lastHigh:=ph
+if not na(pl)
+    lastLow:=pl
+bosUp=not na(lastHigh) and close>lastHigh and close-open>atr
+bosDn=not na(lastLow) and close<lastLow and open-close>atr
+if bosUp and close[1]<open[1]
+    demand:=low[1]
+if bosDn and close[1]>open[1]
+    supply:=high[1]
+longRetest=not na(demand) and low<=demand and close>demand and close>open
+shortRetest=not na(supply) and high>=supply and close<supply and close<open
+plot(demand,"Bull OB edge",color=color.teal,style=plot.style_linebr)
+plot(supply,"Bear OB edge",color=color.red,style=plot.style_linebr)
+plotshape(longRetest,"Bull OB retest",shape.triangleup,location.belowbar,color=color.teal,text="OB")
+plotshape(shortRetest,"Bear OB retest",shape.triangledown,location.abovebar,color=color.red,text="OB")

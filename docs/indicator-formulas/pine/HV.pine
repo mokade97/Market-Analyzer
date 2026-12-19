@@ -1,0 +1,10 @@
+//@version=6
+indicator("Market Analyzer HV — Historical Vol 20", shorttitle="MA HV", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Return length",minval=2)
+annualize=input.float(365.0,"Annualization bars",minval=1)
+ret=math.log(close/close[1])
+hv=ta.stdev(ret,len)*math.sqrt(annualize)*100
+plot(hv,"Historical volatility %",color=color.orange,linewidth=2)

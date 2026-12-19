@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer SESSIONS — Session Suite · Asia / London / New York + TDO / PDO", shorttitle="MA SESSIONS", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+asia=time(timeframe.period,"2000-0000:1234567","America/New_York")
+london=time(timeframe.period,"0200-0500:1234567","America/New_York")
+ny=time(timeframe.period,"0700-1000:1234567","America/New_York")
+bgcolor(not na(asia)?color.new(color.blue,90):not na(london)?color.new(color.purple,90):not na(ny)?color.new(color.orange,90):na)
+plotshape(not na(asia),"Asia window",shape.circle,location=location.bottom,color=color.blue,size=size.tiny)
+plotshape(not na(london),"London window",shape.circle,location=location.bottom,color=color.purple,size=size.tiny)
+plotshape(not na(ny),"New York window",shape.circle,location=location.bottom,color=color.orange,size=size.tiny)

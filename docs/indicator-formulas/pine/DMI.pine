@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer DMI — DMI 14 (+DI/−DI/ADX)", shorttitle="MA DMI", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"Length",minval=1)
+[plus,minus,adx]=ta.dmi(len,len)
+plot(plus,"+DI",color=color.teal)
+plot(minus,"-DI",color=color.red)
+plot(adx,"ADX",color=color.blue,linewidth=2)
+hline(25,"Trend",color=color.gray)

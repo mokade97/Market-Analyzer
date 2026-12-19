@@ -1,0 +1,17 @@
+//@version=6
+indicator("Market Analyzer FVG — Fair Value Gaps + Opening Gaps (CE mitigation) + iFVG", shorttitle="MA FVG", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+bull=low>high[2]
+bear=high<low[2]
+bullTop=low
+bullBot=high[2]
+bearTop=low[2]
+bearBot=high
+plot(bull?bullTop:na,"Bull FVG top",color=color.teal,style=plot.style_linebr)
+plot(bull?bullBot:na,"Bull FVG bottom",color=color.teal,style=plot.style_linebr)
+plot(bear?bearTop:na,"Bear FVG top",color=color.red,style=plot.style_linebr)
+plot(bear?bearBot:na,"Bear FVG bottom",color=color.red,style=plot.style_linebr)
+plotshape(bull,"Bullish FVG",shape.square,location=location.belowbar,color=color.teal,size=size.tiny)
+plotshape(bear,"Bearish FVG",shape.square,location=location.abovebar,color=color.red,size=size.tiny)

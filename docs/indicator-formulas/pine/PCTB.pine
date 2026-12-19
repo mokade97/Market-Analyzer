@@ -1,0 +1,14 @@
+//@version=6
+indicator("Market Analyzer PCTB — %B 20/2", shorttitle="MA PCTB", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Length",minval=1)
+mult=input.float(2.0,"Deviation",minval=0.1)
+b=ta.sma(close,len)
+d=ta.stdev(close,len)*mult
+pctb=(close-(b-d))/math.max(2*d,1e-10)
+plot(pctb,"%B",color=color.blue)
+hline(1,"Upper band",color=color.gray)
+hline(0.5,"Middle",color=color.gray)
+hline(0,"Lower band",color=color.gray)

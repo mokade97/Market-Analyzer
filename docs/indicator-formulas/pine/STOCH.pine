@@ -1,0 +1,14 @@
+//@version=6
+indicator("Market Analyzer STOCH — Stochastic 14/3/3", shorttitle="MA STOCH", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"%K length",minval=1)
+smoothK=input.int(3,"%K smoothing",minval=1)
+smoothD=input.int(3,"%D smoothing",minval=1)
+k=ta.sma(ta.stoch(close,high,low,len),smoothK)
+d=ta.sma(k,smoothD)
+plot(k,"%K",color=color.blue)
+plot(d,"%D",color=color.orange)
+hline(80,"Upper",color=color.gray)
+hline(20,"Lower",color=color.gray)

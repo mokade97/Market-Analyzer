@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer PACF — Price Action Color Forecast (Expo)", shorttitle="MA PACF", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(7,"Pattern length",minval=3,maxval=30)
+forecast=input.int(10,"Projection horizon",minval=1,maxval=30)
+// Simple directional-memory proxy; this is not a predictive guarantee.
+ret=close-close[len]
+score=ta.ema(ret,forecast)
+plot(score,"Recent directional-memory proxy",color=score>=0?color.teal:color.red,style=plot.style_columns)
+hline(0,"Neutral",color=color.gray)

@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer MACD — MACD 12/26/9", shorttitle="MA MACD", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+fast=input.int(12,"Fast",minval=1)
+slow=input.int(26,"Slow",minval=2)
+sig=input.int(9,"Signal",minval=1)
+[m,s,h]=ta.macd(close,fast,slow,sig)
+plot(m,"MACD",color=color.blue)
+plot(s,"Signal",color=color.orange)
+plot(h,"Histogram",style=plot.style_columns,color=h>=0?color.teal:color.red)
+hline(0,"Zero",color=color.gray)

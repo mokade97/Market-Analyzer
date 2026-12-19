@@ -1,0 +1,9 @@
+//@version=6
+indicator("Market Analyzer MACRO — ICT macro windows (NY 7:50–16:10, DST-aware)", shorttitle="MA MACRO", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+macroSession="0750-0810,0850-0910,0950-1010,1050-1110,1150-1210,1320-1340,1450-1510,1515-1545,1550-1610:1234567"
+inMacro=not na(time(timeframe.period,macroSession,"America/New_York"))
+plotshape(inMacro,"ICT macro time window",shape.square,location=location.bottom,color=color.new(color.orange,20),text="M",size=size.tiny)
+bgcolor(inMacro?color.new(color.orange,92):na)

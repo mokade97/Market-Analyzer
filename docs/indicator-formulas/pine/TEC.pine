@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer TEC — Trend-Entry Composite", shorttitle="MA TEC", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+fast=ta.ema(close,9)
+slow=ta.ema(close,21)
+r=ta.rsi(close,14)
+volRatio=volume/math.max(ta.sma(volume,20),1)
+score=(fast>slow?1:-1)+(r>50?1:-1)+(volRatio>1.2?1:0)
+plot(score,"Trend-entry composite",style=plot.style_columns,color=score>=2?color.teal:score<=-2?color.red:color.gray)
+hline(0,"Neutral",color=color.gray)

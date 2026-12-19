@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer CONF — Confluence Osc", shorttitle="MA CONF", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+emaFast=ta.ema(close,20)
+emaSlow=ta.ema(close,50)
+r=ta.rsi(close,14)
+[mac,signal,hist]=ta.macd(close,12,26,9)
+score=(emaFast>emaSlow?1:-1)+(r>50?1:-1)+(mac>signal?1:-1)
+plot(score,"Confluence score (-3..3)",style=plot.style_columns,color=score>=0?color.teal:color.red)
+hline(0,"Neutral",color=color.gray)

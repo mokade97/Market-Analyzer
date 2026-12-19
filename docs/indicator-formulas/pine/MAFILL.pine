@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer MAFILL — State-coloured MA 21 + price fill + double ribbon fill", shorttitle="MA MAFILL", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(21,"MA length",minval=1)
+ma=ta.ema(close,len)
+col=close>=ma?color.teal:color.red
+p1=plot(ma,"State MA",color=col,linewidth=2)
+p2=plot(close,"Close",color=color.new(col,100))
+fill(p1,p2,color=color.new(col,88))

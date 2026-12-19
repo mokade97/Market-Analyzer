@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer BBW — BB Width 20/2", shorttitle="MA BBW", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Length",minval=1)
+mult=input.float(2.0,"Deviation",minval=0.1)
+b=ta.sma(close,len)
+w=2*mult*ta.stdev(close,len)
+bbw=100*w/math.max(b,1e-10)
+plot(bbw,"Bollinger Band Width %",color=color.blue)
+hline(0,"Zero",color=color.gray)

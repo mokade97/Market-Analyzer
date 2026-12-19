@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer COPP — Coppock 14/11/10", shorttitle="MA COPP", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+roc1=input.int(14,"Long ROC",minval=1)
+roc2=input.int(11,"Short ROC",minval=1)
+smooth=input.int(10,"WMA length",minval=1)
+copp=ta.wma(ta.roc(close,roc1)+ta.roc(close,roc2),smooth)
+plot(copp,"Coppock Curve",color=color.blue,linewidth=2)
+hline(0,"Zero",color=color.gray)

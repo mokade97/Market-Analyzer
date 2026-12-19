@@ -1,0 +1,18 @@
+//@version=6
+indicator("Market Analyzer SCORE — Setup Scorecard 0–6 + plan + stats", shorttitle="MA SCORE", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+ema20=ta.ema(close,20)
+ema50=ta.ema(close,50)
+ema200=ta.ema(close,200)
+atr=ta.atr(14)
+body=math.abs(close-open)
+volOk=volume>1.5*ta.sma(volume,20)
+structureUp=close>ta.highest(high[1],10)
+structureDn=close<ta.lowest(low[1],10)
+longScore=(ema20>ema50?1:0)+(ema200>ema200[5]?1:0)+(volOk?1:0)+(close>ema20?1:0)+(body>0.5*atr?1:0)+(structureUp?1:0)
+shortScore=(ema20<ema50?1:0)+(ema200<ema200[5]?1:0)+(volOk?1:0)+(close<ema20?1:0)+(body>0.5*atr?1:0)+(structureDn?1:0)
+plot(longScore,"Long conditions (0–6)",color=color.teal,style=plot.style_columns)
+plot(-shortScore,"Short conditions (0–6)",color=color.red,style=plot.style_columns)
+hline(0,"Neutral",color=color.gray)

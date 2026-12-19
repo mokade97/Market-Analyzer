@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer PDA — Premium / Discount Arrays 50", shorttitle="MA PDA", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(50,"Range lookback",minval=5)
+hi=ta.highest(high,len)
+lo=ta.lowest(low,len)
+mid=(hi+lo)/2
+plot(hi,"Range high",color=color.red)
+plot(mid,"Equilibrium",color=color.gray)
+plot(lo,"Range low",color=color.teal)
+bgcolor(close>mid?color.new(color.red,94):color.new(color.teal,94))

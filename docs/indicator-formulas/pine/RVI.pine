@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer RVI — Relative Volatility Idx 10/14", shorttitle="MA RVI", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"Volatility length",minval=2)
+d=ta.change(close)
+sd=ta.stdev(d,len)
+pos=ta.rma(d>0?sd:0,len)
+neg=ta.rma(d<0?sd:0,len)
+rvi=100*pos/math.max(pos+neg,1e-10)
+plot(rvi,"Relative Volatility Index",color=color.blue)
+hline(50,"Midline",color=color.gray)

@@ -1,0 +1,22 @@
+//@version=6
+indicator("Market Analyzer SDZ — Supply / Demand boxes (2-candle + impulse)", shorttitle="MA SDZ", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+atr=ta.atr(14)
+up=close>open and close-open>1.2*atr and close>high[1]
+down=close<open and open-close>1.2*atr and close<low[1]
+var float demandTop=na
+var float demandBot=na
+var float supplyTop=na
+var float supplyBot=na
+if up and close[1]<open[1]
+    demandTop:=open[1]
+    demandBot:=low[1]
+if down and close[1]>open[1]
+    supplyTop:=high[1]
+    supplyBot:=open[1]
+plot(demandTop,"Demand top",color=color.teal,style=plot.style_linebr)
+plot(demandBot,"Demand bottom",color=color.teal,style=plot.style_linebr)
+plot(supplyTop,"Supply top",color=color.red,style=plot.style_linebr)
+plot(supplyBot,"Supply bottom",color=color.red,style=plot.style_linebr)

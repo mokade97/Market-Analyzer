@@ -1,0 +1,9 @@
+//@version=6
+indicator("Market Analyzer BOP — Balance of Power 14", shorttitle="MA BOP", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+smooth=input.int(14,"Smoothing",minval=1)
+bop=high==low?0.0:(close-open)/(high-low)
+plot(ta.sma(bop,smooth),"Balance of Power",color=color.blue)
+hline(0,"Zero",color=color.gray)

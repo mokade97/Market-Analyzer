@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer UO — Ultimate Osc 7/14/28", shorttitle="MA UO", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len1=input.int(7,"Short",minval=1)
+len2=input.int(14,"Medium",minval=1)
+len3=input.int(28,"Long",minval=1)
+prev= nz(close[1],close)
+bp=close-math.min(low,prev)
+tr=math.max(high,prev)-math.min(low,prev)
+avg(n)=>(ta.sma(bp,n)*n)/math.max(ta.sma(tr,n)*n,1e-10)
+uo=100*(4*avg(len1)+2*avg(len2)+avg(len3))/7
+plot(uo,"Ultimate Oscillator",color=color.blue,linewidth=2)
+hline(70,"Upper",color=color.gray)
+hline(30,"Lower",color=color.gray)

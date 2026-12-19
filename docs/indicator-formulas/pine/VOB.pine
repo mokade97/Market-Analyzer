@@ -1,0 +1,18 @@
+//@version=6
+indicator("Market Analyzer VOB — Volumetric Order Blocks", shorttitle="MA VOB", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+atrLen=input.int(14,"ATR length",minval=1)
+impulse=input.float(1.2,"Impulse body × ATR",minval=0.2)
+atr=ta.atr(atrLen)
+upImpulse=close>open and close-open>atr*impulse and close>high[1]
+dnImpulse=close<open and open-close>atr*impulse and close<low[1]
+var float demand=na
+var float supply=na
+if upImpulse and close[1]<open[1]
+    demand:=low[1]
+if dnImpulse and close[1]>open[1]
+    supply:=high[1]
+plot(demand,"Approx. demand OB edge",color=color.teal,style=plot.style_stepline)
+plot(supply,"Approx. supply OB edge",color=color.red,style=plot.style_stepline)

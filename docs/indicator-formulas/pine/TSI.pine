@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer TSI — TSI 25/13/13", shorttitle="MA TSI", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+longLen=input.int(25,"Long",minval=1)
+shortLen=input.int(13,"Short",minval=1)
+sigLen=input.int(13,"Signal",minval=1)
+mom=ta.change(close)
+smMom=ta.ema(ta.ema(mom,longLen),shortLen)
+smAbs=ta.ema(ta.ema(math.abs(mom),longLen),shortLen)
+tsi=100*smMom/math.max(smAbs,1e-10)
+sig=ta.ema(tsi,sigLen)
+plot(tsi,"TSI",color=color.blue)
+plot(sig,"Signal",color=color.orange)
+hline(0,"Zero",color=color.gray)

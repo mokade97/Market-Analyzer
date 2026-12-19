@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer RNG — Range Detector", shorttitle="MA RNG", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Range lookback",minval=5)
+maxAtr=input.float(3.0,"Maximum width in ATR",minval=0.5)
+hi=ta.highest(high,len)
+lo=ta.lowest(low,len)
+inside=(hi-lo)<=ta.atr(14)*maxAtr
+plot(inside?hi:na,"Range high",color=color.red,style=plot.style_linebr)
+plot(inside?lo:na,"Range low",color=color.teal,style=plot.style_linebr)
+bgcolor(inside?color.new(color.blue,92):na)

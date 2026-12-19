@@ -1,0 +1,18 @@
+//@version=6
+indicator("Market Analyzer TL — Auto Trendlines v2 (scored: touches×10 − crossings×15)", shorttitle="MA TL", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot bars",minval=1)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float resistance=na
+var float support=na
+if not na(ph)
+    resistance:=ph
+if not na(pl)
+    support:=pl
+plot(resistance,"Last confirmed pivot high",color=color.red,style=plot.style_linebr)
+plot(support,"Last confirmed pivot low",color=color.teal,style=plot.style_linebr)
+plotshape(ta.crossover(close,resistance),"Break resistance",shape.triangleup,location.belowbar,color=color.teal,size=size.tiny)
+plotshape(ta.crossunder(close,support),"Break support",shape.triangledown,location.abovebar,color=color.red,size=size.tiny)

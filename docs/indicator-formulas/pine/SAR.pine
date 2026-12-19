@@ -1,0 +1,9 @@
+//@version=6
+indicator("Market Analyzer SAR — Parabolic SAR", shorttitle="MA SAR", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+start=input.float(0.02,"AF start",minval=0.001,step=0.001)
+step=input.float(0.02,"AF step",minval=0.001,step=0.001)
+maxAf=input.float(0.2,"AF maximum",minval=0.01,step=0.01)
+plot(ta.sar(start,step,maxAf),"Parabolic SAR",style=plot.style_circles,color=color.blue)

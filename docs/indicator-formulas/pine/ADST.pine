@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer ADST — Adaptive Supertrend", shorttitle="MA ADST", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(10,"ATR / ER length",minval=2)
+base=input.float(3.0,"Base factor",minval=0.1)
+change=math.abs(close-close[len])
+noise=ta.sma(math.abs(ta.change(close)),len)*len
+er=noise>0?change/noise:0.0
+factor=base*(1.5-er*0.5)
+[st,dir]=ta.supertrend(factor,len)
+plot(st,"Adaptive Supertrend",color=dir<0?color.lime:color.red,linewidth=2)

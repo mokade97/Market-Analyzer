@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer REG5 — Regime 5-state + Sharp Reversal", shorttitle="MA REG5", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+emaFast=ta.ema(close,20)
+emaSlow=ta.ema(close,50)
+emaLong=ta.ema(close,200)
+adxLen=input.int(14,"ADX length",minval=2)
+[plus,minus,adx]=ta.dmi(adxLen,adxLen)
+trendUp=emaFast>emaSlow and close>emaLong
+trendDown=emaFast<emaSlow and close<emaLong
+state=trendUp?(adx>25?2:1):trendDown?(adx>25?-2:-1):0
+bgcolor(state==2?color.new(color.teal,88):state==1?color.new(color.green,92):state==-2?color.new(color.red,88):state==-1?color.new(color.orange,92):color.new(color.gray,94))
+plot(state,"Regime: -2..2",color=color.blue,style=plot.style_columns)
+plotshape(ta.change(state)!=0,"Regime change",shape.diamond,location=location.bottom,color=color.yellow,size=size.tiny)

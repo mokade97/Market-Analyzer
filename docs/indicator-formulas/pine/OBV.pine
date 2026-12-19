@@ -1,0 +1,7 @@
+//@version=6
+indicator("Market Analyzer OBV — OBV", shorttitle="MA OBV", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+obv=ta.cum(math.sign(ta.change(close))*volume)
+plot(obv,"OBV",color=color.teal,linewidth=2)

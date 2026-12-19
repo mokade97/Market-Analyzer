@@ -1,0 +1,10 @@
+//@version=6
+indicator("Market Analyzer KER — Kaufman ER 20", shorttitle="MA KER", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Length",minval=2)
+noise=ta.sma(math.abs(ta.change(close)),len)*len
+ker=noise>0?math.abs(close-close[len])/noise:0
+plot(ker,"Kaufman Efficiency Ratio",color=color.teal)
+hline(0.5,"Efficiency reference",color=color.gray)

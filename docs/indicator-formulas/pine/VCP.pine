@@ -1,0 +1,13 @@
+//@version=6
+indicator("Market Analyzer VCP — VCP / Base Finder", shorttitle="MA VCP", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Base length",minval=5)
+atr=ta.atr(14)
+range1=ta.highest(high,len)-ta.lowest(low,len)
+range2=ta.highest(high,len*2)-ta.lowest(low,len*2)
+contract=range1<range2*0.7 and ta.sma(volume,5)<ta.sma(volume,20)
+pivot=ta.highest(high,len)[1]
+plot(contract?pivot:na,"Approx. pivot",color=color.orange,linewidth=2,style=plot.style_linebr)
+plotshape(contract and close>pivot and volume>ta.sma(volume,20),"VCP breakout",shape.triangleup,location.belowbar,color=color.teal,size=size.tiny)

@@ -1,0 +1,12 @@
+//@version=6
+indicator("Market Analyzer AROON — Aroon 25", shorttitle="MA AROON", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(25,"Length",minval=2)
+// TradingView's built-in Aroon counts `len` intervals, i.e., len+1 bars.
+up=100*(len+ta.highestbars(high,len+1))/len
+down=100*(len+ta.lowestbars(low,len+1))/len
+plot(up,"Aroon Up",color=color.teal)
+plot(down,"Aroon Down",color=color.red)
+hline(50,"Midline",color=color.gray)

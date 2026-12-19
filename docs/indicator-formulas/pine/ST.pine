@@ -1,0 +1,9 @@
+//@version=6
+indicator("Market Analyzer ST — Supertrend 10/3", shorttitle="MA ST", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+atrLen=input.int(10,"ATR length",minval=1)
+factor=input.float(3.0,"Factor",minval=0.1,step=0.1)
+[st,direction]=ta.supertrend(factor,atrLen)
+plot(st,"Supertrend",color=direction<0?color.lime:color.red,linewidth=2)

@@ -1,0 +1,22 @@
+//@version=6
+indicator("Market Analyzer PAT — Price-action patterns: Entry / SL / TP + strength (Lens engine)", shorttitle="MA PAT", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot confirmation",minval=2)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float lastH=na
+var float prevH=na
+var float lastL=na
+var float prevL=na
+if not na(ph)
+    prevH:=lastH
+    lastH:=ph
+if not na(pl)
+    prevL:=lastL
+    lastL:=pl
+doubleTop=not na(lastH) and not na(prevH) and math.abs(lastH-prevH)<ta.atr(14)*0.25 and close<lastH
+doubleBottom=not na(lastL) and not na(prevL) and math.abs(lastL-prevL)<ta.atr(14)*0.25 and close>lastL
+plotshape(doubleTop,"Possible double top",shape.labeldown,location.abovebar,color=color.red,text="DT")
+plotshape(doubleBottom,"Possible double bottom",shape.labelup,location.belowbar,color=color.teal,text="DB")

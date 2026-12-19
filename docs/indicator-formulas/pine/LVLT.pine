@@ -1,0 +1,18 @@
+//@version=6
+indicator("Market Analyzer LVLT — Level Power table (nearest S/R)", shorttitle="MA LVLT", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(10,"Pivot lookback",minval=1)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+var float res=na
+var float sup=na
+if not na(ph)
+    res:=ph
+if not na(pl)
+    sup:=pl
+plot(res,"Nearest confirmed resistance",color=color.red,style=plot.style_stepline)
+plot(sup,"Nearest confirmed support",color=color.teal,style=plot.style_stepline)
+plotchar(res>close,"Resistance above",char="R",location=location.top,color=color.red)
+plotchar(sup<close,"Support below",char="S",location=location.bottom,color=color.teal)

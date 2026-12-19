@@ -1,0 +1,14 @@
+//@version=6
+indicator("Market Analyzer KC — Keltner 20/2", shorttitle="MA KC", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"EMA length",minval=1)
+atrLen=input.int(10,"ATR length",minval=1)
+mult=input.float(2.0,"ATR multiplier",minval=0.1,step=0.1)
+basis=ta.ema(close,len)
+atr=ta.atr(atrLen)
+u=plot(basis+mult*atr,"Upper",color=color.teal)
+l=plot(basis-mult*atr,"Lower",color=color.teal)
+plot(basis,"Basis",color=color.gray)
+fill(u,l,color=color.new(color.teal,92))

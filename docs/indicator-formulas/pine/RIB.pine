@@ -1,0 +1,11 @@
+//@version=6
+indicator("Market Analyzer RIB — EMA Ribbon 8-55", shorttitle="MA RIB", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+lens=input.int(8,"Fast length",minval=2)
+plot(ta.ema(close,lens),"EMA 8",color=color.teal)
+plot(ta.ema(close,13),"EMA 13",color=color.aqua)
+plot(ta.ema(close,21),"EMA 21",color=color.blue)
+plot(ta.ema(close,34),"EMA 34",color=color.orange)
+plot(ta.ema(close,55),"EMA 55",color=color.purple)

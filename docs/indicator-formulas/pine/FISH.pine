@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer FISH — Fisher 9", shorttitle="MA FISH", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(9,"Length",minval=2)
+hi=ta.highest(hl2,len)
+lo=ta.lowest(hl2,len)
+var float x=0.0
+x:=0.33*2*((hi!=lo?(hl2-lo)/(hi-lo):0.5)-0.5)+0.67*nz(x[1])
+x:=math.max(-0.999,math.min(0.999,x))
+var float fish=0.0
+fish:=0.5*math.log((1+x)/(1-x))+0.5*nz(fish[1])
+plot(fish,"Fisher",color=color.blue)
+plot(fish[1],"Trigger",color=color.orange)
+hline(0,"Zero",color=color.gray)

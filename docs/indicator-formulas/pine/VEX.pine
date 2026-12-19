@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer VEX — Volume Exhaustion", shorttitle="MA VEX", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Volume average",minval=1)
+volRatio=volume/math.max(ta.sma(volume,len),1)
+body=math.abs(close-open)
+rng=math.max(high-low,syminfo.mintick)
+upperWick=high-math.max(open,close)
+lowerWick=math.min(open,close)-low
+exhaustion=volRatio>2 and body/rng<0.35
+plot(volRatio,"Relative volume",color=color.blue)
+plotshape(exhaustion and upperWick>lowerWick,"Upper-wick exhaustion",shape.triangledown,location.top,color=color.red,size=size.tiny)
+plotshape(exhaustion and lowerWick>upperWick,"Lower-wick exhaustion",shape.triangleup,location.bottom,color=color.teal,size=size.tiny)
+hline(1,"Average",color=color.gray)

@@ -1,0 +1,19 @@
+//@version=6
+indicator("Market Analyzer LVL — Liquidity Levels + Strength", shorttitle="MA LVL", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+left=input.int(5,"Pivot bars",minval=1)
+right=input.int(5,"Confirm bars",minval=1)
+ph=ta.pivothigh(high,left,right)
+pl=ta.pivotlow(low,left,right)
+var float lastHigh=na
+var float lastLow=na
+if not na(ph)
+    lastHigh:=ph
+if not na(pl)
+    lastLow:=pl
+plot(lastHigh,"Last swing resistance",color=color.red,style=plot.style_stepline)
+plot(lastLow,"Last swing support",color=color.teal,style=plot.style_stepline)
+plotshape(not na(ph),"Confirmed swing high",shape.circle,location=location.abovebar,color=color.red,size=size.tiny,offset=-right)
+plotshape(not na(pl),"Confirmed swing low",shape.circle,location=location.belowbar,color=color.teal,size=size.tiny,offset=-right)

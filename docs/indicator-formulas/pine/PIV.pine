@@ -1,0 +1,34 @@
+//@version=6
+indicator("Market Analyzer PIV — Pivot Points (daily)", shorttitle="MA PIV", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+// Builds prior-day levels from chart bars; chart sessions/timezone may differ from exchange daily bars.
+newDay=ta.change(time("D"))!=0
+var float dayHi=na
+var float dayLo=na
+var float prevHi=na
+var float prevLo=na
+var float prevClose=na
+if na(dayHi)
+    dayHi:=high
+    dayLo:=low
+else if newDay
+    prevHi:=dayHi
+    prevLo:=dayLo
+    prevClose:=close[1]
+    dayHi:=high
+    dayLo:=low
+else
+    dayHi:=math.max(dayHi,high)
+    dayLo:=math.min(dayLo,low)
+p=(prevHi+prevLo+prevClose)/3
+r1=2*p-prevLo
+s1=2*p-prevHi
+r2=p+(prevHi-prevLo)
+s2=p-(prevHi-prevLo)
+plot(p,"Prior-day Pivot",color=color.orange,linewidth=2)
+plot(r1,"R1",color=color.red)
+plot(s1,"S1",color=color.teal)
+plot(r2,"R2",color=color.new(color.red,35))
+plot(s2,"S2",color=color.new(color.teal,35))

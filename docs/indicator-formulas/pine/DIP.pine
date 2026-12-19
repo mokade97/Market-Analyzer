@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer DIP — Dip Setup preset (Ichimoku + 2× Supertrend + pivots + EMA 50/200)", shorttitle="MA DIP", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+ema50=ta.ema(close,50)
+ema200=ta.ema(close,200)
+[fastST,fastDir]=ta.supertrend(2.0,10)
+[slowST,slowDir]=ta.supertrend(3.0,20)
+upTrend=close>ema200 and ema50>ema200 and slowDir<0
+pullback=upTrend and low<=ema50 and close>ema50 and fastDir<0 and fastDir[1]>0
+plot(ema50,"EMA50",color=color.orange)
+plot(ema200,"EMA200",color=color.blue)
+plot(fastST,"Fast Supertrend",color=fastDir<0?color.teal:color.red)
+plot(slowST,"Slow Supertrend",color=slowDir<0?color.lime:color.maroon)
+plotshape(pullback,"Dip setup (approx)",shape.triangleup,location.belowbar,color=color.teal,text="DIP")

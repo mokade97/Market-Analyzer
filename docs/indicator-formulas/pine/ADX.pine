@@ -1,0 +1,10 @@
+//@version=6
+indicator("Market Analyzer ADX — ADX 14", shorttitle="MA ADX", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"DI length",minval=1)
+smooth=input.int(14,"ADX smoothing",minval=1)
+[plus,minus,adx]=ta.dmi(len,smooth)
+plot(adx,"ADX",color=color.blue,linewidth=2)
+hline(25,"Trend threshold",color=color.gray)

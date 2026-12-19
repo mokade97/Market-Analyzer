@@ -1,0 +1,10 @@
+//@version=6
+indicator("Market Analyzer RVOL — Relative Volume 20", shorttitle="MA RVOL", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Average length",minval=1)
+rvol=volume/math.max(ta.sma(volume,len),1)
+plot(rvol,"Relative Volume",color=color.blue)
+hline(1,"Average",color=color.gray)
+hline(2,"High participation",color=color.orange)
