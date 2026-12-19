@@ -1,0 +1,691 @@
+{
+  "package": "market-analyzer-v170-git-update",
+  "package_type": "repository-relative overlay; not a git patch or full repository",
+  "date_utc": "2026-09-20",
+  "app_version": "v170",
+  "file_count_excluding_manifest": 133,
+  "validation": {
+    "build": "PASS: python3 build.py",
+    "javascript_syntax": "PASS: node --check on modified JS files",
+    "tests": {
+      "main": "463 passed, 0 failed",
+      "research_audit": "11 passed",
+      "shadow_overlays": "10 passed",
+      "total": 484
+    }
+  },
+  "excluded": [
+    ".git",
+    "bot/state.json",
+    "bot/public/bot.json",
+    "tests/node_modules",
+    "credentials"
+  ],
+  "files": [
+    {
+      "path": "bot/bot.js",
+      "size": 25139,
+      "sha256": "9704f1a83ef64e0c4799467092f85231280e5680774ab7a32074c2e6b2ce7ac1"
+    },
+    {
+      "path": "bot/research_audit.js",
+      "size": 17930,
+      "sha256": "54d79bf645e726feb3d5ae8ea4963d512b7c9d580517df94d4cb577873d336cc"
+    },
+    {
+      "path": "bot/engine.js",
+      "size": 188542,
+      "sha256": "9888effd8f20d2fbd2c9613a9022210c0488a2ba5d4d24133806f17a9bcfdce3"
+    },
+    {
+      "path": "bot/notealert-policy.js",
+      "size": 10967,
+      "sha256": "82703fac3016dd36e436867796709256fae5126808f6bef12a5c18cb384eec34"
+    },
+    {
+      "path": "bot/skill.txt",
+      "size": 65337,
+      "sha256": "101bd680897aa829b316394a8f3cdf3453510fc5d191c39e4f99778f39902258"
+    },
+    {
+      "path": "src/agents.js",
+      "size": 15811,
+      "sha256": "fd71d0330204e01b4aa1f77aca9e2bd00aea529cf2974ba7b980336621d60f34"
+    },
+    {
+      "path": "src/botui.js",
+      "size": 71154,
+      "sha256": "19b9be705413e4538e5c0eb57d19c76eec0f293137a7d43fb35da6b18db95a61"
+    },
+    {
+      "path": "src/ind4.js",
+      "size": 29945,
+      "sha256": "7fd14f0b57e3bca22592a634ac91bfd6693ce27a93752a1f0e577492e17db8af"
+    },
+    {
+      "path": "src/indhelp.js",
+      "size": 72906,
+      "sha256": "9b7974ed9693f882d6ad59d6a76dcec6bcffee5ec327f5e3d932ca9a0d9b8a86"
+    },
+    {
+      "path": "src/index.template.html",
+      "size": 303554,
+      "sha256": "5ba5c82d491b360b8bf992c8440d02b4e59b4fbf8be2f2b56b4d778e9b4326e9"
+    },
+    {
+      "path": "src/lens2.js",
+      "size": 89098,
+      "sha256": "663947d5c58f5d39f2fadfea92cc58bd52bd8047bdd64610bb851c6f75d0e0d9"
+    },
+    {
+      "path": "src/lensui.js",
+      "size": 52785,
+      "sha256": "4971cc384bea0d4dbe876b98f3db184403eaff220345a72498ef0e85877115d9"
+    },
+    {
+      "path": "src/lwchart.js",
+      "size": 150766,
+      "sha256": "af73dd21167df6c18db917e3440324b84ea2fd2a51992fc281bcd1636fffa81f"
+    },
+    {
+      "path": "src/sessions.js",
+      "size": 11321,
+      "sha256": "2274ef66cda66a5dfb9191ca6d26a25765d3ff2f0c48d47583e2acda1d025544"
+    },
+    {
+      "path": "index.html",
+      "size": 2873761,
+      "sha256": "180988bef96d93662678ef21e3728d9692807a8f31d4c2b07278a06ff03deb0a"
+    },
+    {
+      "path": "sw.js",
+      "size": 6873,
+      "sha256": "6828ef2c19856b7206a72b46877e7a08f3df4814ab5e36ef53538fbb8a67b10c"
+    },
+    {
+      "path": "docs/ACADEMY_BEGINNER_BOOK_FA.html",
+      "size": 72677,
+      "sha256": "fdf3859fb991e0a51c6dc101616a51c5ef61a02b0feb41cc26544691ab0aa21b"
+    },
+    {
+      "path": "tests/package.json",
+      "size": 206,
+      "sha256": "08a6e79d53c3095a9b016ce8d94d3db41af7a6ee5b62a9a9c2d08290130ecef4"
+    },
+    {
+      "path": "tests/run.js",
+      "size": 149792,
+      "sha256": "79319607369d8bafa59bbc467153f548a3abb99f848aeeec7b263003b740b8f1"
+    },
+    {
+      "path": "tests/research_audit_check.js",
+      "size": 6095,
+      "sha256": "1316ce4a24cbd453a52519f8f31bb81350f3909050169d44b06f4c043fde8575"
+    },
+    {
+      "path": "tests/shadow_overlays_check.js",
+      "size": 4509,
+      "sha256": "b26bf29bb667e4ec9a9ac58661aefcc73c5d1ea3237b2a5dde3cfec1e45ea2e2"
+    },
+    {
+      "path": "docs/indicator-formulas/FORMULAS.json",
+      "size": 178995,
+      "sha256": "bc5c8e14f9489706ededdf3fada72d97ab5cc1f50226b9333bb06e0f61359789"
+    },
+    {
+      "path": "docs/indicator-formulas/FORMULA_INDEX.csv",
+      "size": 6862,
+      "sha256": "90d32aad2dc1f755085c0da696fc3b15524d89f69a73f3db041bb554b780a4aa"
+    },
+    {
+      "path": "docs/indicator-formulas/README_FA.md",
+      "size": 1330,
+      "sha256": "fc825ceb81a3d0b6f8787c67e436d4880ccd80a57864772b2bdd1abfd32d2347"
+    },
+    {
+      "path": "docs/indicator-formulas/javascript/README_FA.md",
+      "size": 1769,
+      "sha256": "d6d6a6c36a0327b4dfa126b40e47cb5b1e90f6a77f63889f1841c36800301b70"
+    },
+    {
+      "path": "docs/indicator-formulas/javascript/market_analyzer_105.js",
+      "size": 137909,
+      "sha256": "397a3806a1e25fb3a504e0a97b82a722c61dfa56a117d6cde3c10d645621bb5a"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ADL.pine",
+      "size": 579,
+      "sha256": "7d02832161139ae01048a5e3a53bd07f6eaa6827a50a0d463218b4f94f929343"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ADST.pine",
+      "size": 792,
+      "sha256": "18064d4fa2abd0a341ffbe118fc088a7a22118e90425efeb47e9f8c12c9b003c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ADX.pine",
+      "size": 617,
+      "sha256": "cc4de80ae65059aa89bb41bacb81bb9eae87149dc0b193991c65f47f3b5f1205"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ALMA.pine",
+      "size": 633,
+      "sha256": "4fea58354ba7fe812be934754bdfbb6a6d445c1a67097a8dab227ec0a7268260"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/AO.pine",
+      "size": 668,
+      "sha256": "53a0f3106dc603604a5b04940e51d37dccc5bab0f1d574799d7598bf13f4114e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/AROON.pine",
+      "size": 724,
+      "sha256": "dcbff1641f718cd9d61ef1c7c71cc5cbe9a70009b2c85834f5566455b5c27c20"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ATR.pine",
+      "size": 497,
+      "sha256": "97d5951a0c356ef7daa3a0f9337a7b05c0a4c5c0651356f0a5a7acd0ef0bdc98"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ATRTS.pine",
+      "size": 748,
+      "sha256": "1ff5c348a7a2eeb42b577ed25b1c7be9de429c29cda2cf1fd59a7abea7196b48"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/BBW.pine",
+      "size": 656,
+      "sha256": "e3ded369547aafc35f0f07ffd357a07dff0c29a5238af68a14b3c1039d6f67ea"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/BOLL.pine",
+      "size": 753,
+      "sha256": "b8b10b68c3f43dc9779b5bae024483b442658c14a61224109305e00dbb9ff300"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/BOP.pine",
+      "size": 597,
+      "sha256": "3036e920ddfce390a6278c9a588f9aedf32ba354bcb0d8f872f237a0a5d6f360"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CCI.pine",
+      "size": 559,
+      "sha256": "0c76aada4b32c8668953e812ae39ca3c717037b3d462c6bd87e1a0a8b9b23d5d"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CHO.pine",
+      "size": 697,
+      "sha256": "e17851dd1f741d3867bb5551c7f67024ad332db135124d88e47ac07450464ce8"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CHOP.pine",
+      "size": 721,
+      "sha256": "d452f55a35a9f8729fddd4ac4baf408ab0c7fa6d11be69cc522a127eb862a02c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CMF.pine",
+      "size": 676,
+      "sha256": "41e872027dad950347e8d18fd4b2cd7bc0f0f26b5273df1b98bb7bdaf5fe84e9"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CMO.pine",
+      "size": 595,
+      "sha256": "36c31633cb655652e47ada801481759b841aa3758264b6bf6e80cddef36540ea"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CONF.pine",
+      "size": 754,
+      "sha256": "aeff660656bdd6f02b943d84ac4e3cc609612c40d5d1b36e1b5808af47ba55a1"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/COPP.pine",
+      "size": 687,
+      "sha256": "4a2337453bba7f62750b7f6207c33d9d8f8757035f80d25f705187f4b785de82"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CRSI.pine",
+      "size": 899,
+      "sha256": "71aae12632acbb0e772be2ffad1f1fb7e80e9b9375d53bd4a0252dfec2e05b91"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/CVD.pine",
+      "size": 781,
+      "sha256": "477f1738acbdd3fe5204428ad509599584ecbb5f4002447baec3dcc264cd157c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/DEMA.pine",
+      "size": 529,
+      "sha256": "175efc23cd292d4212549af48ca0719ba31eb7c64a9e10d816840c6e8dd165c2"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/DIP.pine",
+      "size": 1076,
+      "sha256": "061cfd76d637cdc0ba77cb61e10f844aa9faa6eac3e9f8a1725dfd5c12321d5e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/DMI.pine",
+      "size": 639,
+      "sha256": "8e371d044f4d6b114d94c2d7aa3cd58371ed93bb401bc74506fa2092e0f9b8a4"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/DON.pine",
+      "size": 709,
+      "sha256": "a79b7e4615d10bdf7aa1776d75cc211cf67a9890d85e5c81def2e4cb5a1bb5d8"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/DPO.pine",
+      "size": 574,
+      "sha256": "1ce52fc381cef741bb0ef1392d1399e1004a558665ef710868cb57ffc489a3cc"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/EFI.pine",
+      "size": 593,
+      "sha256": "a2c9aa96cfaa1f87cf6dc4fed25ed910dbb94c964cccc9ff33abb4dabb03e2e1"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/EMA.pine",
+      "size": 743,
+      "sha256": "6ba6d42ea5b9b83c8399bed06e4b91a2b4081f4379e0e09e3fba8a5b1ad8fe44"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/EMA9.pine",
+      "size": 861,
+      "sha256": "7e0696d00a165ef29c63a91f72ce1ca11c0a1106a52c1a597da61ef56452673f"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ENV.pine",
+      "size": 711,
+      "sha256": "bba80e519d493cf16ef4d5a106b5ecd811d53f459e0324a1dc5f7fba188ce2e1"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/EQ.pine",
+      "size": 1094,
+      "sha256": "acd3695ab434136d337cc9ada6e31c35542cc9c0bcb07bc70a71f5c4b61e1fa8"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/FISH.pine",
+      "size": 784,
+      "sha256": "2951b3ffb927e45e4a68e13ec1497c5283ee8e33ba553c8458aca0f30d1656a4"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/FVG.pine",
+      "size": 1094,
+      "sha256": "188fc80d51464af19e57aaa7f1b919d136be81574f99f4a4084df4895e511ad6"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/HMA.pine",
+      "size": 500,
+      "sha256": "c7718e04eb3f951ee109d50e018e731b2df1deb8e1e2b1bc7fbf7b6e8aeee62e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/HV.pine",
+      "size": 658,
+      "sha256": "ca76c87242d8324bf63aed470867e14f2c78b232bfd8c7efe86ff805491bae47"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ICHI.pine",
+      "size": 1089,
+      "sha256": "176c59b58003def324852d207e643ae3a4609fea21123ef474a5c214a397b4ea"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/KAMA.pine",
+      "size": 914,
+      "sha256": "b0d51809a8ad91b9ded92fb96ec00ad66168faa950fea3fdfa91b11c00bc0c15"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/KC.pine",
+      "size": 768,
+      "sha256": "b53edcaa10c54e1c0e8aa8e87a39aebc50713f424bd54923575a06e2c825e560"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/KER.pine",
+      "size": 650,
+      "sha256": "9ed83afe3ac6abd9f11b8d1239483544b3cb511f678b356cb6682b999200ae19"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/LIQ.pine",
+      "size": 1153,
+      "sha256": "e21b7c1bb9808963ad466c4dd3d8cc4e21183f78baacc7f92f0f544a95680a13"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/LSMA.pine",
+      "size": 521,
+      "sha256": "f15aa7182c310e6fe966145457950f24ea32b8a457ddf0880b30138741947449"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/LSPRO.pine",
+      "size": 1689,
+      "sha256": "e2e9451762c2c26241e7faf1189b79edd767f2ac9dac12b832a86044065beb85"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/LVL.pine",
+      "size": 1129,
+      "sha256": "85eb758fe22fc78b0b8aa2b969d137d21310492bb98e4d6ec52a084111c0479d"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/LVLT.pine",
+      "size": 990,
+      "sha256": "ab749aca353013ec4e204b3cad5206df640f327ac5e7b899c94461c17e036646"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MACD.pine",
+      "size": 734,
+      "sha256": "e1905e11e03a454b58f5a90d1dad53f58b8b250e70137f7d6251dba9973dac55"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MACRO.pine",
+      "size": 851,
+      "sha256": "41e80d371c0d26466918a2237a882e582166f891e0098216593e3f7fd06dbd7e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MAFILL.pine",
+      "size": 716,
+      "sha256": "91409b3ee6663e7043864e726330c9c8b8cc4d424f4c9a2c63ab00cd451e8f0a"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MAX.pine",
+      "size": 884,
+      "sha256": "772906d8ca15665bcd2c7bfde518e037fefa78275c1484201def67d5cebe4661"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MFI.pine",
+      "size": 566,
+      "sha256": "844266d5f12e7d6596ccb343dd9f6f5dd487924d0d342b951648c44313e51cd7"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MOM.pine",
+      "size": 531,
+      "sha256": "295a38b8e4bb1e4a30b9da44d331e5828dd39e36b1be6a42e1d9849bbf702e5b"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MONDAY.pine",
+      "size": 1547,
+      "sha256": "7546656b58a0401e312c35c3dd4c1442f105fbe9bcb8b36cd48178ec6db1a110"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/MSB.pine",
+      "size": 1181,
+      "sha256": "b3da5d3de0bb6f5baa71f070749f2e3200d8fbd55e7cf52676d77012901738ee"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/NR.pine",
+      "size": 618,
+      "sha256": "53d745a596a69fa6e706dbec3a81e3095dde4aaf25b4587fca9cf51ec390541a"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/OBRE.pine",
+      "size": 1499,
+      "sha256": "de0eb355ffc56158f44c96ed4b66ec3d02a600e3026a36226d8a024ec6b9f900"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/OBV.pine",
+      "size": 495,
+      "sha256": "5c92e6a36de14d956e234115ad00a547973af619b6052eeb097bdfe7ab0ea2e2"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PACF.pine",
+      "size": 848,
+      "sha256": "a5ba08f10b6cdac6228cbc633d5ab3e4afc20f77bdb352659e9119cae00e0316"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PAT.pine",
+      "size": 1180,
+      "sha256": "27eae05ace49fb80de8c8ba8cfdaef2147f9702c9875d63d95630f33a611841e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PCTB.pine",
+      "size": 724,
+      "sha256": "126ea99fe0d74533a4046f1a7fa1ce25633592170d9de9b574d821356907adb4"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PDA.pine",
+      "size": 749,
+      "sha256": "1656887779a331d3cc23aeaf60add24d7e18bd4c12a8fc7ab9b3b18d80d2c5cf"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PIV.pine",
+      "size": 1214,
+      "sha256": "3f35af0b28ada3a066415792d14c711777c05d05829ba32ad8e725a75b3cdf4b"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PLAN.pine",
+      "size": 1127,
+      "sha256": "66fc2f5423d65a4e3c931dccbaf7431787f87898e4128653fea901946817c18e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PPO.pine",
+      "size": 780,
+      "sha256": "d761efc16194fd002bbaf7ec1de886c7bc738c6730329f1a9df9425547277435"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/PVT.pine",
+      "size": 527,
+      "sha256": "9172055df1bd712a1ae832a65644f200a9de427fe4d312b7bf55cdffe7ab9020"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/README_FA.md",
+      "size": 2043,
+      "sha256": "c91c3ee5ed0698bef899fc94e3ddb73f0d5075207ff6927e45252ebc9d203ff6"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/REG5.pine",
+      "size": 1127,
+      "sha256": "72e9c81328002987e196b69a8fd3a7e0d21fa1c4196a026da20560015388f18b"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RIB.pine",
+      "size": 738,
+      "sha256": "6e83ca6d51e8580ac3e97107ff38fd85ea0ed8160c0b76634352b7d1a91ca92c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RNG.pine",
+      "size": 816,
+      "sha256": "c134fe23ed66d27bb865e743e0dbb73f667d719bc0a4aaf643ce5fdc530cfbaf"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ROC.pine",
+      "size": 535,
+      "sha256": "4b3136e253d7c0a968898d68e3719cb318c6f25e53038a97b6e93c1e9f74b94e"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RSI.pine",
+      "size": 621,
+      "sha256": "a64c6c5b12978b76542028e1061ee557ef0fe85ee967fa162635f928d88b725b"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RSIB.pine",
+      "size": 871,
+      "sha256": "32734bb1d3c16ebc0f65ef5a9f1063bb4930470a2437036cda86d1c21ece13af"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RVGI.pine",
+      "size": 704,
+      "sha256": "bb663e31750590059b3e33f2de1873219ebefd62929f348c44b8eab59a176995"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RVI.pine",
+      "size": 725,
+      "sha256": "76cf7c104237de5af06b30bcb28288fcc481187f83ffd248b6d2a92a52a45aec"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/RVOL.pine",
+      "size": 638,
+      "sha256": "e145bc07642169b8bcd89f3a9ed886d39b677ea2e1cf1e75ce222b4689967fe1"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SAR.pine",
+      "size": 675,
+      "sha256": "c34e9748a5aeb0f8c86516d5056dd2e4157f595573d18434def56f1ac37e64e7"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SCORE.pine",
+      "size": 1143,
+      "sha256": "f8d9dcc1af88b3c5f0b5883e590da2e79cbd1cb856ecfe8276cc88d5316656f0"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SD.pine",
+      "size": 507,
+      "sha256": "c7684814ff9f8d050c6ed7d8bf0073f69b31212b21c1be7c1188f28d6a66ba23"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SDZ.pine",
+      "size": 1123,
+      "sha256": "913347a8b24366882ed3d5cf3f02261a9cb685625f9a666a9aa189c8a121a674"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SESSIONS.pine",
+      "size": 1160,
+      "sha256": "94f92195800939a9b3e661fe403fe58cc713e156eaf6b2ac5af8f76de9d4ad9c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SMA.pine",
+      "size": 725,
+      "sha256": "9493cda01d8faf6ba0d7dde03b208b8a5646a6e7c4daeee0aecc68a32d00deb0"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SMMA.pine",
+      "size": 510,
+      "sha256": "6802b2b485d5536c847d3887299ba34c8b7effec859609dfe8a3b01e56f563d3"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SQZ.pine",
+      "size": 948,
+      "sha256": "4e989eb6132b2a882a41911b1ac51e41b1a3a14f02996612b7a8c30eff460305"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/SQZB.pine",
+      "size": 1030,
+      "sha256": "c9d2091a6c9abe95dc7d4685e1affd78e87d402ba8507fc188ee98d2f22d1bde"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ST.pine",
+      "size": 625,
+      "sha256": "a2de9057cc8678a3774e561b032540a7fdb13ef67ecd65fb12934ac9a331f75f"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/STOCH.pine",
+      "size": 749,
+      "sha256": "d2cd2c3442f4c81eb688e710f061b60d2218eed5003a2535c9936387df3bf257"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/STOCHRSI.pine",
+      "size": 979,
+      "sha256": "73914f4d50e68260fa6ce90c98158c5f866ea35eaf74a1b0bfff69e7808b05a9"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/STPSR.pine",
+      "size": 1373,
+      "sha256": "bd1ade0726f01c4322b33893cee9cc99e871540ad4ffd501f72282cd7f716f95"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/STRONG.pine",
+      "size": 939,
+      "sha256": "7febcff8e30b4a8ebe9d7465d223fa65ee7386b5fcb4225b015138c43e3fd8b2"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/TEC.pine",
+      "size": 770,
+      "sha256": "d09ae0d50ecc2c92fe47eb75cd840d2f464da3d265064464964818b3d629723c"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/TEMA.pine",
+      "size": 558,
+      "sha256": "990e409bbfe7801c1940cbba47a308e03e026bc73fb75b706a467a60e5abefdf"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/TL.pine",
+      "size": 1112,
+      "sha256": "751c16342577093ab1673eae7c8f92acf49472b9ac6d31d704a041700bd3e66d"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/TRIX.pine",
+      "size": 578,
+      "sha256": "2d0583e4be3cf4ed23a6dd72cd7d95d59e563989eafe549616e894a4b9236b52"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/TSI.pine",
+      "size": 809,
+      "sha256": "b84e9a16ab1afab05f80f35ec0993aeafd4013cf78454bbe4d091b6701e73f5f"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/ULCER.pine",
+      "size": 608,
+      "sha256": "3143a7b07638c251440715775697b41d680e3d7668bd4e0b86411356821795a3"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/UO.pine",
+      "size": 851,
+      "sha256": "7806b0f1d913e952bc40f2cb9a911c55b0658485678940dfd8e1e908f9db5ac4"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VCP.pine",
+      "size": 941,
+      "sha256": "4892609d5fb49cc5ee98fccfee1f31a3042e5c2a5e7c964fe977767bfcdc2916"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VEX.pine",
+      "size": 1071,
+      "sha256": "b4cde3a5317df5e10899633869ecbe04ac93d2740365d2d8ed4c7edf80149666"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VOB.pine",
+      "size": 1014,
+      "sha256": "867379a43204fec530d4448c16ffac7548bd81d3e5c33e88ad91357a9b40c2c2"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VOL.pine",
+      "size": 551,
+      "sha256": "252d96cc92e2d0d8efc4531717394f2fc9929c054e5ee6c214db037280ca5ada"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VOSC.pine",
+      "size": 642,
+      "sha256": "ae26440992722d406ecf78917b509329c1f458d44fb149fb1f7b7a64e979a688"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VP.pine",
+      "size": 2552,
+      "sha256": "13be368c117e29b570368eed1ea4c72c894a7836f01a0ec2e436285ae3fbef67"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VRVP.pine",
+      "size": 2570,
+      "sha256": "8b995735ca7a65938b7139ae2d3ec845b6caad319573c3bcf13347e71792c7ed"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VTX.pine",
+      "size": 766,
+      "sha256": "e0702a0c3f2618b8d9fe1aec7db6f5b14e61644c2dd3ac3e51ef8dc79d9d7b57"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VWAP.pine",
+      "size": 854,
+      "sha256": "3313f5465d151e0b931cec55ec4179a8dc7557756f8fbb73e77096f1df27a514"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/VWMA.pine",
+      "size": 505,
+      "sha256": "815eaf7d671faec253e3f96aa1b2a39b33c26d208cdb93f5a70b6d9e5b83ee86"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/WMA.pine",
+      "size": 502,
+      "sha256": "4bbb6bde56498fd2a46612507642416589cc5bc5461aa46f1498ba3e772e43de"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/WOLFE.pine",
+      "size": 1183,
+      "sha256": "5f54ecf99de8e1d3af1bdba00da76f4af212103c3964ee31885a8036fbe34852"
+    },
+    {
+      "path": "docs/indicator-formulas/pine/WPR.pine",
+      "size": 581,
+      "sha256": "05d1f52d21e3bb3827720f265f2d898be998301c9aaf9f61ecc7a9b3a86c3857"
+    },
+    {
+      "path": "UPDATE_README_FA.md",
+      "size": 2481,
+      "sha256": "503c231cbd0baa3304e702e313333ebb5297527fe4fd4857602227617a0b7d89"
+    }
+  ]
+}

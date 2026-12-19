@@ -1,4 +1,4 @@
-const CACHE = 'fcalc-v170-b58a9a88';
+const CACHE = 'fcalc-v170-8af9ecd0';
 const SHELL = [
   "./",
   "./index.html",

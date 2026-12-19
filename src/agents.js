@@ -32,7 +32,7 @@ async function run(){const box=$('rtBox');box.style.display='';const btn=$('rtBt
   const step=(s,extra='')=>{box.innerHTML=`<div class="card" style="margin:0;padding:10px"><b>${t().rtTitle} — ${q} ${tf}</b> <span class="hint" style="display:inline">(${t().rtCost})</span><div class="hint" style="margin-top:6px"><span class="spin" style="border-color:var(--acc);border-top-color:transparent"></span>${s}</div>${extra}</div>`;};
   try{step(t().rtStep1);
     const [all,mtf,live,meta]=await Promise.all([lens.buildAll(q,tf),window.mtfData?mtfData(q).catch(()=>null):null,window.mkFetchLive?mkFetchLive().catch(()=>null):null,window.metaAny?metaAny(q).catch(()=>null):null]);
-    if(!all||!all.packet)throw new Error(t().lensNoData);const ctx={sym:q,tf,packet:all.packet,bt:all.backtest,mtf,live,meta,metal:!!(window.isMetal&&isMetal(q))};window.lensLast={key:q+'|'+tf,p:all.packet,bt:all.backtest,sym:q,tf};
+    if(!all||!all.packet)throw new Error(t().lensNoData);const ctx={sym:q,tf,packet:all.packet,bt:all.backtest,mtf,live,meta,metal:!!(window.isMetal&&isMetal(q))};window.lensLast={key:q+'|'+tf,p:all.packet,bt:all.backtest,sym:q,tf};if(window.__tvLw&&typeof window.__tvLw.recalcIndicators==='function')window.__tvLw.recalcIndicators();
     const t0=Date.now();const el=()=>` <span class="hint" style="display:inline">${Math.round((Date.now()-t0)/1000)} ${t().rtElapsed}</span>`;const web=!!($('chatWeb')&&$('chatWeb').checked);
     const safe=async(name,fn)=>{try{return await fn();}catch(e){return {error:(e.message||e)+'',note:t().rtAgentFail};}};
     step(t().rtStep2+' 🧮'+el());const tech=await safe('tech',()=>llm(techPrompt(ctx)).then(parseJ));

@@ -1199,13 +1199,13 @@ export const FORMULAS = {
     "pineParity": "approximation"
   },
   "RVGI": {
-    "nameFa": "شاخص قدرت نسبی RVGI",
+    "nameFa": "شاخص توان نسبی (RVGI)",
     "label": "RVGI 10 (Relative Vigor)",
     "group": "mom",
     "pane": "sub",
     "params": {},
     "calcKind": "registered-function",
-    "formulaJS": "k=>{/* v157 #348: Ehlers RVGI — symmetric 4-bar weighting of (C-O) and (H-L), SMA 10, signal = 4-bar weighted of RVI */const n=k.length;const num=new Array(n).fill(null),den=new Array(n).fill(null);for(let i=3;i<n;i++){const a=j=>k[i-j].c-k[i-j].o,b=j=>k[i-j].h-k[i-j].l;num[i]=(a(0)+2*a(1)+2*a(2)+a(3))/6;den[i]=(b(0)+2*b(1)+2*b(2)+b(3))/6;}const P=10;const r=new Array(n).fill(null);for(let i=P+2;i<n;i++){let sn=0,sd=0,ok=true;for(let j=i-P+1;j<=i;j++){if(num[j]==null){ok=false;break;}sn+=num[j];sd+=den[j];}r[i]=ok&&sd?sn/sd:null;}const sg=r.map((v,i)=>i<3||[0,1,2,3].some(j=>r[i-j]==null)?null:(r[i]+2*r[i-1]+2*r[i-2]+r[i-3])/6);return {r,s:sg};}",
+    "formulaJS": "k=>{/* v157 #348: Ehlers RVGI — symmetric 4-bar weighting of (C-O) and (H-L), SMA 10, signal = 4-bar weighted of RVGI itself */const n=k.length;const num=new Array(n).fill(null),den=new Array(n).fill(null);for(let i=3;i<n;i++){const a=j=>k[i-j].c-k[i-j].o,b=j=>k[i-j].h-k[i-j].l;num[i]=(a(0)+2*a(1)+2*a(2)+a(3))/6;den[i]=(b(0)+2*b(1)+2*b(2)+b(3))/6;}const P=10;const r=new Array(n).fill(null);for(let i=P+2;i<n;i++){let sn=0,sd=0,ok=true;for(let j=i-P+1;j<=i;j++){if(num[j]==null){ok=false;break;}sn+=num[j];sd+=den[j];}r[i]=ok&&sd?sn/sd:null;}const sg=r.map((v,i)=>i<3||[0,1,2,3].some(j=>r[i-j]==null)?null:(r[i]+2*r[i-1]+2*r[i-2]+r[i-3])/6);return {r,s:sg};}",
     "pineFile": "pine/RVGI.pine",
     "pineParity": "approximation"
   },
