@@ -1,0 +1,19 @@
+//@version=6
+indicator("Market Analyzer VWAP — VWAP (daily)", shorttitle="MA VWAP", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+src=input.source(hlc3,"Source")
+// Reset cumulative price-volume at each UTC calendar day, matching the app's daily VWAP convention.
+utcDay=dayofmonth(time,"Etc/UTC")
+newDay=ta.change(utcDay)!=0
+var float sumPV=na
+var float sumV=na
+if barstate.isfirst or newDay
+    sumPV:=src*volume
+    sumV:=volume
+else
+    sumPV:=sumPV+src*volume
+    sumV:=sumV+volume
+vwap=sumV>0?sumPV/sumV:na
+plot(vwap,"UTC daily VWAP",color=color.orange,linewidth=2)

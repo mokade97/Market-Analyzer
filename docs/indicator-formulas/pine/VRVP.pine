@@ -1,0 +1,59 @@
+//@version=6
+indicator("Market Analyzer VRVP — Visible Range Volume Profile (VRVP)", shorttitle="MA VRVP", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+// The last N bars approximate a visible-range profile; Pine cannot read chart zoom in this port.
+profileCalc(int barsBack,int rowCount,float vaPct) =>
+    float top=ta.highest(high,barsBack)
+    float bottom=ta.lowest(low,barsBack)
+    float step=math.max((top-bottom)/rowCount,1e-10)
+    array<float> hist=array.new<float>(rowCount,0.0)
+    float total=0.0
+    for i=0 to barsBack-1
+        float bh=high[i]
+        float bl=low[i]
+        float vol=nz(volume[i],0.0)
+        if not na(bh) and not na(bl)
+            int a=int(math.floor((bl-bottom)/step))
+            int z=int(math.floor((bh-bottom)/step))
+            a:=math.max(0,math.min(rowCount-1,a))
+            z:=math.max(a,math.min(rowCount-1,z))
+            float share=vol/(z-a+1)
+            for r=a to z
+                array.set(hist,r,array.get(hist,r)+share)
+            total+=vol
+    int pocIdx=0
+    for r=1 to rowCount-1
+        if array.get(hist,r)>array.get(hist,pocIdx)
+            pocIdx:=r
+    int lowIdx=pocIdx
+    int highIdx=pocIdx
+    float acc=array.get(hist,pocIdx)
+    float target=total*vaPct/100.0
+    for stepNo=0 to rowCount-1
+        if acc<target
+            float up=highIdx<rowCount-1?array.get(hist,highIdx+1):-1.0
+            float dn=lowIdx>0?array.get(hist,lowIdx-1):-1.0
+            if up>=dn
+                highIdx:=math.min(rowCount-1,highIdx+1)
+                acc+=math.max(0.0,up)
+            else
+                lowIdx:=math.max(0,lowIdx-1)
+                acc+=math.max(0.0,dn)
+    [bottom+(pocIdx+0.5)*step,bottom+(highIdx+1)*step,bottom+lowIdx*step]
+lookback=input.int(100,"Visible-window proxy bars",minval=10,maxval=500)
+rows=input.int(32,"Rows",minval=5,maxval=100)
+va=input.float(70,"Value area %",minval=50,maxval=99)
+nBars=math.min(lookback,bar_index+1)
+var float poc=na
+var float vah=na
+var float val=na
+if barstate.islast and nBars>=2
+    [pocNow,vahNow,valNow]=profileCalc(nBars,rows,va)
+    poc:=pocNow
+    vah:=vahNow
+    val:=valNow
+plot(poc,"Approx. visible POC",color=color.yellow,linewidth=2)
+plot(vah,"Approx. VAH",color=color.teal)
+plot(val,"Approx. VAL",color=color.teal)

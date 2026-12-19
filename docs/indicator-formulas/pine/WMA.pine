@@ -1,0 +1,7 @@
+//@version=6
+indicator("Market Analyzer WMA — WMA 20", shorttitle="MA WMA", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(20,"Length",minval=1)
+plot(ta.wma(close,len),"WMA",color=color.orange,linewidth=2)

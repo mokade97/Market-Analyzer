@@ -1,0 +1,9 @@
+//@version=6
+indicator("Market Analyzer WPR — Williams %R 14", shorttitle="MA WPR", overlay=false, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: reference. Direct standard-formula port; defaults are adjustable.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(14,"Length",minval=1)
+plot(ta.wpr(len),"Williams %R",color=color.purple)
+hline(-20,"Overbought",color=color.gray)
+hline(-80,"Oversold",color=color.gray)

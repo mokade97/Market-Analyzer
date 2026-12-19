@@ -1,0 +1,16 @@
+//@version=6
+indicator("Market Analyzer WOLFE — Wedge / Wolfe Wave (beta)", shorttitle="MA WOLFE", overlay=true, max_labels_count=200, max_lines_count=200, max_boxes_count=100)
+// Generated from the Market Analyzer built-in registry (105 indicators).
+// Parity: approximation. Independent Pine approximation; not bit-for-bit parity with the app implementation.
+// Volume/range-based formulas use the active chart feed; check venue, timeframe and closed bars.
+len=input.int(5,"Pivot bars",minval=2)
+ph=ta.pivothigh(high,len,len)
+pl=ta.pivotlow(low,len,len)
+hi=ta.highest(high,20)
+lo=ta.lowest(low,20)
+contract=(hi-lo)<ta.atr(14)*6
+plot(contract?hi:na,"Upper converging boundary",color=color.purple,style=plot.style_linebr)
+plot(contract?lo:na,"Lower converging boundary",color=color.purple,style=plot.style_linebr)
+plotshape(contract and close>hi[1],"Upside break",shape.triangleup,location.belowbar,color=color.teal,size=size.tiny)
+plotshape(contract and close<lo[1],"Downside break",shape.triangledown,location.abovebar,color=color.red,size=size.tiny)
+plotshape(not na(ph) or not na(pl),"Pivot",shape.circle,location=location.absolute,color=color.gray,size=size.tiny,offset=-len)
